@@ -1,0 +1,116 @@
+/* filemenu: styles of the file chip as a button, the file menu (src/shell/filemenu.js), its sheets
+   (src/shell/filesheets.js). docs/PARTS.md.
+   Colours come from tokens.css; sizes sit on a 4 px grid. */
+
+/* ---- the chip is a button that opens the file menu ---- */
+button.pf-file { border: 0; font: 13px/20px var(--pf-font); cursor: pointer; }
+button.pf-file:hover, button.pf-file[aria-expanded="true"] { background-image: linear-gradient(rgba(0, 20, 50, 0.14), rgba(0, 20, 50, 0.14)); }
+.pf-app[data-theme="dark"] button.pf-file:hover, .pf-app[data-theme="dark"] button.pf-file[aria-expanded="true"] { background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)); }
+.pf-file-caret { display: grid; margin: 0 -2px 0 -2px; opacity: 0.8; }
+.pf-file[data-state] .pf-file-caret .pf-i { width: 12px; height: 12px; stroke-width: 2.5; color: inherit; animation: none; }
+
+/* ---- the menu ---- */
+.pf-pop.pf-fm { width: 360px; max-width: calc(100vw - 16px); }
+.pf-fm-status { display: flex; gap: 10px; margin-bottom: 6px; padding: 10px 12px 12px 10px; border-radius: 8px; background: var(--pf-hover); }
+.pf-fm-status[data-tone="ok"] { background: var(--pf-ok-soft); }
+.pf-fm-status[data-tone="warn"] { background: var(--pf-warn-soft); }
+.pf-fm-status[data-tone="bad"] { background: var(--pf-danger-soft); }
+.pf-fm-status-icon { display: grid; align-self: flex-start; margin-top: 1px; color: var(--pf-accent); }
+.pf-fm-status[data-tone="ok"] .pf-fm-status-icon { color: var(--pf-ok); }
+.pf-fm-status[data-tone="warn"] .pf-fm-status-icon { color: var(--pf-warn); }
+.pf-fm-status[data-tone="bad"] .pf-fm-status-icon { color: var(--pf-danger); }
+.pf-fm-status-icon .pf-i { width: 18px; height: 18px; }
+.pf-fm-status[data-icon="dot"] .pf-i { stroke-width: 7; }
+.pf-fm-status[data-icon="sync"] .pf-i { animation: pf-spin 0.9s linear infinite; }
+.pf-fm-status-main { flex: 1; min-width: 0; }
+.pf-fm-status-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.pf-fm-status-text { margin: 2px 0 0; overflow-wrap: anywhere; }
+.pf-fm-notes { display: grid; gap: 4px; margin-bottom: 6px; }
+.pf-fm-note { display: flex; gap: 10px; padding: 8px 12px 10px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--pf-line); }
+.pf-fm-note > .pf-i { width: 18px; height: 18px; margin-top: 1px; color: var(--pf-accent); }
+.pf-fm-note[data-kind="warn"] > .pf-i { color: var(--pf-warn); }
+.pf-fm-note-main { flex: 1; min-width: 0; }
+.pf-fm-note-text { margin: 0; overflow-wrap: anywhere; }
+.pf-fm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pf-fm-row[aria-disabled="true"] { color: var(--pf-muted); cursor: default; }
+.pf-fm-row[aria-disabled="true"] > .pf-i { opacity: 0.55; }
+.pf-fm-row[aria-disabled="true"]:hover { background: none; }
+.pf-fm-badge { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--pf-warn-soft); color: var(--pf-warn); font: 600 12px/20px var(--pf-font); font-variant-numeric: tabular-nums; text-align: center; }
+.pf-fm-hint { flex: none; color: var(--pf-muted); font-size: 12px; }
+.pf-fm-why { margin: 0 0 4px; padding: 6px 10px 6px 34px; border-radius: var(--pf-r-ctl); background: var(--pf-warn-soft); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.pf-fm-step { padding: 0 4px 6px; }
+.pf-fm-step-head { display: flex; align-items: center; gap: 4px; margin: 0 -4px 4px; }
+.pf-fm-step-title { margin: 0; font: 600 14px/20px var(--pf-font); }
+.pf-fm-fine { margin: 0 0 8px; overflow-wrap: anywhere; }
+.pf-fm-fine[data-test="fm-left-behind"] { padding: 8px 10px; border-radius: var(--pf-r-ctl); background: var(--pf-warn-soft); }
+.pf-fs-lines.pf-fm-steps li { margin: 0 0 8px; }
+.pf-fm-step .pf-dlg-link { font-size: 14px; text-align: left; }
+.pf-fm-check { margin: 0 0 4px; font-weight: 500; }
+.pf-fm-own { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--pf-line); }
+.pf-fm-field { display: block; margin: 0 0 8px; }
+.pf-fm-field > span { display: block; margin: 0 0 4px; font-weight: 500; }
+.pf-fm-failed { margin-top: 8px; padding: 8px 10px; border-radius: var(--pf-r-ctl); background: var(--pf-danger-soft); }
+.pf-fm-code { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: var(--pf-hover); font: 700 22px/28px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.06em; text-align: center; user-select: all; }
+.pf-fm-step .pf-input { margin: 0 0 4px; }
+.pf-fm-step .pf-fm-actions { margin-top: 12px; }
+.pf-fm-step .pf-fm-actions > .pf-btn { max-width: 100%; height: auto; min-height: 32px; padding-block: 6px; white-space: normal; }
+.pf-fm-step .pf-fm-actions + .pf-fm-field { margin-top: 12px; }
+.pf-btn.pf-fm-danger, .pf-btn.pf-fm-danger:hover { background: var(--pf-danger); color: var(--pf-surface); }
+.pf-btn.pf-fm-danger:hover { filter: brightness(0.92); }
+
+/* ---- the sheets ---- */
+.pf-fs-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 4px 20px; }
+.pf-fs-title { flex: 1; min-width: 0; margin: 0; font: 700 18px/24px var(--pf-font); letter-spacing: -0.01em; }
+.pf-fs-main { padding: 4px 20px 20px; }
+.pf-fs-text { margin: 0 0 12px; overflow-wrap: anywhere; }
+.pf-fs-dim { color: var(--pf-muted); }
+.pf-fs-sub { margin: 4px 0 8px; font: 600 15px/20px var(--pf-font); overflow-wrap: anywhere; }
+.pf-fs-alert { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--pf-danger-soft); color: var(--pf-danger); overflow-wrap: anywhere; }
+.pf-fs-empty { margin: 0 0 12px; padding: 24px 12px; border-radius: 8px; background: var(--pf-hover); color: var(--pf-muted); text-align: center; }
+.pf-fs-list { margin: 0 0 12px; padding: 0; list-style: none; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--pf-line); }
+.pf-fs-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; }
+.pf-fs-item + .pf-fs-item { border-top: 1px solid var(--pf-line); }
+.pf-fs-stack { display: block; }
+.pf-fs-stack > .pf-fs-actions { margin: 8px 0 0; }
+.pf-fs-stack > .pf-fs-actions:empty { display: none; }
+.pf-fs-item-main { flex: 1 1 200px; min-width: 0; }
+.pf-fm-step .pf-fs-item-main { flex-basis: 120px; } /* the buttons of a file stay beside its name on a phone */
+.pf-fs-item-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; overflow-wrap: anywhere; }
+.pf-fs-item-sub { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; color: var(--pf-muted); font-size: 13px; overflow-wrap: anywhere; }
+.pf-fs-item .pf-fs-text { margin: 0; }
+.pf-fs-confirm { flex: 1 1 100%; padding: 10px 12px; border-radius: 8px; background: var(--pf-warn-soft); }
+.pf-fs-confirm .pf-fs-text { margin: 0 0 8px; }
+.pf-fs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pf-fs-main > .pf-fs-actions { margin: 0 0 12px; }
+/* A button that names a file ("Update the app in …"): a long name wraps inside the sheet and never makes it wider. */
+.pf-fs-actions .pf-btn { max-width: 100%; height: auto; min-height: 32px; padding-top: 6px; padding-bottom: 6px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.pf-fs-main > :last-child { margin-bottom: 0; }
+.pf-fs-value { margin: 6px 0 0; padding: 6px 8px; box-sizing: content-box; max-height: 126px; overflow: auto; border-radius: var(--pf-r-ctl); background: var(--pf-field); box-shadow: inset 0 0 0 1px var(--pf-line); font-size: 13px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.pf-fs-lines { margin: 0 0 12px; padding: 0 0 0 20px; }
+.pf-fs-lines li { margin: 2px 0; overflow-wrap: anywhere; }
+.pf-fs-warn { margin: 6px 0 0; color: var(--pf-warn); font-size: 13px; }
+.pf-fs-callout { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--pf-hover); }
+.pf-fs-callout .pf-fs-text, .pf-fs-callout .pf-fs-lines { margin-bottom: 8px; }
+.pf-fs-callout > :last-child { margin-bottom: 0; }
+.pf-fs-callout .pf-check { margin-top: 10px; }
+.pf-fs-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+.pf-fs-facts dt { color: var(--pf-muted); overflow-wrap: anywhere; }
+.pf-fs-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pf-fs-verdict { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--pf-hover); }
+.pf-fs-verdict[data-verdict="newer"] { background: var(--pf-ok-soft); color: var(--pf-ok); }
+.pf-fs-verdict[data-verdict="older"] { background: var(--pf-warn-soft); color: var(--pf-warn); }
+.pf-fs-pick { position: relative; overflow: hidden; }
+.pf-fs-file { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 0; cursor: pointer; }
+.pf-fs-pick:focus-within { outline: 2px solid var(--pf-focus); outline-offset: 1px; }
+
+@media (pointer: coarse) {
+  .pf-fs-actions .pf-btn, .pf-fm-step .pf-fm-actions > .pf-btn { min-height: 40px; }
+}
+@media (max-width: 600px) {
+  /* A sheet that fills a phone's screen grows with what is in it, and the layer behind it scrolls: stretched to
+     the height of the screen, a long list would run out of the sheet's own background. */
+  .pf-sheet.pf-fs { align-self: flex-start; }
+  .pf-file-caret { display: none; }
+  .pf-fs-head { padding: 8px 8px 4px 16px; }
+  .pf-fs-main { padding: 4px 16px 16px; }
+}

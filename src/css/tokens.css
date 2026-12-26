@@ -1,0 +1,185 @@
+/* Design tokens of the board interface (docs/PARTS.md, look and feel). Everything hangs on .pf-app, the app root
+   once the board is mounted, so the diagnostics screen on its own keeps the plain look of base.css.
+   data-theme on the root is "light" or "dark": the interface sets it from the person's choice or from the device. */
+.pf-app {
+  color-scheme: light;
+  --pf-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pf-list-w: 272px;
+  --pf-r-list: 12px;
+  --pf-r-card: 8px;
+  --pf-r-ctl: 6px;
+
+  /* the board and what sits directly on it */
+  /* White text has to reach AA on every part of the gradient: the glass that carries it darkens the board. */
+  --pf-board-solid: #166fae;
+  --pf-board: radial-gradient(1400px 700px at 88% -12%, rgba(255, 255, 255, 0.1), transparent 62%), linear-gradient(155deg, #1259b0 0%, #166fae 46%, #1a8296 100%);
+  --pf-top: rgba(0, 16, 40, 0.26);
+  --pf-on-board: #ffffff;
+  --pf-glass: rgba(0, 20, 50, 0.24);
+  --pf-glass-hover: rgba(0, 20, 50, 0.36);
+  --pf-slot-board: rgba(0, 16, 40, 0.22);
+  --pf-scroll-board: rgba(255, 255, 255, 0.55);
+
+  /* surfaces */
+  --pf-list: #f1f2f4;
+  --pf-card: #ffffff;
+  --pf-surface: #ffffff;
+  --pf-field: #ffffff;
+  --pf-hover: rgba(9, 30, 66, 0.08);
+  --pf-press: rgba(9, 30, 66, 0.15);
+  --pf-slot: rgba(9, 30, 66, 0.1);
+
+  /* text and lines */
+  --pf-text: #172b4d;
+  --pf-muted: #505f79;
+  --pf-line: rgba(9, 30, 66, 0.14);
+  --pf-line-strong: #8590a2;
+
+  /* accent and states */
+  --pf-accent: #0c66e4;
+  --pf-accent-hover: #0055cc;
+  --pf-accent-soft: #e9f2ff;
+  --pf-on-accent: #ffffff;
+  --pf-focus: #0c66e4;
+  --pf-ok: #1a7a52;
+  --pf-ok-soft: #dcfff1;
+  --pf-warn: #974f0c;
+  --pf-warn-soft: #fff4d1;
+  --pf-danger: #ae2e24;
+  --pf-danger-soft: #ffeceb;
+  --pf-tick: #1f845a;
+
+  /* depth */
+  --pf-shadow-list: 0 1px 2px rgba(9, 30, 66, 0.2);
+  --pf-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.22), 0 0 1px rgba(9, 30, 66, 0.3);
+  --pf-shadow-card-hover: 0 2px 5px rgba(9, 30, 66, 0.2), 0 0 0 1px rgba(9, 30, 66, 0.24);
+  --pf-shadow-raised: 0 12px 24px -6px rgba(9, 30, 66, 0.3), 0 4px 8px -2px rgba(9, 30, 66, 0.18), 0 0 1px rgba(9, 30, 66, 0.3);
+  --pf-shadow-pop: 0 8px 20px -4px rgba(9, 30, 66, 0.24), 0 2px 6px rgba(9, 30, 66, 0.12), 0 0 1px rgba(9, 30, 66, 0.3);
+
+  /* toasts are the inverse of the theme */
+  --pf-toast: #1c2b41;
+  --pf-on-toast: #ffffff;
+  --pf-toast-ok: #7ee2b8;
+  --pf-toast-bad: #ff9c8f;
+
+  /* the file chip when it needs a look */
+  --pf-chip-warn: #fff1c2;
+  --pf-on-chip-warn: #5c3a00;
+  --pf-chip-bad: #ffe2df;
+  --pf-on-chip-bad: #6e1b14;
+
+  /* label colours: background, then text */
+  --pf-green: #4bce97;
+  --pf-on-green: #164b35;
+  --pf-yellow: #f5cd47;
+  --pf-on-yellow: #533f04;
+  --pf-orange: #fea362;
+  --pf-on-orange: #5f2700;
+  --pf-red: #f87168;
+  --pf-on-red: #4f1611;
+  --pf-purple: #b8acf6;
+  --pf-on-purple: #352c63;
+  --pf-blue: #7eb3ff;
+  --pf-on-blue: #09326c;
+  --pf-teal: #6cc3e0;
+  --pf-on-teal: #164555;
+  --pf-pink: #f797d2;
+  --pf-on-pink: #50253f;
+  --pf-gray: #c1c7d0;
+  --pf-on-gray: #172b4d;
+}
+
+.pf-app[data-theme="dark"] {
+  color-scheme: dark;
+  --pf-board-solid: #123347;
+  --pf-board: radial-gradient(1400px 700px at 88% -12%, rgba(120, 190, 255, 0.12), transparent 62%), linear-gradient(155deg, #12305a 0%, #113c52 46%, #12494a 100%);
+  --pf-top: rgba(0, 0, 0, 0.34);
+  --pf-on-board: #f1f4f7;
+  --pf-glass: rgba(255, 255, 255, 0.13);
+  --pf-glass-hover: rgba(255, 255, 255, 0.18);
+  --pf-slot-board: rgba(0, 0, 0, 0.3);
+  --pf-scroll-board: rgba(255, 255, 255, 0.4);
+
+  --pf-list: #101418;
+  --pf-card: #242a31;
+  --pf-surface: #272d35;
+  --pf-field: #1a1f25;
+  --pf-hover: rgba(166, 197, 226, 0.14);
+  --pf-press: rgba(166, 197, 226, 0.24);
+  --pf-slot: rgba(166, 197, 226, 0.12);
+
+  --pf-text: #d3dae2;
+  --pf-muted: #a6b2bf; /* 4.5 to 1 also on a hovered row and in a count pill (#39424d), where #9daab8 gave 4.3 */
+  --pf-line: rgba(166, 197, 226, 0.17);
+  --pf-line-strong: #76869a;
+
+  --pf-accent: #579dff;
+  --pf-accent-hover: #85b8ff;
+  --pf-accent-soft: #1c2b41;
+  --pf-on-accent: #0b1d36;
+  --pf-focus: #85b8ff;
+  --pf-ok: #5fd6a4;
+  --pf-ok-soft: #173427;
+  --pf-warn: #f0c34a;
+  --pf-warn-soft: #3b2f0c;
+  --pf-danger: #ff8a7e;
+  --pf-danger-soft: #44201c;
+  --pf-tick: #2aa775;
+
+  --pf-shadow-list: 0 0 0 1px rgba(166, 197, 226, 0.07);
+  --pf-shadow-card: 0 1px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(166, 197, 226, 0.07);
+  --pf-shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(166, 197, 226, 0.3);
+  --pf-shadow-raised: 0 14px 28px -6px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(166, 197, 226, 0.14);
+  --pf-shadow-pop: 0 10px 24px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(166, 197, 226, 0.16);
+
+  --pf-toast: #e3e8ee;
+  --pf-on-toast: #14191f;
+  --pf-toast-ok: #1a7a52;
+  --pf-toast-bad: #ae2e24;
+
+  --pf-chip-warn: #5b4610;
+  --pf-on-chip-warn: #ffeeb0;
+  --pf-chip-bad: #6a2620;
+  --pf-on-chip-bad: #ffdcd8;
+
+  --pf-green: #1f6e4d;
+  --pf-on-green: #c5f5e0;
+  --pf-yellow: #7a5c00;
+  --pf-on-yellow: #fbe9a8;
+  --pf-orange: #9c4500;
+  --pf-on-orange: #ffe1cc;
+  --pf-red: #a92d23;
+  --pf-on-red: #ffdad6;
+  --pf-purple: #5a49ad;
+  --pf-on-purple: #e3ddfe;
+  --pf-blue: #0b55c4;
+  --pf-on-blue: #d3e4ff;
+  --pf-teal: #1e667e;
+  --pf-on-teal: #cdf0fc;
+  --pf-pink: #8f3a6f;
+  --pf-on-pink: #fed6ef;
+  --pf-gray: #4a545f;
+  --pf-on-gray: #e1e6ec;
+}
+
+/* The diagnostics screen inside the board follows the board's theme: these are the names base.css gives its colours. */
+.pf-app .pf-diag {
+  --fg: #1f2328;
+  --bg: #ffffff;
+  --muted: #656d76;
+  --line: #d0d7de;
+  --accent: #0969da;
+  --danger: #cf222e;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+}
+.pf-app[data-theme="dark"] .pf-diag {
+  --fg: #e6edf3;
+  --bg: #0d1117;
+  --muted: #8b949e;
+  --line: #30363d;
+  --accent: #4493f8;
+  --danger: #f85149;
+  --ok: #3fb950;
+  --warn: #d29922;
+}

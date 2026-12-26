@@ -1,0 +1,44 @@
+/* Settings (settings.js, settingstabs.js): tabs at the side, and beside them one page of rows. */
+.pf-set { display: flex; align-items: stretch; gap: 20px; min-height: 440px; }
+.pf-set-tabs { flex: 0 0 204px; display: flex; flex-direction: column; gap: 2px; padding-right: 12px; border-right: 1px solid var(--pf-line); }
+.pf-set-group { padding: 4px 10px; color: var(--pf-muted); font: 600 12px/16px var(--pf-font); }
+.pf-set-tab + .pf-set-group { margin-top: 12px; }
+.pf-set-tab { display: flex; flex: none; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-text); font: 500 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-set-tab > .pf-i { flex: none; color: var(--pf-muted); }
+.pf-set-tab:hover { background: var(--pf-hover); }
+.pf-set-tab[aria-selected="true"], .pf-set-tab[aria-selected="true"]:hover { background: var(--pf-accent-soft); color: var(--pf-accent); }
+.pf-set-tab[aria-selected="true"] > .pf-i { color: inherit; }
+.pf-set-panels { flex: 1; min-width: 0; }
+.pf-set-panel { outline: none; }
+.pf-set-panel > .pf-fs-sub { margin: 2px 0 2px; }
+.pf-set-panel > .pf-fs-sub + .pf-set-note { margin-bottom: 14px; }
+.pf-set-panel .pf-fs-actions { margin: 0 0 14px; }
+.pf-set-note { margin: 0 0 10px; font-size: 13px; }
+.pf-set-head { margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--pf-line); font: 600 14px/20px var(--pf-font); }
+.pf-set-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; }
+.pf-set-row > .pf-input { flex: 1 1 200px; min-width: 0; }
+.pf-set-label { flex: 0 0 168px; font-weight: 600; }
+.pf-set-check { margin: 0 0 14px; }
+.pf-set-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-set-name { flex: 1; min-width: 0; }
+.pf-set-panel > .pf-set-note + section > .pf-set-head { padding-top: 0; border-top: 0; }
+.pf-set-panel section + section { margin-top: 18px; }
+.pf-set-step { max-width: 480px; padding: 0; }
+.pf-set-step > .pf-fm-step-head { margin: 0 0 10px -6px; }
+.pf-set .pf-mem { padding: 0; }
+.pf-set .pf-mem > .pf-mem-form { margin-top: 0; }
+.pf-set .pf-lab-list { max-height: none; }
+.pf-set .pf-lab-page { max-width: 420px; }
+@media (pointer: coarse) {
+  .pf-set-tab { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .pf-set { flex-direction: column; gap: 12px; min-height: 0; }
+  .pf-set-tabs { flex: none; flex-flow: row wrap; gap: 4px; margin: 0 -8px; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--pf-line); }
+  .pf-set-group { display: none; }
+  .pf-set-tab { white-space: nowrap; }
+  .pf-set-tab > .pf-i { display: none; }
+}
+@media (forced-colors: active) {
+  .pf-set-tab[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

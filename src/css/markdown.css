@@ -1,0 +1,43 @@
+/* Rendered Markdown: what src/shell/markdown.js builds, inside an element with the class pf-md.
+   Colours come from tokens.css; the fallbacks keep the text readable where no .pf-app is around it.
+   Elements: p br h1-h6 strong em del code pre ul ol li (li.pf-md-task > input) blockquote hr a. */
+.pf-md { min-width: 0; color: var(--pf-text, inherit); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.pf-md p, .pf-md ul, .pf-md ol, .pf-md pre, .pf-md blockquote { margin: 0 0 8px; }
+.pf-md h1, .pf-md h2, .pf-md h3, .pf-md h4, .pf-md h5, .pf-md h6 { margin: 16px 0 8px; font-weight: 600; line-height: 1.25; }
+.pf-md h1 { font-size: 22px; }
+.pf-md h2 { font-size: 20px; }
+.pf-md h3 { font-size: 18px; }
+.pf-md h4 { font-size: 16px; }
+.pf-md h5 { font-size: 14px; }
+.pf-md h6 { font-size: 14px; color: var(--pf-muted, GrayText); }
+.pf-md > :first-child { margin-top: 0; }
+.pf-md > :last-child, .pf-md blockquote > :last-child { margin-bottom: 0; }
+.pf-md strong { font-weight: 600; }
+.pf-md del { color: var(--pf-muted, GrayText); }
+
+/* A link keeps direction overrides in its text to itself, so they cannot rearrange what is around it. */
+.pf-md a { color: var(--pf-accent, LinkText); text-decoration: underline; text-underline-offset: 2px; border-radius: 2px; unicode-bidi: isolate; }
+.pf-md a:hover { color: var(--pf-accent-hover, LinkText); }
+.pf-md a:focus-visible, .pf-md input:focus-visible { outline: 2px solid var(--pf-focus, Highlight); outline-offset: 1px; }
+
+.pf-md code { padding: 1px 4px; border-radius: 4px; background: var(--pf-hover, rgba(128, 128, 128, 0.16)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.9em; unicode-bidi: isolate; }
+.pf-md pre { padding: 8px 12px; border-radius: var(--pf-r-ctl, 6px); background: var(--pf-hover, rgba(128, 128, 128, 0.16)); overflow-x: auto; white-space: pre; tab-size: 4; scrollbar-width: thin; }
+.pf-md pre code { padding: 0; border-radius: 0; background: none; font-size: 13px; }
+
+.pf-md ul, .pf-md ol { padding-left: 24px; }
+.pf-md li { margin: 2px 0; }
+.pf-md li > ul, .pf-md li > ol { margin: 2px 0 0; }
+/* A task: the checkbox sits where the bullet or number would be. */
+.pf-md li.pf-md-task { list-style: none; }
+.pf-md li.pf-md-task > input { width: 16px; height: 16px; margin: 0 8px 0 -24px; vertical-align: -3px; accent-color: var(--pf-accent, auto); }
+.pf-md li.pf-md-task > input:enabled { cursor: pointer; }
+
+.pf-md blockquote { padding: 4px 12px; border-left: 3px solid var(--pf-line-strong, GrayText); color: var(--pf-muted, GrayText); }
+.pf-md hr { height: 1px; margin: 12px 0; border: 0; background: var(--pf-line, rgba(128, 128, 128, 0.4)); }
+
+/* Fingers need a bigger box than a mouse pointer does. */
+@media (pointer: coarse) {
+  .pf-md ul, .pf-md ol { padding-left: 32px; }
+  .pf-md li { margin: 6px 0; }
+  .pf-md li.pf-md-task > input { width: 22px; height: 22px; margin-left: -32px; margin-right: 10px; vertical-align: -5px; }
+}

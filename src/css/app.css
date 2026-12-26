@@ -1,0 +1,6 @@
+/* The pages of Time. */
+.tm-page { overflow: auto; padding: 16px; }
+.tm-card { max-width: 480px; padding: 16px; border-radius: 12px; background: var(--pf-list); color: var(--pf-text); }
+.tm-card p { margin: 0; overflow-wrap: anywhere; }
+.tm-card p + p { margin-top: 8px; }
+.tm-also { color: var(--pf-muted); }

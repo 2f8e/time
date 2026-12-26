@@ -1,0 +1,19 @@
+# The command-line tool as one small program (DECISIONS 60): src/cli of the repository, run by the JavaScript engine
+# QuickJS inside. Build it with: node tools/build.mjs && node tools/build.mjs --cli && cargo build --release
+[package]
+name = "planfile"
+version = "0.0.0" # the program says the version of src/core/version.js
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+rquickjs = "=0.15.0"
+sha2 = "=0.11.3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
