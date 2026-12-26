@@ -1,12 +1,12 @@
 {
- "version": "2026.12.1",
+ "version": "2026.12.2",
  "files": {
   "docs/API.md": "2583cc80a01530e8775d287cb747199c43f465b76b9f6cb79b06fdbcc28c29fa",
   "docs/DECISIONS.md": "a9ecf4f329d1831933df161bf0add46cf5cf6392d2e8befdc5ebe07ee889a56c",
   "docs/FORMAT.md": "8ab2c97a4ca67a2141c3da836f67e4199992b015a6e783dd273ca0fff8211e38",
   "docs/INTERNALS.md": "9a1b8c767b7894b436cee02bcac087559c6178fd91e2f1f262140f5a70b7fba6",
   "docs/MANUAL-TEST.md": "fb77fb86ccdca53dce12291af3ac0b6b7f068ab577bdd87909a7b4b6ebea436a",
-  "docs/PARTS.md": "490222828ec4a6c885a9c7a9ea46db9064dcb6af1cdc3320c4186eb25385dc84",
+  "docs/PARTS.md": "ae207466ff3d744268448ca36851454cc06d40a968f25f313803d14ed42d0da0",
   "docs/SPEC.md": "21e10fcc3a4a48b4d254cd299af8476e1cee67b4a926da2a1fb6e2d65a0ff02a",
   "src/app/main.js": "5260dda0e3daf592fe0a640b9b5996524b55cd99a3f823493e950e2cea14dd4a",
   "src/cli/files.js": "4a562bd6df0c49e66ce269197268aa3a313dda831452e6b01151da835d1cd354",

@@ -20,12 +20,19 @@ export const APP = Object.freeze({
   {"id":"h_1","type":"time","project":"p_site","projectName":"Website","day":"2027-01-15","minutes":90,"billable":true}
   {"id":"h_2","type":"time","day":"2027-01-15","start":"2027-01-15T14:00:00.000Z","end":"2027-01-15T15:30:00.000Z"}
   A time has minutes, or a start and an end in UTC, never both. Without an end it is running.
-  rate is in cents per hour, budget of a project in minutes, day is where the person was.`,
+  rate is in cents per hour, budget in minutes, day is where the person was. A time is worth something only with
+  billable and a rate of its own.
+  A project has a rate, or "billing":"fixed" and a price in cents.`,
     others: 'member, label, sprint, board, list, card, check, comment, link, view, all of Planfile.\n  Planfile shares this format',
-    tool: '',
+    tool: `
+THE SAFE WAY TO CHANGE IT is the command-line tool, in the source of this app:
+  node tools/planfile.mjs report FILE --from 2027-01-01
+  node tools/planfile.mjs log FILE Website 1:30 --task Writing --day yesterday
+  node tools/planfile.mjs help                        everything it can do
+`,
     leaveOut: `Leave out c, fu and pos: Time fills them in.`,
     change: `Change a value, or clear it with null, or delete a record with "deleted":true (then do the same to each task of a
-    project; the time spent on it stays).`,
+    project; the time spent on it stays). A new rate of a project does not change the time that was entered before.`,
     field: 'note',
     alone: 'c, pos, cardSeq, the ids,',
     more: '',

@@ -19,6 +19,7 @@ Then change `src/parts/app.js`, `package.json`, `src/core/version.js` and the RE
 | --- | --- |
 | `src/parts/app.js` | who the app is: `APP` |
 | `src/parts/index.js`, `src/parts/<part>.js` | its record types: `PARTS` |
+| `src/parts/<part>-<topic>.js` | what its pages and its commands share: counting, reading what people type, the changes that are one step of undo. Pure, with `now` handed in, so that it is tested in Node |
 | `src/parts/migrations.js` | the steps from one schema to the next: `MIGRATIONS` |
 | `src/pages/` | its screen: `SCREEN`, with the pages |
 | `src/commands/` | its commands: `COMMANDS`, `HELP`, `EXAMPLE`, `outline` |

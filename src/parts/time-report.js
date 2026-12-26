@@ -1,0 +1,105 @@
+// Time added up, and as a CSV file (time-app-spec, sections 5, 8 and 9). Pure.
+import { dayOf, dayOfEntry, isRunning, oddities, secondsOf, worthOf } from './time-count.js'
+import { clock, hours, plainMoney } from './time-words.js'
+
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+
+/** An entry with everything a list of them shows. A project that is gone keeps the names the entry was made with. */
+export function entryView(store, entry, now) {
+  const value = (field) => store.value(entry, field)
+  const project = value('project') === null ? undefined : store.get(value('project'))
+  const task = value('task') === null ? undefined : store.get(value('task'))
+  const customer = project && store.value(project, 'customer') !== null ? store.get(store.value(project, 'customer')) : undefined
+  return {
+    id: entry.id, day: dayOfEntry(entry), start: value('start'), end: value('end'), running: isRunning(entry), seconds: secondsOf(entry, now),
+    project: value('project'), projectName: (project ? store.value(project, 'name') : value('projectName')) || '', gone: value('project') !== null && !project,
+    task: value('task'), taskName: (task ? store.value(task, 'name') : value('taskName')) || '',
+    customer: customer ? customer.id : null, customerName: (customer ? store.value(customer, 'name') : project ? '' : value('customerName')) || '',
+    note: value('note') || '', billable: value('billable'), rate: value('rate'), worth: worthOf(entry, now), odd: oddities(entry, now),
+  }
+}
+
+/** The entries that fit, oldest first. `first`, `last`: days, both included. An entry without any day fits no limit. */
+export function entriesOf(store, { first = null, last = null, project = null, customer = null, billable = null } = {}, now) {
+  return store
+    .list('time')
+    .map((entry) => entryView(store, entry, now))
+    .filter((one) => (first === null || (one.day !== null && one.day >= first)) && (last === null || (one.day !== null && one.day <= last)))
+    .filter((one) => (project === null || one.project === project) && (customer === null || one.customer === customer) && (billable === null || one.billable === billable))
+    .sort((a, b) => byText(a.day || '', b.day || '') || byText(a.start || '', b.start || '') || byText(a.id, b.id))
+}
+
+const GROUPS = {
+  project: (one) => [one.project || one.projectName, one.projectName],
+  task: (one) => [JSON.stringify([one.project || one.projectName, one.task || one.taskName]), one.projectName + (one.taskName ? ' / ' + one.taskName : '')],
+  day: (one) => [one.day || '', one.day || ''],
+}
+
+/**
+ * Entries added up: { groups: [{ key, name, gone, project, seconds, billable, worth, count }], total, running }.
+ * `billable`: the seconds that are. `worth`: the sum of amounts that were rounded one by one, so that a list adds up
+ * when somebody checks it. What still runs is left out and counted in `running`. Days in their order, the rest by name.
+ */
+export function addUp(entries, by) {
+  const empty = () => ({ seconds: 0, billable: 0, worth: 0, count: 0 })
+  const add = (sum, one) => {
+    sum.seconds += one.seconds
+    if (one.billable) sum.billable += one.seconds
+    sum.worth += one.worth || 0
+    sum.count++
+  }
+  const total = empty()
+  const groups = new Map()
+  for (const one of entries) {
+    if (one.running) continue
+    const [key, name] = GROUPS[by](one)
+    if (!groups.has(key)) groups.set(key, { key, name, gone: one.gone && by !== 'day', project: by === 'day' ? null : one.project, ...empty() })
+    add(groups.get(key), one)
+    add(total, one)
+  }
+  const order = by === 'day' ? (a, b) => byText(a.key, b.key) : (a, b) => byText(a.name.toLowerCase(), b.name.toLowerCase()) || byText(a.key, b.key)
+  return { groups: Array.from(groups.values()).sort(order), total, running: entries.filter((one) => one.running).length }
+}
+
+/**
+ * How a project stands, over all its time and not a stretch of it: { seconds, budget (seconds, or null), fixed, price,
+ * hourly }. `hourly`: what an hour of a fixed price comes to so far, in cents; null without a price or before any time.
+ */
+export function standing(store, project, now) {
+  const seconds = store.list('time', { where: { project: project.id } }).reduce((sum, entry) => sum + (isRunning(entry) ? 0 : secondsOf(entry, now)), 0)
+  const fixed = store.value(project, 'billing') === 'fixed'
+  const price = fixed ? store.value(project, 'price') : null
+  const budget = store.value(project, 'budget')
+  return { seconds, budget: budget === null ? null : budget * 60, fixed, price, hourly: price === null || seconds === 0 ? null : Math.round((price * 3600) / seconds) }
+}
+
+// ---- CSV ----
+
+/** One field. A text that a spreadsheet would run as a formula gets an apostrophe in front: notes may be a stranger's. */
+export function csvField(text, isText = true) {
+  let s = String(text)
+  if (isText && /^[=+\-@\t\r]/.test(s)) s = "'" + s
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
+
+/** A moment as a spreadsheet reads it, on the clock of this device: '2027-01-15 14:05'. */
+const stamp = (instant) => (instant === null ? '' : dayOf(Date.parse(instant)) + ' ' + clock(instant))
+
+export const CSV_COLUMNS = Object.freeze(['date', 'start', 'end', 'hours', 'minutes', 'customer', 'project', 'task', 'note', 'billable', 'rate', 'amount', 'currency', 'id'])
+
+/** The entries as a CSV file, without those that still run. It begins with a mark by which Excel knows it is UTF-8. */
+export function csvOf(entries, currency) {
+  const lines = entries
+    .filter((one) => !one.running)
+    .map((one) =>
+      [
+        csvField(one.day || '', false), stamp(one.start), stamp(one.end), (one.seconds / 3600).toFixed(2), (one.seconds / 60).toFixed(2),
+        csvField(one.customerName), csvField(one.projectName), csvField(one.taskName), csvField(one.note), one.billable ? 'yes' : 'no',
+        one.rate === null ? '' : plainMoney(one.rate), one.worth === null ? '' : plainMoney(one.worth), csvField(currency), csvField(one.id, false),
+      ].join(','),
+    )
+  return '\ufeff' + [CSV_COLUMNS.join(','), ...lines].join('\r\n') + '\r\n'
+}
+
+/** A line about an entry, for lists on the command line. */
+export const entryLine = (one) => [one.day || 'no day', hours(one.seconds), one.projectName || '(no project)', one.taskName && '/ ' + one.taskName, one.note && '\u2013 ' + one.note].filter(Boolean).join('  ')
