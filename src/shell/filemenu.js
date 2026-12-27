@@ -13,7 +13,6 @@ import { button, h, icon } from './dom.js'
 import { fileBar } from './filebar.js'
 import { mountSheets } from './filesheets.js'
 import { closedName, errorWords, fileWords, leftBehind, menuRows, notices, statusWords, unsavedFate } from './filewords.js'
-import { fieldDef } from '../core/registry.js'
 
 /** While the menu is open, "Saved 2 minutes ago" is brought up to date this often (ms). */
 const TICK_MS = 5000
@@ -198,13 +197,11 @@ export function mountFileMenu(ctx) {
       }
     },
     create() {
-      const max = fieldDef('workspace', 'name').max
       const run = () => createWorkspace(name.value.trim())
       const name = h('input', {
         class: 'pf-input',
         test: 'fm-create-name',
         type: 'text',
-        maxlength: max,
         placeholder: 'Name of the new workspace',
         'aria-label': 'Name of the new workspace',
         autocomplete: 'off',

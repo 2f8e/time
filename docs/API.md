@@ -210,7 +210,7 @@ Inside the transaction:
 | `t.move(id, { parent, before, after })` | Moves an ordered record ([4.3](#43-ordering-and-tmove)). | `E_NOT_FOUND`, `E_VALIDATION`, `E_REQUIRED`, `E_REF` |
 | `t.get(id, { deleted })` | The record as this transaction has it so far. `store.get` still shows the state from before the transaction. A record created in this transaction has no `c` yet. | |
 
-**Values** are checked against the field's kind (`docs/FORMAT.md` section 8). A value of the wrong kind, a string longer than the field allows, or a value JSON cannot hold is refused with `E_VALIDATION`; nothing is cut or guessed. A few lossless repairs are made on the way in: `string` fields are trimmed, a numeric string becomes a number for `int` and `number` fields, and a `set` is sorted and loses its repeats. An empty string, `null` and `undefined` all mean "no value".
+**Values** are checked against the field's kind (`docs/FORMAT.md` section 8). A value of the wrong kind, or a value JSON cannot hold, is refused with `E_VALIDATION`; nothing is cut or guessed. A few lossless repairs are made on the way in: `string` fields are trimmed, a numeric string becomes a number for `int` and `number` fields, and a `set` is sorted and loses its repeats. An empty string, `null` and `undefined` all mean "no value".
 
 **What `create` adds.** An ordered record without `pos` goes after its siblings. A card gets the next number: `num` becomes `ws.cardSeq + 1` and `cardSeq` is raised, in the same transaction. Unknown types and unknown fields are accepted and kept, as long as their names look like names (`[a-z][A-Za-z0-9]{0,31}`); records of unknown types get ids starting `x_`.
 
@@ -775,7 +775,7 @@ It resolves with the status. It rejects with `E_STATE` when there is no picker a
 - With a picker or a `handle`: the file is written, unsaved work of the current workspace is kept as its draft, the new workspace replaces the current one in this tab (a change event with the origin `load`; undo is cleared), and the engine links to the new file. Resolves with the status.
 - In a browser without pickers, and with no `handle`: the new file is downloaded and the promise resolves with **the file's text**. The tab keeps the workspace it had.
 
-`name` must be valid for the workspace's `name` field (a string of at most 200 characters), otherwise `E_VALIDATION`. No name, or an empty one, gives an unnamed workspace whose title is `Planfile`. When the new file cannot be written the promise rejects with the write's error and the tab keeps the workspace it had. Closing the picker rejects with the browser's `AbortError`.
+`name` must be valid for the workspace's `name` field (a string), otherwise `E_VALIDATION`. No name, or an empty one, gives an unnamed workspace whose title is `Planfile`. When the new file cannot be written the promise rejects with the write's error and the tab keeps the workspace it had. Closing the picker rejects with the browser's `AbortError`.
 
 ```js browser linked
 const status = await planfile.file.newWorkspace('Second workspace', { handle: newHandle })
@@ -785,7 +785,7 @@ planfile.store.get('ws').name              // → 'Second workspace'
 planfile.store.list('board').length        // → 0
 planfile.store.header.rev                  // → 1
 planfile.store.canUndo                     // → false
-await planfile.file.newWorkspace('x'.repeat(201), { handle: newHandle })   // rejects E_VALIDATION
+await planfile.file.newWorkspace(201, { handle: newHandle })   // rejects E_VALIDATION
 const after = await planfile.file.overwrite()   // rewrites the whole file from the running app
 after.state                                // → 'linked'
 ```
@@ -982,7 +982,7 @@ Every error the engine raises on purpose is a `PlanfileError`: an `Error` whose 
 | `E_NEWER_SCHEMA` | The data's schema is newer than the app: `file.link`, `file.open`, `file.mergeFrom`; `file.updateApp` when the source app is older than the data; in `status.error` after the linked file became newer. |
 | `E_MIGRATION` | Data with an older schema and no migration to the app's schema: `file.link`, `file.open`, `file.mergeFrom`, and `planfile.bootError` for the page's own data. Also `core.mergeData` on two copies with different schemas. |
 | `E_DIFFERENT_DOC` | Two different workspaces: `file.link`, `file.mergeFrom`, `file.restoreSnapshot`, `core.mergeData`; `file.reconnect` when the remembered file no longer matches the page, or when the file that waited for its click turns out to hold another workspace; in `status.error` when the linked file now holds another workspace. |
-| `E_VALIDATION` | A value the store cannot accept: a wrong kind or a too long string, a name that is not a type, field or id, `deleted` in a patch, conflicting arguments to `t.move`, removing `ws`, a `tx` without a function. Also a `file` method given something that is not a handle, and an invalid name for `file.newWorkspace`. |
+| `E_VALIDATION` | A value the store cannot accept: a wrong kind, a name that is not a type, field or id, `deleted` in a patch, conflicting arguments to `t.move`, removing `ws`, a `tx` without a function. Also a `file` method given something that is not a handle, and an invalid name for `file.newWorkspace`. |
 | `E_NOT_FOUND` | No live record has the id given to `t.update` or `t.move` (or to their `before` or `after`); no record at all has the id given to `t.remove` or `t.restore`; `file.restoreSnapshot` with an unknown id. |
 | `E_REQUIRED` | `t.create` without a required field; `t.update` clearing a required field or `pos`; `t.move` with `parent: null`. |
 | `E_REF` | A `ref` field, a new member of a `set` field, or the `parent` of a move names no live record of the right type. |

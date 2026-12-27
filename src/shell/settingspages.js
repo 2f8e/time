@@ -15,7 +15,6 @@ import { renameWorkspace } from './actions-file.js'
 import { connectionsPage } from './connections.js'
 import { button, fill, h } from './dom.js'
 import { fileBar } from './filebar.js'
-import { fieldDef } from '../core/registry.js'
 
 const BROWSER = 'This browser'
 export const WORKSPACE = 'This workspace'
@@ -61,7 +60,7 @@ function general({ state }) {
 const workspace = (more) => (ctx, tools) => {
   const { store } = ctx
   const rows = more ? more(ctx, tools) : []
-  const name = h('input', { type: 'text', class: 'pf-input', test: 'set-name', maxlength: fieldDef('workspace', 'name').max, placeholder: APP.name, autocomplete: 'off', onkeydown: typed, onchange: () => act(ctx, tools, 'Rename workspace', () => renameWorkspace(store, name.value), () => 'The workspace is now called \u201c' + ctx.workspace() + '\u201d') })
+  const name = h('input', { type: 'text', class: 'pf-input', test: 'set-name', placeholder: APP.name, autocomplete: 'off', onkeydown: typed, onchange: () => act(ctx, tools, 'Rename workspace', () => renameWorkspace(store, name.value), () => 'The workspace is now called \u201c' + ctx.workspace() + '\u201d') })
   return {
     kids: [field('Name', name), rows.map((row) => row.kid)],
     draw() {

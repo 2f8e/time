@@ -268,8 +268,8 @@ Each field in the registry has a kind and a merge rule.
 
 | Kind | Stored as | Notes |
 | --- | --- | --- |
-| `string` | string | has a maximum length; longer input is rejected, not truncated |
-| `text` | string | long text (Markdown); maximum 100,000 characters |
+| `string` | string | trimmed; of any length (DECISIONS 65) |
+| `text` | string | long text (Markdown), of any length |
 | `int`, `number` | number | finite |
 | `bool` | boolean | default false |
 | `date` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` | local, no zone |
@@ -277,7 +277,7 @@ Each field in the registry has a kind and a merge rule.
 | `ref` | id string | names the target type |
 | `set` | array of id strings | unique, sorted; names the target type |
 | `enum` | string | from a fixed list |
-| `json` | any JSON | opaque to the engine and merged as one value; maximum 20,000 characters when serialised |
+| `json` | any JSON | opaque to the engine and merged as one value |
 
 Merge rules: `lww` (the later stamp wins; the default) and `max` (the larger value wins regardless of stamps; for counters).
 

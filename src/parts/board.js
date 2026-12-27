@@ -4,27 +4,27 @@ import { bool, color, counter, date, instant, int, json, number, oneOf, ref, set
 
 export const BOARD = Object.freeze({
   name: 'board',
-  workspace: { cardSeq: counter, keyPrefix: str(8) },
+  workspace: { cardSeq: counter, keyPrefix: str },
   settings: { archiveDays: 0 },
   types: {
-    member: { prefix: 'u', parent: null, ordered: false, fields: { name: str(100), color } },
-    label: { prefix: 't', parent: null, ordered: false, fields: { name: str(60), color } },
-    sprint: { prefix: 's', parent: null, ordered: false, fields: { name: str(200), start: date, end: date, state: oneOf(['planned', 'active', 'closed'], 'planned') } },
-    board: { prefix: 'b', parent: null, ordered: true, fields: { name: str(200), desc: text, hideTicks: bool, archived: bool } },
-    list: { prefix: 'l', parent: 'board', ordered: true, fields: { board: ref('board', true), name: str(200), wip: int, doneRule: bool, collapsed: bool, archived: bool } },
+    member: { prefix: 'u', parent: null, ordered: false, fields: { name: str, color } },
+    label: { prefix: 't', parent: null, ordered: false, fields: { name: str, color } },
+    sprint: { prefix: 's', parent: null, ordered: false, fields: { name: str, start: date, end: date, state: oneOf(['planned', 'active', 'closed'], 'planned') } },
+    board: { prefix: 'b', parent: null, ordered: true, fields: { name: str, desc: text, hideTicks: bool, archived: bool } },
+    list: { prefix: 'l', parent: 'board', ordered: true, fields: { board: ref('board', true), name: str, wip: int, doneRule: bool, collapsed: bool, archived: bool } },
     card: {
       prefix: 'c', parent: 'list', ordered: true,
       fields: {
-        list: ref('list', true), title: { kind: 'string', max: 500, required: true }, desc: text, num: int,
+        list: ref('list', true), title: { ...str, required: true }, desc: text, num: int,
         labels: set('label'), assignees: set('member'), due: date, start: date, done: bool, doneAt: instant,
-        estimate: number, cover: str(20), archived: bool, archivedAt: instant, sprint: ref('sprint'),
+        estimate: number, cover: str, archived: bool, archivedAt: instant, sprint: ref('sprint'),
         template: bool, recur: json,
       },
     },
-    check: { prefix: 'k', parent: 'card', ordered: true, fields: { card: ref('card', true), text: str(500), done: bool } },
+    check: { prefix: 'k', parent: 'card', ordered: true, fields: { card: ref('card', true), text: str, done: bool } },
     comment: { prefix: 'm', parent: 'card', ordered: false, fields: { card: ref('card', true), body: text, author: ref('member') } },
     link: { prefix: 'n', parent: null, ordered: false, fields: { from: ref('card', true), to: ref('card', true), kind: oneOf(['blocks', 'relates'], 'relates') } },
-    view: { prefix: 'v', parent: 'board', ordered: true, fields: { board: ref('board', true), name: str(200), config: json } },
+    view: { prefix: 'v', parent: 'board', ordered: true, fields: { board: ref('board', true), name: str, config: json } },
   },
   // 7.7: what goes with a record when it is deleted, as [type, ref field]. A link goes with either of its cards.
   contains: {

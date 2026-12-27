@@ -272,8 +272,8 @@ Every known field has a kind. The kind decides what values are valid and what a 
 
 | Kind | Stored as | Valid values | Default |
 | --- | --- | --- | --- |
-| `string` | string | At most the field's maximum length (given in section 9), counted in UTF-16 code units after trimming. | none |
-| `text` | string | Long text, Markdown by convention. At most 100,000 code units. Not trimmed. | none |
+| `string` | string | Any text, on one line by convention, trimmed. No text is too long. | none |
+| `text` | string | Long text, Markdown by convention. No text is too long. Not trimmed. | none |
 | `int` | number | A finite whole number. | none |
 | `number` | number | A finite number. | none |
 | `bool` | `true` or `false` | | `false` |
@@ -282,14 +282,14 @@ Every known field has a kind. The kind decides what values are valid and what a 
 | `ref` | id string | The id of a record of the named type. | none |
 | `set` | array of id strings | Ids of records of the named type, without repeats, sorted by code unit. | empty |
 | `enum` | string | One of a fixed list. | given per field |
-| `json` | any JSON value | Opaque to the engine and merged as one value. At most 20,000 characters when serialised. | none |
+| `json` | any JSON value | Opaque to the engine and merged as one value. | none |
 
 "Default: none" means the field has no value unless written. A field equal to its default is not written to the file (section 3), so a `bool` field appears only as `true`, and a `set` only when it has members.
 
 Notes:
 
 - **An empty string is "no value".** For `string` and `text` fields an empty string (for `string`: empty after trimming) is the same as an absent field and is not written.
-- **A value that is too long is rejected**, never cut.
+- **No value is too long.**
 - **`ref` and `set` values are not checked against the records on load.** A `ref` that names a missing record makes an orphan only when the field is required (section 12). A `set` may name records that are deleted or no longer exist; a reader should skip those members.
 - Every type also has the field `deleted` (`bool`), and every ordered type has `pos` (section 7).
 
@@ -321,9 +321,9 @@ Exactly one, with the id `ws`. Id letter `w` (used for `docId`). Not ordered.
 
 | Field | Kind | Notes |
 | --- | --- | --- |
-| `name` | string, 200 | The workspace name; also the file's title. |
+| `name` | string | The workspace name; also the file's title. |
 | `cardSeq` | int, merge rule `max` | The highest card number handed out (section 11). |
-| `keyPrefix` | string, 8 | A prefix for card numbers, for display. |
+| `keyPrefix` | string | A prefix for card numbers, for display. |
 | `settings` | json | Known keys: `purgeDays` (default 90) and `archiveDays` (default 0, meaning never). See section 10. |
 
 ### member — id letter `u`
@@ -332,7 +332,7 @@ Not ordered. Shared by the whole workspace.
 
 | Field | Kind | Notes |
 | --- | --- | --- |
-| `name` | string, 100 | |
+| `name` | string | |
 | `color` | enum of the colour list | Default `gray`. |
 
 ### label — id letter `t`
@@ -341,7 +341,7 @@ Not ordered. Shared by the whole workspace, not per board.
 
 | Field | Kind | Notes |
 | --- | --- | --- |
-| `name` | string, 60 | |
+| `name` | string | |
 | `color` | enum of the colour list | Default `gray`. |
 
 ### sprint — id letter `s`
@@ -350,7 +350,7 @@ Not ordered.
 
 | Field | Kind | Notes |
 | --- | --- | --- |
-| `name` | string, 200 | |
+| `name` | string | |
 | `start` | date | |
 | `end` | date | |
 | `state` | enum: `planned`, `active`, `closed` | Default `planned`. |
@@ -361,7 +361,7 @@ Ordered (all boards are siblings).
 
 | Field | Kind | Notes |
 | --- | --- | --- |
-| `name` | string, 200 | |
+| `name` | string | |
 | `desc` | text | |
 | `hideTicks` | bool | The cards have no checkbox on screen; the list says whether a card is done. Changes nothing about `done` itself. Since 2026.12.5; older ones keep it and show the checkbox. |
 | `archived` | bool | |
@@ -374,7 +374,7 @@ Ordered within `board`.
 | Field | Kind | Notes |
 | --- | --- | --- |
 | `board` | ref to board | Required. |
-| `name` | string, 200 | |
+| `name` | string | |
 | `wip` | int | A work-in-progress limit. |
 | `doneRule` | bool | Cards moved here count as done. |
 | `collapsed` | bool | |
@@ -388,7 +388,7 @@ Ordered within `list`. A card's board is its list's board; a card does not store
 | Field | Kind | Notes |
 | --- | --- | --- |
 | `list` | ref to list | Required. |
-| `title` | string, 500 | Required. |
+| `title` | string | Required. |
 | `desc` | text | Markdown. |
 | `num` | int | The card's number (section 11). |
 | `labels` | set of label | |
@@ -398,7 +398,7 @@ Ordered within `list`. A card's board is its list's board; a card does not store
 | `done` | bool | |
 | `doneAt` | instant | |
 | `estimate` | number | |
-| `cover` | string, 20 | |
+| `cover` | string | |
 | `archived` | bool | |
 | `archivedAt` | instant | |
 | `sprint` | ref to sprint | |
@@ -413,7 +413,7 @@ A checklist item. Ordered within `card`.
 | Field | Kind | Notes |
 | --- | --- | --- |
 | `card` | ref to card | Required. |
-| `text` | string, 500 | |
+| `text` | string | |
 | `done` | bool | |
 | `pos` | ordering key | |
 
@@ -444,7 +444,7 @@ A saved view. Ordered within `board`.
 | Field | Kind | Notes |
 | --- | --- | --- |
 | `board` | ref to board | Required. |
-| `name` | string, 200 | |
+| `name` | string | |
 | `config` | json | |
 | `pos` | ordering key | |
 

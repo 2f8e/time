@@ -321,7 +321,7 @@ const BY_OP = {
     E_STATE: 'This browser cannot open files directly. Open the other file itself, in a new tab.',
   },
   create: {
-    E_VALIDATION: 'That name is too long: a workspace name holds at most 200 characters.',
+    E_VALIDATION: 'That name cannot be used.',
     NotAllowedError: 'The browser did not allow writing that file, so no workspace was made. This page is as it was.',
     SecurityError: 'The browser did not allow writing that file, so no workspace was made. This page is as it was.',
   },

@@ -3,7 +3,7 @@
 
 export const PALETTE = Object.freeze(['green', 'yellow', 'orange', 'red', 'purple', 'blue', 'teal', 'pink', 'gray'])
 
-export const str = (max) => ({ kind: 'string', max })
+export const str = { kind: 'string' }
 export const text = { kind: 'text' }
 export const bool = { kind: 'bool' }
 export const int = { kind: 'int' }
