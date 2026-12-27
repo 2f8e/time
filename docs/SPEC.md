@@ -152,7 +152,7 @@ Rules:
 - **B1 Deterministic.** The same sources produce the same bytes. No timestamps in the output.
 - **B2 Build id.** `<version>+<first 12 hex of sha256(css + js)>`, where version is `APP_VERSION` in `src/core/version.js`. `SCHEMA` (an integer, starting at 1) lives in the same file.
 - **B3 Safe embedding.** The build fails if the script contains `</script` or `<!--`, or the CSS contains `</style`, in any letter case.
-- **B4 `--check`.** Builds twice in memory, compares, runs B3 and the module rules, and fails if the output exceeds 2 MB. *(Amended, DECISIONS 38 and 49: version 2 said 400 KB, a limit set when this spec covered the engine alone.)*
+- **B4 `--check`.** Builds twice in memory, compares, runs B3 and the module rules, and says how large the output is. *(Amended, DECISIONS 63: there was a size limit, and there is none now.)*
 - **B5 `--test-next --out <file>`.** Builds a variant for tests only: version `9999.0.0`, `SCHEMA + 1`, and `tests/lib/next-migration.js` registered as the migration from the current schema. That migration adds the field `note: "migrated"` to the workspace record.
 - **B6 `--into <file>`** (added in M7). Replaces the app in an existing workspace file and keeps its data, using the code from section 12.3.
 - **B7 No comments in the output** (added, DECISIONS 40). The built script and the built CSS hold the code of the sources without their comments and are otherwise unchanged: no name is shortened, two lines are never joined. In the script a tab stands for every two spaces of indentation *(DECISIONS 48)*.
@@ -163,7 +163,7 @@ Rules:
   - An unterminated comment, string or template literal, and in CSS an unterminated comment, string or `url(`, fails the build with the file and the line.
   - A message of the build that names a line names the line of the source file.
   - The line `// <path>` that the build writes above each module stays; it names the source file of the lines under it.
-  - `--keep-comments` builds with the comments in, for comparison. It goes with `--out`, `--check`, `--test-next` and `--into`, and B1 to B6 hold for both builds, with one exception: the size limit of B4 is for the build without comments, the file a user gets; `--check --keep-comments` reports the size and does not judge it *(DECISIONS 41)*. The two differ in their size and their build id (B2), not in what they do.
+  - `--keep-comments` builds with the comments in, for comparison. It goes with `--out`, `--check`, `--test-next` and `--into`, and B1 to B6 hold for both builds. The two differ in their size and their build id (B2), not in what they do.
 - Line endings are `\n`. The output is UTF-8 without a byte order mark. Commit a `.gitattributes` with `*.html text eol=lf`.
 
 ## 6. File format

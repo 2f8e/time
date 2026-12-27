@@ -6,11 +6,8 @@
 import { APP } from '../parts/app.js'
 import { bringBack, canPutBack, holdsValue, putBack } from './actions-file.js'
 import { button, fill, h, icon } from './dom.js'
-import { ago, buildWords, closedName, compareBuilds, count, countMine, errorWords, fileWords, journalWords, mergeWords, moment, saveFailure, snapshotWords, timeWords, updateNeeds, updateNeedsWords, whyNoUpdate } from './filewords.js'
+import { ago, buildWords, closedName, compareBuilds, count, countMine, errorWords, fileWords, journalWords, mergeWords, moment, saveFailure, sizeWords, snapshotWords, timeWords, updateNeeds, updateNeedsWords, whyNoUpdate } from './filewords.js'
 import { extractParts } from '../core/format.js'
-
-/** A file that is larger than this is not read: no Planfile file comes near it. */
-const MAX_FILE_BYTES = 256 * 1024 * 1024
 
 /** The head of a sheet (its title and a close button) and the element its contents go into. */
 export function sheetFrame(body, close, title) {
@@ -34,10 +31,15 @@ export function filePick(label, opts) {
   return h('label', { class: 'pf-btn pf-fs-pick' + (opts.quiet ? '' : ' pf-primary') }, icon(opts.icon || 'folder'), h('span', null, label), input)
 }
 
-/** The text of a chosen file. Rejects with an error whose message is for the person. */
+/**
+ * The text of a chosen file, whatever its size: it loads or it does not (DECISIONS 64). A browser that cannot hold a
+ * text that long may hand back an empty one and no error, so an empty text of a file that is not empty is told as
+ * what it is. Rejects with an error whose message is for the person.
+ */
 export async function readFileText(picked) {
-  if (picked.size > MAX_FILE_BYTES) throw new Error('that file is far too large to be one of these')
-  return picked.text()
+  const text = await picked.text()
+  if (text === '' && picked.size > 0) throw new Error('it is ' + sizeWords(picked.size) + ', more than this browser could load')
+  return text
 }
 
 /**
