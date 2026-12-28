@@ -105,6 +105,42 @@ const stories = {
     t.eq(page.errors, [], 'no error in the console')
   },
 
+  'the line of the day': async () => {
+    const page = await open(phoneSize)
+    const T = on(page)
+    await page.clock.setFixedTime(new Date(new Date().setHours(16, 20, 0, 0)))
+    await seed(page, (tx, day) => {
+      const at = (h, m) => new Date(new Date().setHours(h, m, 0, 0)).toISOString()
+      const project = tx.create('project', { name: 'Website' })
+      tx.create('time', { project, projectName: 'Website', day: day(0), start: at(8, 0), end: at(12, 0) })
+      tx.create('time', { project, projectName: 'Website', day: day(0), start: at(14, 0), end: at(16, 20) })
+    })
+    const gap = T('day-gap')
+    t.eq([await T('day-piece').count(), await gap.count(), await gap.getAttribute('aria-label')], [2, 1, 'Nothing from 12:00 to 14:00: add time'], 'the first page shows what was worked and what is missing')
+    await T('day-line').scrollIntoViewIfNeeded()
+    const box = await gap.boundingBox()
+    const y = box.y + box.height / 2
+    t.eq([Math.round(box.height) >= 40, await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)], [true, true], 'large enough for a finger, and it fits')
+    await page.mouse.move(box.x + 1, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.75, y, { steps: 5 })
+    t.eq(await T('day-said').textContent(), '12:00 to 13:30, 1:30 h', 'while somebody draws, it says what they get')
+    await page.mouse.up()
+    await settled(page)
+    t.eq(await T('new-time-length').inputValue(), '12:00 to 13:30, 1:30 h', 'and the window has it')
+    await T('new-time-go').tap()
+    await settled(page)
+    t.eq([await T('day-piece').count(), await gap.getAttribute('aria-label'), await T('new-time').count()], [3, 'Nothing from 13:30 to 14:00: add time', 0], 'then it stands on the line')
+    await gap.focus()
+    await press(page, 'Enter')
+    t.eq(await T('new-time-length').inputValue(), '13:30 to 14:00, 0:30 h', 'by keyboard a gap is taken whole')
+    await press(page, 'Escape')
+    await T('day-piece').first().tap()
+    await settled(page)
+    t.eq(await T('edit-time').count() + await T('time-project').count() > 0, true, 'an entry on the line opens')
+    t.eq(page.errors, [], 'no error in the console')
+  },
+
   'the week, by keyboard': async () => {
     const page = await open()
     const T = on(page)

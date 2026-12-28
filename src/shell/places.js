@@ -5,6 +5,8 @@
 //   #/projects/leads      a view of a page
 //   #/project/p_1/quote   a record, and a tab of it. What follows is the page's own (`rest`)
 //
+// A place that was moved is still found where it was: `moved: { 'projects/leads': 'sales/leads' }` of the app.
+//
 // An address holds ids and never a name: browsers keep a history of addresses.
 import { isId } from '../core/ids.js'
 
@@ -30,6 +32,11 @@ export function checkPlaces(app) {
     }
   }
   for (const type of Object.keys(app.records || {})) claim(type, 'the record type')
+  for (const [old, now] of Object.entries(app.moved || {})) {
+    const at = placeOf(app, now)
+    if (!at || at.path !== now) throw new Error('"' + old + '" was moved to "' + now + '", which is no place of the app')
+    if (placeOf({ ...app, moved: null }, old)) throw new Error('"' + old + '" was moved, and is still a place of the app')
+  }
 }
 
 /**
@@ -41,6 +48,14 @@ export function checkPlaces(app) {
 export function placeOf(app, text, last = () => null, ctx = null) {
   const parts = String(text || '').replace(/^#?\/?/, '').split('/').filter((part) => part !== '')
   if (parts.length === 0) return null
+  const moved = app.moved || {}
+  for (let k = parts.length; k > 0; k--) {
+    const old = parts.slice(0, k).join('/')
+    if (Object.prototype.hasOwnProperty.call(moved, old)) {
+      parts.splice(0, k, ...moved[old].split('/'))
+      break
+    }
+  }
   const [head, second, ...more] = parts
   const record = Object.prototype.hasOwnProperty.call(app.records || {}, head) ? app.records[head] : null
   if (record) {

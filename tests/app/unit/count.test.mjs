@@ -76,4 +76,9 @@ t.eq([moment('08:00', at('2027-01-15 09:00')), moment('2027-01-16T09:00'), momen
 t.eq(['today', 'yesterday', '-15d', '2027-02-28', '2027-02-29', '15.1.2027', 'monday'].map((text) => readDay(text, now).day), ['2027-01-15', '2027-01-14', '2026-12-31', '2027-02-28', undefined, undefined, undefined], 'days')
 t.eq(['90', '90.5', '$90.50', '1,250.00', '0'].map((text) => readMoney(text).cents), [9000, 9050, 9050, 125000, 0], 'amounts are read')
 t.eq(['1.250,00', '12,50', '90.505', '-5', '', 'ninety', '1,25'].map((text) => readMoney(text).ok), Array(7).fill(false), 'and nothing that could be another amount')
+{
+  const [typed, ...others] = ['9-10:30', '9 to 10:30', '09:00 to 10:30, 1:30 h', '9am to 10:30am'].map((text) => readLength(text, '2027-01-15'))
+  t.eq([typed.ok, others], [true, [typed, typed, typed]], 'a stretch can be said with "to", and what this app wrote about one is read again')
+  t.eq(['to', '9 to', '9 to 10 to 11', '1:30, 1:30 h'].map((text) => readLength(text, '2027-01-15').ok), [false, false, false, false], 'and nonsense is none')
+}
 t.done()

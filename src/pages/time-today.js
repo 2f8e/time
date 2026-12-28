@@ -6,6 +6,7 @@ import { hours } from '../parts/time-words.js'
 import { button, fill, h } from '../shell/dom.js'
 import { createList } from '../shell/listpage.js'
 import { oddOnes, placeWords, projectOptions, todayOf, viewOf, weekStartOf } from './time-common.js'
+import { mountDayLine } from './time-day.js'
 import { entryRow, runningGroup, sumOf } from './time-lists.js'
 import { goOn, newTime, newTimer } from './time-make.js'
 
@@ -48,7 +49,8 @@ export function mountTimeToday(ctx) {
     },
     empty: () => ({ text: 'No time today yet. Start the timer when you begin to work, or add time afterwards.' }),
   })
-  const el = h('section', { class: 'tm-today', test: 'time-today' }, h('header', { class: 'pf-group-head' }, h('h2', null, 'Time today'), total), h('div', { class: 'tm-actions' }, start, add, again), list.el)
+  const line = mountDayLine(ctx)
+  const el = h('section', { class: 'tm-today', test: 'time-today' }, h('header', { class: 'pf-group-head' }, h('h2', null, 'Time today'), total), line.el, h('div', { class: 'tm-actions' }, start, add, again), list.el)
   let drawn = ''
   return {
     el,
@@ -63,6 +65,7 @@ export function mountTimeToday(ctx) {
         drawn = key
         fill(again, places.map((one) => button(placeWords(one), { class: 'pf-btn', test: 'today-again', icon: 'play', id: one.id, title: 'Go on with ' + placeWords(one), onclick: () => goOn(ctx, one.id) })))
       }
+      line.paint()
       list.paint()
     },
   }

@@ -100,11 +100,12 @@ export function readMoment(text, now, since = null) {
 
 /**
  * A length, or a stretch of the day → { ok, minutes } or { ok, from, till } (moments on `day`).
- * 1:30, 90m, 1.5h, 1h30, 1h 30m; 9-10:30, 9am-1pm, 22:00-1:30. `plain`: what a number alone means, 'h' or nothing.
+ * 1:30, 90m, 1.5h, 1h30, 1h 30m; 9-10:30, 9 to 10:30, 9am-1pm, 22:00-1:30. What it comes to may stand behind a stretch, as this
+ * app writes it: "9:00 to 10:30, 1:30 h". `plain`: what a number alone means, 'h' or nothing.
  */
 export function readLength(text, day, plain = '') {
   const word = String(text).trim().toLowerCase().replace(/\s+/g, ' ')
-  const ends = word.split(/ ?[-\u2013] ?/)
+  const ends = word.replace(/^(.+ to .+), \d+:\d\d h$/, '$1').split(/ ?[-\u2013] ?| to /)
   if (ends.length === 2 && ends[0] !== '') {
     const [from, till] = ends.map(minuteOf)
     if (from === null || till === null) return no('not a stretch of time: ' + JSON.stringify(text) + ' (9-10:30, 9am-1pm)')

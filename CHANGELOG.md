@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.4
+
+Not released yet.
+
+- **A new look,** light or dark, with an accent of your own choice.
+- **Today by the hour:** the first page shows when you worked and what is missing. Press on a gap, or draw over a part of it, and that time is filled in. Every project has its own colour.
+
 ## 2026.12.3
 
 Not released yet.

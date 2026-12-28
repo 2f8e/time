@@ -6,11 +6,13 @@
 // every paint.
 import { APP } from '../parts/app.js'
 import { TYPE_WORDS } from '../core/registry.js'
-import { button, fill, h, icon, isTextField, keepPresses } from './dom.js'
+import { accentColours } from './accents.js'
+import { button, fill, h, icon, isTextField, keepPresses, tint } from './dom.js'
 import { mountFilebar } from './filebar.js'
 import { mountFileMenu } from './filemenu.js'
 import { mountFinder } from './finder.js'
 import { mountKeys } from './keys.js'
+import { openLooks } from './looks.js'
 import { checkPlaces, hasViews, placeOf, samePlace } from './places.js'
 import { createLayers, menuItem } from './popover.js'
 import { mountSettings } from './settings.js'
@@ -54,6 +56,7 @@ const put = (el, text) => {
  * → the context `ctx`, which every page and module is handed:
  *   planfile, store      the engine surface and its store
  *   services             what the app connects to (src/platform/services.js)
+ *   peers                the same app in other tabs of this browser (src/platform/peers.js)
  *   state                the interface state (state.js). `page` is the address of the page on show
  *   layers               popovers, sheets, toasts and the Escape stack (popover.js)
  *   root                 the app element; `data-theme` on it is 'light' or 'dark'
@@ -112,6 +115,7 @@ export function mountFrame(planfile, root, app) {
     planfile,
     store,
     services: planfile.services,
+    peers: planfile.peers,
     state,
     layers,
     root,
@@ -187,6 +191,7 @@ export function mountFrame(planfile, root, app) {
   const wsBtn = h('button', { type: 'button', class: 'pf-ws', test: 'workspace-name', title: 'Name of this workspace', onclick: () => ctx.hooks.openSettings('workspace') })
   const undoBtn = button('', { class: 'pf-icon-btn', test: 'undo', icon: 'undo', label: 'Undo (Ctrl+Z)', onclick: () => undo() })
   const redoBtn = button('', { class: 'pf-icon-btn', test: 'redo', icon: 'redo', label: 'Redo (Ctrl+Shift+Z)', onclick: () => redo() })
+  const looksBtn = button('', { class: 'pf-icon-btn pf-looks-btn', test: 'looks-btn', icon: 'palette', label: 'Colours', 'aria-haspopup': 'dialog', onclick: () => openLooks(ctx, looksBtn) })
   const menuBtn = button('', { class: 'pf-icon-btn', test: 'app-menu', icon: 'more', label: 'More', 'aria-haspopup': 'menu', onclick: openMenu })
   /** What Undo, or Redo, would do: "Undo: Move card" when there is a step to name, else the bare word. */
   const stepWords = (verb, can, what) => (can && what ? verb + ': ' + what : verb)
@@ -200,9 +205,12 @@ export function mountFrame(planfile, root, app) {
   // An app whose pages have views has them all at the side, with their views, so that nothing has to be opened to be
   // seen. On a phone the pages are at the lower edge there too, and the views of the one on show stand above it.
   const badges = [] // { el, of }: the numbers beside the names
+  // Where the views of a page are out of sight, on a phone, the page's own button has the sum of their numbers.
   const badge = (one) => {
-    const el = one.count ? h('span', { class: 'pf-count', hidden: true }) : null
-    if (el) badges.push({ el, of: one })
+    const parts = !one.count && one.views ? one.views.filter((view) => view.count) : []
+    if (!one.count && !parts.length) return null
+    const el = h('span', { class: 'pf-count', 'data-sum': !one.count, hidden: true })
+    badges.push({ el, of: parts.length ? { label: one.label, count: (own) => parts.reduce((n, view) => n + (view.count(own) || 0), 0) } : one })
     return el
   }
   const pageBtns = app.pages.map((page) =>
@@ -210,7 +218,7 @@ export function mountFrame(planfile, root, app) {
   )
   const viewBtns = [] // { el, page, view }: each view twice, at the side and above the page
   const viewBtn = (page, view, name) => {
-    const el = h('button', { type: 'button', class: 'pf-view-btn', test: name + '-' + page.id + '-' + view.id, onclick: () => go(page.id + '/' + view.id) }, h('span', null, view.label), badge(view))
+    const el = h('button', { type: 'button', class: 'pf-view-btn', test: name + '-' + page.id + '-' + view.id, onclick: () => go(page.id + '/' + view.id) }, name === 'view' && view.icon && icon(view.icon), h('span', null, view.label), badge(view))
     viewBtns.push({ el, page, view })
     return el
   }
@@ -219,7 +227,11 @@ export function mountFrame(planfile, root, app) {
     : h('nav', { class: 'pf-pages', test: 'pages', 'aria-label': 'Pages', hidden: app.pages.length < 2 }, pageBtns)
   const viewRows = app.pages.filter((page) => page.views).map((page) => ({ page, el: h('nav', { class: 'pf-views', test: 'views-' + page.id, 'aria-label': page.label, hidden: true }, page.views.map((view) => viewBtn(page, view, 'viewtab'))) }))
   const finder = mountFinder(ctx, app)
-  const top = h('header', { class: 'pf-top' }, h('span', { class: 'pf-mark', 'aria-hidden': 'true' }, icon(app.pages[0].icon)), wsBtn, !sided && nav, h('span', { class: 'pf-grow' }), finder.search, ctx.slot, finder.make, filebar.chip, stepsBox, menuBtn)
+  const brand = h('div', { class: 'pf-brand' }, h('span', { class: 'pf-mark', 'aria-hidden': 'true' }, icon(app.pages[0].icon)), wsBtn)
+  const grow = h('span', { class: 'pf-grow' })
+  const top = sided
+    ? h('header', { class: 'pf-top' }, brand, finder.search, grow, ctx.slot, filebar.chip, stepsBox, looksBtn, menuBtn, finder.make)
+    : h('header', { class: 'pf-top' }, brand, nav, grow, finder.search, ctx.slot, finder.make, filebar.chip, stepsBox, looksBtn, menuBtn)
 
   /**
    * The "⋯" menu: what is done while working. What is set once is in Settings, its last row. The rows of other
@@ -255,6 +267,7 @@ export function mountFrame(planfile, root, app) {
           const own = build(close)
           if (own) box.append(own)
         }
+        if (getComputedStyle(looksBtn).display === 'none') box.append(row('Colours\u2026', 'menu-looks', 'palette', () => openLooks(ctx, menuBtn))) // where the bar has no room for its button
         box.append(
           row('File\u2026', 'menu-file', 'file', () => ctx.hooks.openFileMenu(menuBtn)),
           keysRow,
@@ -463,8 +476,11 @@ export function mountFrame(planfile, root, app) {
 
   function paintTheme() {
     const choice = state.get('theme')
-    root.setAttribute('data-theme', onPaper ? 'light' : choice === 'system' ? (prefersDark.matches ? 'dark' : 'light') : choice)
+    const dark = !onPaper && (choice === 'system' ? prefersDark.matches : choice === 'dark')
+    root.setAttribute('data-theme', dark ? 'dark' : 'light')
     root.setAttribute('data-theme-choice', choice)
+    const { accent, hover, soft, sun, bright } = accentColours(state.get('accent'), dark)
+    for (const [name, colour] of [['accent', accent], ['accent-hover', hover], ['accent-soft', soft], ['sun', sun], ['bright', bright]]) tint(root, name, colour)
   }
 
   // ---- painting ----

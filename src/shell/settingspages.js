@@ -15,11 +15,11 @@ import { renameWorkspace } from './actions-file.js'
 import { connectionsPage } from './connections.js'
 import { button, fill, h } from './dom.js'
 import { fileBar } from './filebar.js'
+import { accentPicker, THEME_WORDS } from './looks.js'
 
 const BROWSER = 'This browser'
 export const WORKSPACE = 'This workspace'
 export const IN_FILE = 'Kept in the file, so it is the same for everybody who uses it.'
-const THEMES = [['system', 'Match the device'], ['light', 'Light'], ['dark', 'Dark']]
 
 export const quiet = (words, test) => h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note', test }, words)
 export const field = (label, control) => h('label', { class: 'pf-set-row' }, h('span', { class: 'pf-set-label' }, label), control)
@@ -45,12 +45,14 @@ export const act = (ctx, tools, label, fn, done) => {
 }
 
 function general({ state }) {
-  const theme = h('select', { class: 'pf-input', test: 'set-theme', onchange: () => state.set({ theme: theme.value }) }, THEMES.map(([value, label]) => h('option', { value }, label)))
+  const theme = h('select', { class: 'pf-input', test: 'set-theme', onchange: () => state.set({ theme: theme.value }) }, THEME_WORDS.map(([value, label]) => h('option', { value }, label)))
+  const accents = accentPicker(state, 'set-accent')
   const single = h('input', { type: 'checkbox', test: 'set-single', onchange: () => state.set({ singleKeys: single.checked }) })
   return {
-    kids: [field('Theme', theme), check(single, 'Shortcuts of a single key, such as \u201ce\u201d or \u201c/\u201d. Turn them off if you dictate text or press keys by accident.')],
+    kids: [field('Theme', theme), h('div', { class: 'pf-set-row' }, h('span', { class: 'pf-set-label' }, 'Accent'), accents.el), check(single, 'Shortcuts of a single key, such as \u201ce\u201d or \u201c/\u201d. Turn them off if you dictate text or press keys by accident.')],
     draw() {
       theme.value = state.get('theme')
+      accents.draw()
       single.checked = state.get('singleKeys') !== false
     },
   }
@@ -77,7 +79,7 @@ function about(ctx, tools) {
   const page = (words, what) => button(words, { class: 'pf-btn', test: 'set-page-' + what, onclick: () => updates.show(what) })
   const { kids, draw } = ctx.hooks.updater(tools)
   return {
-    kids: [kids, !updates.info.none && h('h4', { class: 'pf-set-head' }, 'On github.com'), !updates.info.none && h('div', { class: 'pf-fs-actions' }, page('What is new', 'notes'), page('Project page', 'home'), page('Report a problem', 'report'))],
+    kids: [kids, !updates.info.none && h('h4', { class: 'pf-set-head' }, 'On github.com'), !updates.info.none && h('div', { class: 'pf-fs-actions' }, page('What is new', 'notes'), page('Project page', 'home'), page('Report a problem', 'report')), quiet('Typeface: Geist, copyright 2024 The Geist Project Authors, under the SIL Open Font License 1.1.', 'set-typeface')],
     draw,
   }
 }

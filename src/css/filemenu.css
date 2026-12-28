@@ -4,8 +4,7 @@
 
 /* ---- the chip is a button that opens the file menu ---- */
 button.pf-file { border: 0; font: 13px/20px var(--pf-font); cursor: pointer; }
-button.pf-file:hover, button.pf-file[aria-expanded="true"] { background-image: linear-gradient(rgba(0, 20, 50, 0.14), rgba(0, 20, 50, 0.14)); }
-.pf-app[data-theme="dark"] button.pf-file:hover, .pf-app[data-theme="dark"] button.pf-file[aria-expanded="true"] { background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)); }
+button.pf-file:hover, button.pf-file[aria-expanded="true"] { background-image: linear-gradient(var(--pf-hover), var(--pf-hover)); }
 .pf-file-caret { display: grid; margin: 0 -2px 0 -2px; opacity: 0.8; }
 .pf-file[data-state] .pf-file-caret .pf-i { width: 12px; height: 12px; stroke-width: 2.5; color: inherit; animation: none; }
 

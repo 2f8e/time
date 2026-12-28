@@ -1,10 +1,11 @@
-// Interface state (docs/PARTS.md rule 8): the theme, and what the app adds, such as a filter. It is not content: it
+// Interface state (docs/PARTS.md rule 8): the theme, the accent, and what the app adds, such as a filter. It is not content: it
 // never goes through the store or into the file. It is remembered best-effort in localStorage under
 // `<family>:ui:<docId>`, one entry per workspace, and everything works without it.
 //
 // A workspace that has no docId yet (a fresh file that was never changed) has nothing to be remembered under: its
 // state lives in memory until the first change gives the workspace its id.
 import { APP } from '../parts/app.js'
+import { isAccent } from './accents.js'
 
 /** The themes a person can choose; `system` follows the device. */
 export const THEMES = Object.freeze(['system', 'light', 'dark'])
@@ -24,14 +25,14 @@ export function browserStorage() {
  * The interface state of one page. `storage` is localStorage or anything with getItem and setItem, or null.
  * `usual`: the app's own keys with the values they start with. `never`: keys of those that are not remembered.
  * → { get(key), set(patch), subscribe(fn), use(docId) }
- *   get(key)       the value: `theme`, a key of `usual`, or any key a module has set
+ *   get(key)       the value: `theme`, `accent` (accents.js), a key of `usual`, or any key a module has set
  *   set(patch)     change keys; listeners hear about it once, and only when a value really changed
  *   subscribe(fn)  fn(changedKeys) after every change; returns a function that ends the subscription
  *   use(docId)     follow a workspace: load what is remembered for it; when nothing is, keep the state as it is
  *                  and remember that. null: keep in memory only. Listeners hear about the keys that changed.
  */
 export function createState(storage, { usual = {}, never = [] } = {}) {
-  const DEFAULTS = Object.freeze({ theme: 'system', ...usual })
+  const DEFAULTS = Object.freeze({ theme: 'system', accent: 'plain', ...usual })
   let values = { ...DEFAULTS }
   let docId = null
   const listeners = new Set()
@@ -62,6 +63,7 @@ export function createState(storage, { usual = {}, never = [] } = {}) {
     if (!changed.length) return changed
     values = { ...values, ...next }
     if (!THEMES.includes(values.theme)) values.theme = DEFAULTS.theme
+    if (!isAccent(values.accent)) values.accent = DEFAULTS.accent
     for (const fn of Array.from(listeners)) {
       try {
         fn(changed)

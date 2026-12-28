@@ -16,17 +16,18 @@ import { mountToday } from './today.js'
 
 export const SCREEN = {
   start: 'today',
+  state: { usual: { accent: 'orange' } },
   pages: [
     { id: 'today', label: 'Today', icon: 'sun', words: 'now timer start', mount: mountToday },
     { id: 'projects', label: 'Projects', icon: 'folder', words: 'jobs work', views: [
-      { id: 'open', label: 'Open', words: 'active current', mount: mountOpen },
-      { id: 'done', label: 'Done', words: 'finished archive', mount: mountDone },
-      { id: 'customers', label: customerWord() + 's', words: 'clients people companies', mount: mountCustomers },
+      { id: 'open', label: 'Open', icon: 'folder', words: 'active current', mount: mountOpen },
+      { id: 'done', label: 'Done', icon: 'check', words: 'finished archive', mount: mountDone },
+      { id: 'customers', label: customerWord() + 's', icon: 'users', words: 'clients people companies', mount: mountCustomers },
     ] },
     { id: 'time', label: 'Time', icon: 'clock', words: 'hours', views: [
-      { id: 'week', label: 'Week', words: 'timesheet table', mount: mountWeek },
-      { id: 'entries', label: 'Entries', words: 'log list', mount: mountEntries },
-      { id: 'report', label: 'Report', words: 'sums export csv spreadsheet print', mount: mountReport },
+      { id: 'week', label: 'Week', icon: 'calendar', words: 'timesheet table', mount: mountWeek },
+      { id: 'entries', label: 'Entries', icon: 'text', words: 'log list', mount: mountEntries },
+      { id: 'report', label: 'Report', icon: 'print', words: 'sums export csv spreadsheet print', mount: mountReport },
     ] },
   ],
   records: { project: { page: 'projects', mount: mountProject } },

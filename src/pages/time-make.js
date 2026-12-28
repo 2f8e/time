@@ -83,12 +83,12 @@ export function stopAt(ctx, id) {
   })
 }
 
-/** Time that was spent already. `day`, `task`, `card`: filled in when they are known. */
-export function newTime(ctx, about, { day = null, task = null, card } = {}) {
+/** Time that was spent already. `day`, `length` (as somebody would type it), `task`, `card`: filled in when they are known. */
+export function newTime(ctx, about, { day = null, length: spent = null, task = null, card } = {}) {
   openForm(ctx, {
     test: 'new-time', title: 'Add time', submit: 'Add time', intro: cardWords(ctx, card),
     fields: [
-      { id: 'length', label: 'How long, or from when to when?', kind: 'smart', required: 'Say how long, such as \u201c1:30\u201d or \u201c9-10:30\u201d.', ...spentSmart(ctx) },
+      { id: 'length', label: 'How long, or from when to when?', kind: 'smart', value: spent, required: 'Say how long, such as \u201c1:30\u201d or \u201c9-10:30\u201d.', ...spentSmart(ctx) },
       { id: 'day', label: 'Day', kind: 'smart', value: day || todayOf(ctx), required: 'Say which day it was.', ...pastSmart(ctx) },
       ...whereFields(ctx, { about, task }),
       { id: 'note', label: 'What was done?' },

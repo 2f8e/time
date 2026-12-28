@@ -91,23 +91,35 @@ A new field or type needs no new schema: older versions keep what they do not kn
 
 What an app with more than a page or two is laid out with. All of it is optional: an app that declares only `pages` with `mount` looks as it always did. `src/shell/places.js` has the addresses, `src/shell/frame.js` what the browser does with them.
 
-- **A page with `views`** instead of `mount`: `views: [{ id, label, mount, count, words }]`. As soon as one page has views, all pages stand at the side with their views beneath them, so that nothing has to be opened to be seen. On a phone the pages are at the lower edge, five at the most, and the views above the page. `count(ctx)` is the number beside a name; `words` are other names that Search finds it by.
+- **A page with `views`** instead of `mount`: `views: [{ id, label, icon, mount, count, words }]`. As soon as one page has views, all pages stand at the side with their views beneath them, so that nothing has to be opened to be seen. On a phone the pages are at the lower edge, five at the most, and the views above the page. `count(ctx)` is the number beside a name; `words` are other names that Search finds it by.
 - **A record with a page of its own:** `records: { <type>: { page, mount(ctx, at) } }`. `page` is the page it belongs to, or `(ctx, id)` → its id where that depends on the record.
 - **Addresses:** `#/page`, `#/page/view`, `#/type/id`, `#/type/id/tab`. `ctx.go(path)` goes there, `ctx.back(path)` goes back, `ctx.where()` says where we are. Back closes a window that is open first. It finds the page as it was left: how far it was scrolled, and what had the focus. A deleted record says so in its place, and can be brought back there. An address holds ids and never a name, for browsers keep a history of addresses.
+- **`moved: { '<old>': '<new>' }`**, optional, for an app that is laid out anew: addresses that were kept somewhere still lead there.
 - **`start`** is the address the app opens with. Without it, it is the page that was looked at last.
 - **New:** `make: [{ id, label, icon, can, run(ctx, about) }]` puts a button "New" into the bar, on every page, and the key `n`. `about` is the record on show: what is new belongs to it where it can.
 - **Search:** `find: { <type>: { fields, title, line, path, more, all, icon } }` puts the field into the bar, and the key `/`. It finds the pages of the app as well.
 
+### Colours
+
+`src/css/tokens.css` has every colour under a name, for the light and the dark; no other file of the skeleton names one, and an app does well to do the same. The ground (`--pf-board`) carries panels (`--pf-panel`, `--pf-shadow-panel`), and what opens above them is solid (`--pf-surface`). Words are `--pf-text` and `--pf-muted`. Something that is chosen lies on `--pf-accent-soft` or on a solid surface. `--pf-primary` is for the one button a page is there for.
+
+The accent is somebody's own choice, as the theme is: `src/shell/accents.js` has the list and works out the colours, `ctx.state` keeps it as `accent`, and "Colours" in the bar and Settings change it. An app says which it starts with: `state: { usual: { accent: 'orange' } }`. A colour with a meaning, such as late or paid, never follows the accent. `tests/unit/s7-colours.test.mjs` measures that all of it can be read.
+
+What is worked out from a record, such as the colour of a project, goes through `tint(el, name, colour)` of `src/shell/dom.js`: a number is one of the seven colours things are drawn in, `--pf-draw-0` to `-6`, and a colour of the field kind `color` goes by its name.
+
 ### Pieces
 
-What pages are put together from, so that a list is a list in every app. Each file says at its top what it takes. `examples/list` uses all but the last.
+What pages are put together from, so that a list is a list in every app. Each file says at its top what it takes. `examples/list` uses all but `sheet.js`.
 
 | File | What it has |
 |---|---|
 | `src/shell/listpage.js` | `listPage`, `createList`: groups, rows, filters in sight, "Show more", an empty list that says what to do. `openMenu` for a "⋯" menu, `pageHead` |
 | `src/shell/recordpage.js` | `recordPage`: what it belongs to, name, state, facts, the next step as a button, and tabs. On a phone the tabs are rows that open as pages |
 | `src/shell/forms.js` | `openForm`: a window for something new, with what is needed in sight and the rest under "More". `openFields`: one for a record that has no page of its own. `openMessage`: one that says something at length. The top of the file says what a field can be |
-| `src/shell/pieces.js` | `recordField`, `recordCheck`: change a record where it stands, without "Save". `stateMark`, `notice`, `emptyBox` |
+| `src/shell/pieces.js` | `recordField`, `recordCheck`: change a record where it stands, without "Save". `stateMark`, `notice`, `emptyBox`. `tile`: the letters of something on its colour |
+| `src/shell/queue.js` | `createQueue`: what waits for somebody, one thing at a time, with the button that does it, and the others below |
+| `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole |
+| `src/shell/dom.js` | `drawing`: lines and shapes behind or between other things, given as numbers. What they mean stands in words beside them |
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
 | `src/shell/sheet.js` | `drawSheet`, `pictureSheet`: a page to print, from a list of its texts and lines with their places in points. For a preview and for print, or as a JPEG |
 
@@ -137,6 +149,10 @@ export const POST = {
 `ctx.services.run('Email', 'send', letter, { before })` gives exactly one of `ok`, `refused` (with `why`), `down` (nothing went out), `unknown` (it went out, and no answer settles it), `stopped` (`before()` gave false) and `none` (nothing is connected). **What is `unknown` is never done again without asking somebody.** `before()` is called right before the request that does it: what has to be known if the page is closed in the next moment is kept there.
 
 Keys are in the browser only. Ask for the narrowest key the service has, and say in `reach` what passes through it.
+
+### Other tabs
+
+The same file may be open twice, and what one page keeps in the browser reaches the other late, or not at all when the file was opened from disk. What must happen only once is taken first: `await ctx.peers.hold('mail:' + id)` (`src/platform/peers.js`) gives a function that gives it back, or `null` when another tab has it. It is held until the page is closed. `ctx.peers.tell(topic, value)` tells the other tabs, and `ctx.peers.hear(topic, listener)` hears them.
 
 ### Rules
 

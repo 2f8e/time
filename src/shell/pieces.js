@@ -1,6 +1,6 @@
 // What the pages of an app are put together from (docs/PARTS.md, "Pieces"): a state, an empty place, a notice, and
 // fields that change a record in place. Lists, record pages, windows with fields and the picker have files of their own.
-import { button, fill, h, icon } from './dom.js'
+import { button, fill, h, icon, tint } from './dom.js'
 
 export const TONES = Object.freeze(['plain', 'info', 'good', 'warn', 'bad'])
 
@@ -14,6 +14,26 @@ export function stateMark(test = 'state') {
       if (!state) return
       if (el.textContent !== state.word) el.textContent = state.word
       el.setAttribute('data-tone', TONES.includes(state.tone) ? state.tone : 'plain')
+    },
+  }
+}
+
+/** Two letters for a name: of its first two words, or the first two of its only one. */
+export function initials(name) {
+  const words = String(name || '').match(/[\p{L}\p{N}]+/gu) || []
+  const letters = words.length > 1 ? words.slice(0, 2).map((word) => Array.from(word)[0]) : Array.from(words[0] || '').slice(0, 2)
+  return letters.join('').toLocaleUpperCase()
+}
+/** The letters of something on its colour. Its name stands beside it, so it is not read out. `size`: 'small', 'large' or none. → { el, paint({ text, colour } or null) } */
+export function tile(size) {
+  const el = h('span', { class: 'pf-tile', 'data-size': size, 'aria-hidden': 'true', hidden: true })
+  return {
+    el,
+    paint(mark) {
+      el.hidden = !mark
+      if (!mark) return
+      if (el.textContent !== mark.text) el.textContent = mark.text
+      tint(el, 'ink', mark.colour)
     },
   }
 }

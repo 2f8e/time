@@ -3,24 +3,28 @@
    4 px grid. An app styles its own pages in app.css, which comes last. Every rule is scoped to a .pf- class, so the diagnostics screen (.wb) keeps its own look. */
 /* ---- frame ---- */
 #planfile-app.pf-app { padding: 0; }
-.pf-app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; font: 14px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-board-solid); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+.pf-app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; font: 450 14px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-board-solid); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 .pf-app [hidden] { display: none !important; }
+/* Kerning only in headings. With it, a browser measures a word that is wider than its line anew for every line, and
+   a page with some long ones took a hundred times as long to lay out. (`font` in a rule sets it back, hence the mark.) */
+.pf-app * { font-kerning: none !important; }
+.pf-app :is(h1, h2) { font-kerning: normal !important; }
 .pf-screen, .pf-screen *, .pf-layers, .pf-layers *, .pf-diag, .pf-diag-bar, .pf-diag-bar *, .pf-diag-body { box-sizing: border-box; }
 .pf-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--pf-board); }
 .pf-main { flex: 1; min-width: 0; min-height: 0; display: flex; }
 .pf-main > * { flex: 1; min-width: 0; }
 .pf-grow { flex: 1; }
 .pf-row { display: flex; align-items: center; gap: 4px; }
-.pf-i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* ---- focus: a ring in the accent on surfaces, in white on the top bar ---- */
+.pf-i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* ---- focus: a ring in the accent ---- */
 .pf-screen :focus-visible, .pf-layers :focus-visible, .pf-diag-bar :focus-visible { outline: 2px solid var(--pf-focus); outline-offset: 1px; }
-.pf-top :focus-visible { outline-color: #ffffff; }
 /* ---- buttons and fields ---- */
-.pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--pf-r-ctl); font: 500 14px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-hover); white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease, transform 0.08s ease; }
+.pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 0 13px; border: 0; border-radius: var(--pf-r-ctl); font: 600 13.5px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-slot); white-space: nowrap; cursor: pointer; transition: background-color 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease, transform 0.14s ease; }
 .pf-btn:hover { background: var(--pf-press); }
-.pf-btn:active { transform: scale(0.98); }
-.pf-btn.pf-primary { background: var(--pf-accent); color: var(--pf-on-accent); }
-.pf-btn.pf-primary:hover { background: var(--pf-accent-hover); }
+.pf-btn:active { transform: scale(0.97); }
+.pf-btn.pf-primary, .pf-btn.pf-primary:hover { background: var(--pf-primary); color: var(--pf-on-primary); box-shadow: var(--pf-shadow-primary); }
+.pf-btn.pf-primary:hover { filter: brightness(1.14); }
+.pf-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
 .pf-btn.pf-quiet { background: transparent; color: var(--pf-muted); }
 .pf-btn.pf-quiet:hover { background: var(--pf-hover); color: var(--pf-text); }
 .pf-btn.pf-danger, .pf-btn.pf-danger:hover { color: var(--pf-danger); }
@@ -31,20 +35,19 @@
 .pf-icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; padding: 0; border: 0; border-radius: var(--pf-r-ctl); background: transparent; color: inherit; cursor: pointer; transition: background-color 0.12s ease; }
 .pf-icon-btn:hover:not(:disabled) { background: var(--pf-hover); }
 .pf-icon-btn:disabled { opacity: 0.4; cursor: default; }
-.pf-input { display: block; width: 100%; height: 36px; margin: 0; padding: 0 10px; border: 0; border-radius: var(--pf-r-ctl); font: 14px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-field); box-shadow: inset 0 0 0 1px var(--pf-line-strong); }
+.pf-input { display: block; width: 100%; height: 36px; margin: 0; padding: 0 10px; border: 0; border-radius: var(--pf-r-ctl); font: 450 14px/20px var(--pf-font); color: var(--pf-text); background: var(--pf-field); box-shadow: inset 0 0 0 1px var(--pf-line-strong); }
 .pf-app .pf-input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--pf-focus); }
 .pf-input::placeholder { color: var(--pf-muted); opacity: 1; }
 textarea.pf-input { height: auto; padding: 8px 10px; resize: none; overflow: hidden; }
 textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 /* ---- top bar ---- */
-.pf-top { flex: none; display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; background: var(--pf-top); color: var(--pf-on-board); }
+.pf-top { flex: none; display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 12px; background: var(--pf-top); color: var(--pf-on-board); }
 .pf-top .pf-icon-btn:hover:not(:disabled) { background: var(--pf-glass); }
-.pf-app { --pf-mark: #ffffff; --pf-on-mark: #1259b0; --pf-quiet-board: rgba(255, 255, 255, 0.84); }
-.pf-app[data-theme="dark"] { --pf-mark: #e6ecf3; --pf-on-mark: #12305a; --pf-quiet-board: rgba(241, 244, 247, 0.8); }
-.pf-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: 6px; border-radius: 7px; background: var(--pf-mark); color: var(--pf-on-mark); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
-.pf-mark .pf-i { stroke-width: 2.4; }
+.pf-brand { display: flex; align-items: center; min-width: 0; }
+.pf-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: 4px; border-radius: 10px; background: var(--pf-mark); color: var(--pf-on-mark); }
+.pf-mark .pf-i { width: 18px; height: 18px; }
 /* The name of the workspace is what gives way when the bar gets tight; the tools on the right keep their size. */
-.pf-ws { flex: 0 1 auto; min-width: 28px; max-width: 36ch; height: 32px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-on-board); font: 700 16px/24px var(--pf-font); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color 0.12s ease; }
+.pf-ws { flex: 0 1 auto; min-width: 28px; max-width: 36ch; height: 32px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-on-board); font: 620 15px/24px var(--pf-font); letter-spacing: -0.012em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: background-color 0.12s ease; }
 .pf-ws:hover { background: var(--pf-glass); }
 .pf-top .pf-grow { min-width: 8px; }
 .pf-slot, .pf-group { display: flex; align-items: center; gap: 2px; }
@@ -52,16 +55,16 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 .pf-slot:empty { display: none; }
 /* ---- the pages: in the bar, and on a narrow screen a bar of their own at the lower edge ---- */
 .pf-pages { flex: none; display: flex; align-items: center; gap: 2px; margin-left: 8px; }
-.pf-page-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-quiet-board); font: 600 14px/20px var(--pf-font); white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease; }
+.pf-page-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-muted); font: 550 13.5px/20px var(--pf-font); white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease; }
 .pf-page-btn:hover { background: var(--pf-glass); color: var(--pf-on-board); }
 .pf-page-btn[aria-current] { background: var(--pf-glass-hover); color: var(--pf-on-board); }
 .pf-page-failed { margin: auto; padding: 24px 16px; max-width: 60ch; }
 .pf-page-failed p { padding: 16px; border-radius: 10px; background: var(--pf-surface); }
 /* ---- the file chip and the banners ---- */
-.pf-file { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 28px; margin: 0 6px; padding: 0 10px 0 8px; border-radius: 14px; background: var(--pf-glass); color: var(--pf-on-board); font-size: 13px; white-space: nowrap; }
+.pf-file { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 28px; margin: 0 6px; padding: 0 10px 0 8px; border-radius: 14px; background: none; color: var(--pf-muted); font-size: 13px; white-space: nowrap; }
 .pf-top > .pf-file { flex-shrink: 0; }
 .pf-file-icon { display: grid; }
-.pf-file-text { font-weight: 600; }
+.pf-file-text { font-weight: 550; }
 .pf-file-name { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; opacity: 0.9; }
 /* 0.82 fell to 4.49 to 1 on the pressed chip of the dark theme */
 .pf-file-name:empty { display: none; }
@@ -72,7 +75,7 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
   .pf-top > .pf-file:has(> .pf-file-name:not(:empty)) { --pf-file-min: 60px; display: inline-grid; grid-auto-flow: column; grid-template-columns: auto auto minmax(var(--pf-file-min), auto) auto; flex: 0 1000000000000000000000000 auto; min-width: auto; }
 }
 .pf-file[data-save="saving"] .pf-i { animation: pf-spin 0.9s linear infinite; }
-.pf-file[data-save="dirty"] .pf-i { stroke-width: 7; color: #ffd66b; }
+.pf-file[data-save="dirty"] .pf-i { stroke-width: 7; color: var(--pf-dirty); }
 .pf-file[data-state="unlinked"], .pf-file[data-state="unsupported"], .pf-file[data-state="needs-permission"] { background: var(--pf-chip-warn); color: var(--pf-on-chip-warn); }
 .pf-file[data-state="error"], .pf-file[data-state="conflict"] { background: var(--pf-chip-bad); color: var(--pf-on-chip-bad); }
 .pf-banners { flex: none; }
@@ -88,8 +91,8 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 /* ---- layers: popovers, menus, toasts ---- */
 .pf-layers { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 .pf-layers > * { pointer-events: auto; }
-.pf-pop { position: fixed; z-index: 2; min-width: 208px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 6px; overflow-y: auto; border-radius: 10px; background: var(--pf-surface); color: var(--pf-text); box-shadow: var(--pf-shadow-pop); animation: pf-pop 0.12s ease-out; }
-.pf-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: inherit; font: 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-pop { position: fixed; z-index: 2; min-width: 208px; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 6px; overflow-y: auto; border-radius: 15px; background: var(--pf-surface); color: var(--pf-text); box-shadow: var(--pf-shadow-pop); animation: pf-pop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pf-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: inherit; font: 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
 .pf-menu-item:hover, .pf-app .pf-menu-item:focus-visible { background: var(--pf-hover); }
 .pf-menu-item > .pf-i { color: var(--pf-muted); }
 .pf-menu-item[aria-checked="true"] > .pf-i:last-child { color: var(--pf-accent); }
@@ -105,8 +108,8 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
    that edge says so: popover.js lays .pf-more over the edge while there is more. The rows fade out towards a line
    there; forced colours, which paint no gradient, keep the line. */
 .pf-layers > .pf-more { position: fixed; z-index: 3; height: 24px; border: 0 solid var(--pf-line-strong); pointer-events: none; }
-.pf-more[data-edge="down"] { border-bottom-width: 2px; border-radius: 0 0 10px 10px; background: linear-gradient(to top, var(--pf-surface), transparent); }
-.pf-more[data-edge="up"] { border-top-width: 2px; border-radius: 10px 10px 0 0; background: linear-gradient(to bottom, var(--pf-surface), transparent); }
+.pf-more[data-edge="down"] { border-bottom-width: 2px; border-radius: 0 0 15px 15px; background: linear-gradient(to top, var(--pf-surface), transparent); }
+.pf-more[data-edge="up"] { border-top-width: 2px; border-radius: 15px 15px 0 0; background: linear-gradient(to bottom, var(--pf-surface), transparent); }
 /* A list inside a popover that scrolls by itself (the members of a picker) keeps a drag to itself: its own rule. In a
    popover that is cut it hands the drag on, once it is at its end, to the popover: else what lies under the cut
    could not be reached by a finger on the rows. The drag ends with the popover. */
@@ -115,13 +118,13 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 /* A toast is as wide as its words, up to the 560 px of this box (on a phone: the window less a margin). popover.js
    lifts the box, with a transform of its own, above what the toasts must not lie over. */
 .pf-layers > .pf-toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(560px, calc(100vw - 32px)); pointer-events: none; }
-.pf-toast { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 8px 8px 12px; border-radius: 10px; background: var(--pf-toast); color: var(--pf-on-toast); box-shadow: var(--pf-shadow-pop); pointer-events: auto; animation: pf-rise 0.16s ease-out; }
+.pf-toast { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--pf-toast); color: var(--pf-on-toast); box-shadow: var(--pf-shadow-pop); pointer-events: auto; animation: pf-rise 0.16s ease-out; }
 .pf-toast > .pf-i { width: 18px; height: 18px; color: var(--pf-toast-ok); }
 .pf-toast[data-kind="error"] > .pf-i { color: var(--pf-toast-bad); }
 .pf-toast[data-kind="note"] > .pf-i { color: inherit; opacity: 0.8; }
 .pf-toast-text { flex: 1; min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
-.pf-toast .pf-btn { height: 28px; background: rgba(128, 140, 155, 0.28); color: inherit; font-weight: 600; }
-.pf-toast .pf-btn:hover, .pf-toast .pf-icon-btn:hover:not(:disabled) { background: rgba(128, 140, 155, 0.44); color: inherit; }
+.pf-toast .pf-btn { height: 28px; background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; font-weight: 600; }
+.pf-toast .pf-btn:hover, .pf-toast .pf-icon-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 28%, transparent); color: inherit; }
 .pf-toast .pf-icon-btn { width: 28px; height: 28px; }
 .pf-app .pf-toast :focus-visible { outline-color: var(--pf-on-toast); }
 /* ---- empty state ---- */
@@ -161,7 +164,7 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
   .pf-page-btn > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .pf-page-btn > .pf-i { width: 20px; height: 20px; }
   .pf-page-btn:hover { background: var(--pf-hover); color: var(--pf-text); }
-  .pf-page-btn[aria-current] { background: var(--pf-accent-soft); color: var(--pf-accent); }
+  .pf-page-btn[aria-current] { background: var(--pf-slot); color: var(--pf-text); }
   .pf-pages .pf-page-btn:focus-visible { outline-color: var(--pf-focus); outline-offset: -2px; }
   .pf-top:has(> .pf-pages:not([hidden])) ~ .pf-main { padding-bottom: var(--pf-pages-h); }
   .pf-app:has(.pf-pages:not([hidden])) .pf-layers > .pf-toasts { bottom: calc(var(--pf-pages-h) + 8px); }
@@ -169,14 +172,14 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 @media (max-width: 600px) {
   .pf-top { gap: 2px; padding: 0 8px; }
   .pf-top .pf-group { margin-left: 0; }
-  .pf-mark, .pf-diag-bar p { display: none; }
+  .pf-diag-bar p { display: none; }
   .pf-banner { padding: 8px 12px; }
   .pf-layers > .pf-toasts { bottom: 8px; width: calc(100vw - 16px); }
 }
-/* A narrow phone: the name of the workspace gets the room of Undo and Redo, which are the first two rows of the "⋯"
+/* A narrow phone: the name of the workspace gets the room of Undo, Redo and Colours, which are rows of the "⋯"
    menu there (frame.js reads this rule when it builds the menu). */
 @media (max-width: 480px) {
-  .pf-top > .pf-steps { display: none; }
+  .pf-top > .pf-steps, .pf-top > .pf-looks-btn { display: none; }
 }
 /* A finger needs 40 px to land on. */
 @media (pointer: coarse) {
@@ -202,14 +205,14 @@ textarea.pf-input:not([rows="1"]) { min-height: 56px; }
 /* ---- motion ---- */
 @keyframes pf-spin { to { transform: rotate(360deg); } }
 /* ---- sheets: dialogs and drawers (src/shell/popover.js) ---- */
-.pf-scrim { position: fixed; inset: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px 24px; overflow-y: auto; background: var(--pf-scrim, rgba(9, 14, 24, 0.6)); animation: pf-fade 0.12s ease-out; }
+.pf-scrim { position: fixed; inset: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px 24px; overflow-y: auto; background: var(--pf-scrim); animation: pf-fade 0.12s ease-out; }
 .pf-scrim[data-kind="drawer"] { padding: 0; justify-content: flex-end; align-items: stretch; overflow: hidden; }
 /* While a toast is up where the sheet on top stands, the room of that sheet ends above the toast: nothing of the
    sheet lies under it. The shade goes on underneath, as a border of its own colour as high as the toasts need
    (popover.js, room(), sets the width): the page stays shaded there, and a press beside a toast is a press on the
    shade. */
-.pf-scrim { border: 0 solid var(--pf-scrim, rgba(9, 14, 24, 0.6)); background-clip: padding-box; }
-.pf-sheet { position: relative; flex: none; width: min(560px, 100%); border-radius: 14px; background: var(--pf-surface); color: var(--pf-text); box-shadow: var(--pf-shadow-pop); font: 14px/20px var(--pf-font); }
+.pf-scrim { border: 0 solid var(--pf-scrim); background-clip: padding-box; }
+.pf-sheet { position: relative; flex: none; width: min(560px, 100%); border-radius: 20px; background: var(--pf-surface); color: var(--pf-text); box-shadow: var(--pf-shadow-pop); font: 14px/20px var(--pf-font); }
 .pf-app .pf-sheet:focus { outline: 0; }
 .pf-sheet[data-size="small"] { width: min(400px, 100%); }
 .pf-sheet[data-size="wide"] { width: min(768px, 100%); }

@@ -265,7 +265,8 @@ const scenarios = {
     for (const text of ['Second', 'Third', 'Fourth']) await say(text)
     t.eq(await toasts(page), ['First', 'Third', 'Fourth'], 'at most three are up, and the error stays')
     const box = await T(page, 'toast').last().boundingBox()
-    t.ok(box.x > 0 && box.x + box.width < 1280 && Math.abs(box.x + box.width / 2 - 640) < 2 && box.y + box.height <= 800, 'they sit in the middle, inside the window', JSON.stringify(box))
+    const place = await T(page, 'page').boundingBox() // pages at the side leave the middle of the window beside the middle of the page
+    t.ok(box.x > 0 && box.x + box.width < 1280 && Math.abs(box.x + box.width / 2 - (place.x + place.width / 2)) < 12 && box.y + box.height <= 800, 'they sit in the middle of the page, inside the window', JSON.stringify(box))
     await T(page, 'toast').first().locator(q('toast-close')).click()
     t.eq(await toasts(page), ['Third', 'Fourth'], 'an error goes when it is closed')
     const wrong = await page.evaluate(async () => {
@@ -369,6 +370,50 @@ const scenarios = {
     await page.waitForFunction(() => window.__brought)
     t.eq([await page.evaluate(() => window.__brought), await T(page, 'merge-sheet').count(), await page.evaluate(() => window.planfile.store.version)], [['other.html', other.length], 0, before], 'the app is handed the file that was picked. The window is closed, and nothing was changed on the way')
   },
+}
+
+scenarios['colours'] = async () => {
+  const page = await open({ width: 1280, height: 800 })
+  const worn = () => page.evaluate(() => { const css = getComputedStyle(window.__ctx.root); return [window.__ctx.root.getAttribute('data-theme'), css.getPropertyValue('--pf-accent').trim()] })
+  const pressed = (name) => T(page, name).getAttribute('aria-pressed')
+  t.eq(await page.evaluate(() => { // the typeface is there, and what is long is not measured anew for every line (shell.css)
+    const long = document.createElement('p')
+    long.style.width = '300px'
+    long.style.font = '14px/20px var(--pf-font)'
+    long.textContent = 'W'.repeat(100)
+    document.querySelector('.pf-main').append(long)
+    const got = [document.fonts.check('14px Geist'), getComputedStyle(long).fontKerning, getComputedStyle(document.querySelector('.pf-app')).fontFamily.startsWith('Geist')]
+    long.remove()
+    return got
+  }), [true, 'none', true], 'the typeface is in the file, without kerning in what may be long')
+  await rename(page, 'Worn') // the workspace has its id with its first change: what is chosen is remembered for it
+  await T(page, 'looks-btn').click()
+  t.eq([await pressed('looks-system'), await focus(page)], ['true', 'looks-system'], 'the bar has a button for the colours, and says what is chosen')
+  await T(page, 'looks-dark').click()
+  await T(page, 'accent-orange').click()
+  t.eq([await worn(), await pressed('looks-dark'), await pressed('accent-orange'), await pressed('accent-plain')], [['dark', '#ff8c32'], 'true', 'true', 'false'], 'dark and orange are there at once, and the panel stays open')
+  await T(page, 'accent-own').evaluate((el) => { el.value = '#0000ff'; el.dispatchEvent(new Event('input', { bubbles: true })) })
+  const own = await worn()
+  t.ok(/^#[0-9a-f]{6}$/.test(own[1]) && own[1] !== '#0000ff', 'a colour of one\'s own is made light enough to be read in the dark', own[1])
+  await page.keyboard.press('Escape')
+  t.eq(await focus(page), 'looks-btn', 'Escape closes it')
+  await toSettings(page, 'general')
+  await T(page, 'set-accent-teal').click()
+  t.eq([await worn(), await pressed('set-accent-teal')], [['dark', '#41d3b6'], 'true'], 'Settings changes the same thing')
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+  t.eq((await worn())[0], 'light', 'paper is white')
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  await page.reload()
+  await page.waitForFunction(() => window.__ctx && window.planfile)
+  t.eq(await worn(), ['dark', '#41d3b6'], 'and it is still so when the file is opened again')
+  const phone = await open({ width: 320, height: 640, touch: true })
+  t.eq(await T(phone, 'looks-btn').isVisible(), false, 'a phone has no room for the button')
+  await T(phone, 'app-menu').tap()
+  await T(phone, 'menu-looks').tap()
+  t.eq(await misfits(phone, q('looks'), 40), [], 'there it is a row of the menu, and the panel fits')
+  await T(phone, 'accent-violet').tap()
+  t.eq(await phone.evaluate(() => window.__ctx.state.get('accent')), 'violet', 'and works by touch')
 }
 
 for (const [width, touch, dark] of [[320, true, false], [481, false, false], [761, false, true], [768, true, true], [901, false, false], [1280, false, true]]) {

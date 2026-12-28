@@ -281,7 +281,11 @@ export function audit(files, own = {}) {
   }
 
   // ---- styles, addresses, ids, patterns ----
-  scan(N.cssText, /\bcssText\b|\bsetProperty\s*\(|\.style\s*=[^=]|\bCSSStyleSheet\b|\binsertRule\b|\badoptedStyleSheets\b|\.style\s*\[/)
+  scan(N.cssText, /\bcssText\b|\bsetProperty\s*\(|\.style\s*=[^=]|\bCSSStyleSheet\b|\binsertRule\b|\badoptedStyleSheets\b|\.style\s*\[/, 'code', (f, m) => {
+    // A colour under a name of the interface: tint() of dom.js takes '#rrggbb' or the number of a drawing colour, and
+    // makes nothing of anything else. Both its lines have to stand as they are.
+    return f.rel === 'src/shell/dom.js' && f.plain.slice(0, m.index).endsWith("/^#[0-9a-f]{6}$/.test(colour) ? colour : ''\n  el.style.") && f.plain.slice(m.index).startsWith("setProperty('--pf-' + name, value)\n")
+  })
   for (const f of files) {
     const g = /\.style\.([A-Za-z]+)\s*=([^=][^\n]*)/g
     for (let m = g.exec(f.plain); m; m = g.exec(f.plain)) {

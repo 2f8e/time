@@ -2,7 +2,9 @@
  "gives": {
   "time": [
    "src/parts/time-actions.js",
+   "src/parts/time-colour.js",
    "src/parts/time-count.js",
+   "src/parts/time-day.js",
    "src/parts/time-days.js",
    "src/parts/time-report.js",
    "src/parts/time-words.js",
@@ -10,6 +12,7 @@
    "src/parts/migrations.js",
    "src/commands/time.js",
    "src/pages/time-common.js",
+   "src/pages/time-day.js",
    "src/pages/time-lists.js",
    "src/pages/time-make.js",
    "src/pages/time-settings.js",
@@ -23,6 +26,7 @@
    "tests/app/unit/commands.test.mjs",
    "tests/app/unit/count.test.mjs",
    "tests/app/unit/days.test.mjs",
+   "tests/app/unit/line.test.mjs",
    "tests/app/unit/merge.test.mjs",
    "tests/app/unit/shared.test.mjs",
    "tests/app/browser/time.test.mjs"
@@ -31,7 +35,7 @@
  "takes": {
   "board": {
    "from": "skeleton",
-   "version": "2026.12.24",
+   "version": "2026.12.26",
    "files": {
     "src/parts/board.js": "ad44bf12af67d82b729faba63530933aaf751cc364bfd8c3b63cc6cf6171c5a5"
    }

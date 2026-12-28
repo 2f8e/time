@@ -4,7 +4,7 @@ What you worked on, for whom, and for how long, in one HTML file that saves into
 
 **It is not released yet.** What it does:
 
-- **Today:** start the timer, go on with what you did last, add time afterwards. "1h", "9-10:30" and "yesterday" are understood.
+- **Today:** see your day by the hour and draw over what is missing, start the timer, go on with what you did last, add time afterwards. "1h", "9-10:30" and "yesterday" are understood.
 - **The timer** stays in sight on every page. If you forgot it, you are asked when it should have stopped.
 - **Week, Entries, Report:** a table of projects by days, every entry, and sums by project, task or day. The report can be printed or saved as a spreadsheet (CSV).
 - **Projects** with a rate or a fixed price, the time they may take, and tasks.

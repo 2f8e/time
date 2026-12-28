@@ -1,5 +1,6 @@
 // DOM helpers of the board (docs/PARTS.md rule 5): elements are built node by node and text goes in as text. There
 // is no HTML string anywhere in the board, icons included.
+import { PALETTE } from '../core/kinds.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -31,7 +32,14 @@ const ICONS = {
   sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z',
   screen: 'M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 20h8M12 16v4',
+  palette: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.3-2.8 1.9-2.8H18a3 3 0 0 0 3-3.2C20.7 7 16.8 3 12 3zM7.5 12h.01M9.5 7.8h.01M14.5 7.5h.01',
+  home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  chart: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+  mail: 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7l8.5 6 8.5-6',
+  bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  users: 'M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM2.5 19.5a6.5 6.5 0 0 1 13 0M16 5.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.3',
+  wallet: 'M4 6h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h17M15 14.5h2',
   up: 'M6 15l6-6 6 6',
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
@@ -109,6 +117,42 @@ export function icon(name) {
   path.setAttribute('d', ICONS[name] || (typeof name === 'string' && name.charAt(0) === 'M' ? name : ICONS.dot))
   svg.append(path)
   return svg
+}
+
+/**
+ * Give `el` a colour of its own as `--pf-<name>`, for the style sheets to use: '#rrggbb', a number for one of the
+ * colours things are drawn in (--pf-draw-0 to -6), or a colour of the field kind `color` by its name. Anything else takes it away again. This is the one place where a
+ * style is set from something that is no number, and nothing but a colour gets through.
+ */
+export function tint(el, name, colour) {
+  const value = Number.isInteger(colour) && colour >= 0 ? 'var(--pf-draw-' + (colour % 7) + ')' : PALETTE.includes(colour) ? 'var(--pf-draw-' + colour + ')' : /^#[0-9a-f]{6}$/.test(colour) ? colour : ''
+  el.style.setProperty('--pf-' + name, value)
+}
+
+/**
+ * Lines and shapes, drawn behind or between other things and hidden from assistive technology: what they mean stands in
+ * words beside them. → { el, paint(width, height, shapes) }. A shape is { d, kind, colour }: `d` a path in px, made of
+ * numbers; `kind` names its class, pf-draw-<kind>; `colour` as tint() takes it, for the style sheet as --pf-ink.
+ */
+export function drawing() {
+  const svg = document.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('class', 'pf-drawing')
+  svg.setAttribute('aria-hidden', 'true')
+  return {
+    el: svg,
+    paint(width, height, shapes) {
+      svg.setAttribute('viewBox', '0 0 ' + Number(width) + ' ' + Number(height))
+      const good = shapes.filter((one) => /^[MLHVCQAZ\d\s.-]+$/.test(one.d))
+      while (svg.children.length > good.length) svg.lastChild.remove()
+      good.forEach((one, i) => {
+        if (!svg.children[i]) svg.append(document.createElementNS(SVG_NS, 'path'))
+        const path = svg.children[i]
+        path.setAttribute('d', one.d)
+        path.setAttribute('class', 'pf-draw-' + one.kind)
+        tint(path, 'ink', one.colour)
+      })
+    },
+  }
 }
 
 /** A button. `opts`: `{ test, class, icon, label (aria-label and tooltip of an icon-only button), title, onclick, … }`; other keys become attributes. */

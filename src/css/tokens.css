@@ -1,72 +1,112 @@
-/* Design tokens of the board interface (docs/PARTS.md, look and feel). Everything hangs on .pf-app, the app root
+/* Design tokens of the interface (docs/PARTS.md, "Colours"). Everything hangs on .pf-app, the app root
    once the board is mounted, so the diagnostics screen on its own keeps the plain look of base.css.
-   data-theme on the root is "light" or "dark": the interface sets it from the person's choice or from the device. */
+   data-theme on the root is "light" or "dark": the interface sets it from the person's choice or from the device. The
+   accent is a choice as well: accents.js gives --pf-accent, -accent-hover, -accent-soft, -sun and -bright, and frame.js
+   sets them on the root. What stands here is the plain one. No other file of the skeleton names a colour. */
 .pf-app {
   color-scheme: light;
-  --pf-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pf-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --pf-list-w: 272px;
-  --pf-r-list: 12px;
-  --pf-r-card: 8px;
-  --pf-r-ctl: 6px;
+  --pf-r-panel: 18px;
+  --pf-r-list: 16px;
+  --pf-r-card: 11px;
+  --pf-r-ctl: 9px;
 
-  /* the board and what sits directly on it */
-  /* White text has to reach AA on every part of the gradient: the glass that carries it darkens the board. */
-  --pf-board-solid: #166fae;
-  --pf-board: radial-gradient(1400px 700px at 88% -12%, rgba(255, 255, 255, 0.1), transparent 62%), linear-gradient(155deg, #1259b0 0%, #166fae 46%, #1a8296 100%);
-  --pf-top: rgba(0, 16, 40, 0.26);
-  --pf-on-board: #ffffff;
-  --pf-glass: rgba(0, 20, 50, 0.24);
-  --pf-glass-hover: rgba(0, 20, 50, 0.36);
-  --pf-slot-board: rgba(0, 16, 40, 0.22);
-  --pf-scroll-board: rgba(255, 255, 255, 0.55);
+  /* the ground, and what sits directly on it */
+  --pf-sun: #dcdcd9;
+  --pf-bright: #f3f3f2;
+  --pf-board-solid: #ebebe8;
+  --pf-board: radial-gradient(900px 620px at 18% -6%, var(--pf-sun) 0, transparent 68%), radial-gradient(800px 700px at 104% 96%, color-mix(in oklab, var(--pf-sun), #f0ebe4 55%) 0, transparent 62%), linear-gradient(160deg, #e8e8e5, #f2f2f0 45%, #eaeae7);
+  --pf-top: rgba(255, 255, 255, 0.66);
+  --pf-on-board: #141413;
+  --pf-glass: rgba(20, 20, 18, 0.06);
+  --pf-glass-hover: rgba(20, 20, 18, 0.11);
+  --pf-slot-board: rgba(20, 20, 18, 0.1);
+  --pf-scroll-board: rgba(20, 20, 18, 0.35);
 
   /* surfaces */
-  --pf-list: #f1f2f4;
-  --pf-card: #ffffff;
-  --pf-surface: #ffffff;
+  --pf-list: rgba(255, 255, 255, 0.66);
+  --pf-card: #fdfdfb;
+  --pf-surface: #fdfdfb;
   --pf-field: #ffffff;
-  --pf-hover: rgba(9, 30, 66, 0.08);
-  --pf-press: rgba(9, 30, 66, 0.15);
-  --pf-slot: rgba(9, 30, 66, 0.1);
+  --pf-hover: rgba(20, 20, 18, 0.055);
+  --pf-press: rgba(20, 20, 18, 0.11);
+  --pf-slot: rgba(20, 20, 18, 0.08);
+
+  /* a panel lies on the ground and lets a little of it through; the bars and the cards of a page are such */
+  --pf-panel: rgba(255, 255, 255, 0.66);
+  --pf-shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(20, 20, 18, 0.07), 0 12px 28px -16px rgba(20, 20, 18, 0.28);
+  --pf-scrim: rgba(20, 20, 18, 0.42);
+  --pf-paper: #ffffff;
 
   /* text and lines */
-  --pf-text: #172b4d;
-  --pf-muted: #505f79;
-  --pf-line: rgba(9, 30, 66, 0.14);
-  --pf-line-strong: #8590a2;
+  --pf-text: #141413;
+  --pf-muted: #555553;
+  --pf-line: rgba(20, 20, 18, 0.12);
+  --pf-line-strong: #868682;
 
   /* accent and states */
-  --pf-accent: #0c66e4;
-  --pf-accent-hover: #0055cc;
-  --pf-accent-soft: #e9f2ff;
+  --pf-accent: #2b2b2a;
+  --pf-accent-hover: #1e1e1d;
+  --pf-accent-soft: #e3e3e1;
   --pf-on-accent: #ffffff;
-  --pf-focus: #0c66e4;
-  --pf-ok: #1a7a52;
-  --pf-ok-soft: #dcfff1;
-  --pf-warn: #974f0c;
-  --pf-warn-soft: #fff4d1;
-  --pf-danger: #ae2e24;
-  --pf-danger-soft: #ffeceb;
-  --pf-tick: #1f845a;
+  --pf-focus: var(--pf-accent);
+  --pf-ok: #2f6b1a;
+  --pf-ok-soft: #e2f1d6;
+  --pf-warn: #8a5200;
+  --pf-warn-soft: #fbecd0;
+  --pf-danger: #b3261e;
+  --pf-danger-soft: #fbe3df;
+  --pf-tick: #3f7d2a;
+
+  /* the one button a page or a window is there for, and the mark of the app */
+  --pf-primary: linear-gradient(180deg, #353534, #0f0f0e);
+  --pf-on-primary: #ffffff;
+  --pf-shadow-primary: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 8px 18px -9px rgba(20, 20, 18, 0.7);
+  --pf-mark: linear-gradient(160deg, #353534, #0f0f0e);
+  --pf-on-mark: var(--pf-bright);
+  --pf-dirty: #a36a00;
+  --pf-late: #c0362c;
+
+  /* what is drawn: projects and the lines of a chart, each told from its neighbour also by somebody who sees no red */
+  --pf-draw-0: #008a75;
+  --pf-draw-1: #c9540a;
+  --pf-draw-2: #7c4bc0;
+  --pf-draw-3: #a88400;
+  --pf-draw-4: #c22f62;
+  --pf-draw-5: #1f7db0;
+  --pf-draw-6: #5a8a00;
+  /* the same by the names a record has them under */
+  --pf-draw-teal: var(--pf-draw-0);
+  --pf-draw-orange: var(--pf-draw-1);
+  --pf-draw-purple: var(--pf-draw-2);
+  --pf-draw-yellow: var(--pf-draw-3);
+  --pf-draw-pink: var(--pf-draw-4);
+  --pf-draw-blue: var(--pf-draw-5);
+  --pf-draw-green: var(--pf-draw-6);
+  --pf-draw-red: #cc3a30;
+  --pf-draw-gray: #75726b;
+  --pf-on-draw: #ffffff;
+  --pf-shade: #000000;
 
   /* depth */
-  --pf-shadow-list: 0 1px 2px rgba(9, 30, 66, 0.2);
-  --pf-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.22), 0 0 1px rgba(9, 30, 66, 0.3);
-  --pf-shadow-card-hover: 0 2px 5px rgba(9, 30, 66, 0.2), 0 0 0 1px rgba(9, 30, 66, 0.24);
-  --pf-shadow-raised: 0 12px 24px -6px rgba(9, 30, 66, 0.3), 0 4px 8px -2px rgba(9, 30, 66, 0.18), 0 0 1px rgba(9, 30, 66, 0.3);
-  --pf-shadow-pop: 0 8px 20px -4px rgba(9, 30, 66, 0.24), 0 2px 6px rgba(9, 30, 66, 0.12), 0 0 1px rgba(9, 30, 66, 0.3);
+  --pf-shadow-list: 0 0 0 1px rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(20, 20, 18, 0.1);
+  --pf-shadow-card: 0 1px 2px rgba(20, 20, 18, 0.1), 0 0 0 1px rgba(20, 20, 18, 0.07);
+  --pf-shadow-card-hover: 0 6px 14px -6px rgba(20, 20, 18, 0.26), 0 0 0 1px rgba(20, 20, 18, 0.16);
+  --pf-shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 2px 6px rgba(20, 20, 18, 0.09), 0 24px 48px -14px rgba(20, 20, 18, 0.36);
+  --pf-shadow-pop: 0 0 0 1px rgba(20, 20, 18, 0.08), 0 2px 6px rgba(20, 20, 18, 0.08), 0 20px 40px -12px rgba(20, 20, 18, 0.32);
 
   /* toasts are the inverse of the theme */
-  --pf-toast: #1c2b41;
+  --pf-toast: #1f1f1e;
   --pf-on-toast: #ffffff;
-  --pf-toast-ok: #7ee2b8;
-  --pf-toast-bad: #ff9c8f;
+  --pf-toast-ok: #a9dd8f;
+  --pf-toast-bad: #ff9d8f;
 
   /* the file chip when it needs a look */
-  --pf-chip-warn: #fff1c2;
+  --pf-chip-warn: #fbecd0;
   --pf-on-chip-warn: #5c3a00;
-  --pf-chip-bad: #ffe2df;
-  --pf-on-chip-bad: #6e1b14;
+  --pf-chip-bad: #fbdcd7;
+  --pf-on-chip-bad: #7a1912;
 
   /* label colours: background, then text */
   --pf-green: #4bce97;
@@ -85,62 +125,85 @@
   --pf-on-teal: #164555;
   --pf-pink: #f797d2;
   --pf-on-pink: #50253f;
-  --pf-gray: #c1c7d0;
-  --pf-on-gray: #172b4d;
+  --pf-gray: #c9c9c5;
+  --pf-on-gray: #2a2a28;
 }
 
 .pf-app[data-theme="dark"] {
   color-scheme: dark;
-  --pf-board-solid: #123347;
-  --pf-board: radial-gradient(1400px 700px at 88% -12%, rgba(120, 190, 255, 0.12), transparent 62%), linear-gradient(155deg, #12305a 0%, #113c52 46%, #12494a 100%);
-  --pf-top: rgba(0, 0, 0, 0.34);
-  --pf-on-board: #f1f4f7;
-  --pf-glass: rgba(255, 255, 255, 0.13);
-  --pf-glass-hover: rgba(255, 255, 255, 0.18);
-  --pf-slot-board: rgba(0, 0, 0, 0.3);
-  --pf-scroll-board: rgba(255, 255, 255, 0.4);
+  --pf-board-solid: #0d0d0e;
+  --pf-board: radial-gradient(1000px 640px at 18% -12%, var(--pf-sun) 0, transparent 68%), linear-gradient(160deg, #0f0f10, #0c0c0d);
+  --pf-top: rgba(27, 27, 29, 0.8);
+  --pf-on-board: #f3f3f2;
+  --pf-glass: rgba(255, 255, 255, 0.08);
+  --pf-glass-hover: rgba(255, 255, 255, 0.13);
+  --pf-slot-board: rgba(255, 255, 255, 0.07);
+  --pf-scroll-board: rgba(255, 255, 255, 0.35);
 
-  --pf-list: #101418;
-  --pf-card: #242a31;
-  --pf-surface: #272d35;
-  --pf-field: #1a1f25;
-  --pf-hover: rgba(166, 197, 226, 0.14);
-  --pf-press: rgba(166, 197, 226, 0.24);
-  --pf-slot: rgba(166, 197, 226, 0.12);
+  --pf-list: #1b1b1d;
+  --pf-card: #262628;
+  --pf-surface: #262628;
+  --pf-field: #1c1c1e;
+  --pf-hover: rgba(255, 255, 255, 0.07);
+  --pf-press: rgba(255, 255, 255, 0.13);
+  --pf-slot: rgba(255, 255, 255, 0.1);
 
-  --pf-text: #d3dae2;
-  --pf-muted: #a6b2bf; /* 4.5 to 1 also on a hovered row and in a count pill (#39424d), where #9daab8 gave 4.3 */
-  --pf-line: rgba(166, 197, 226, 0.17);
-  --pf-line-strong: #76869a;
+  --pf-sun: #232326;
+  --pf-panel: rgba(27, 27, 29, 0.8);
+  --pf-shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 255, 255, 0.055) inset, 0 14px 30px -16px #000000;
+  --pf-scrim: rgba(0, 0, 0, 0.62);
 
-  --pf-accent: #579dff;
-  --pf-accent-hover: #85b8ff;
-  --pf-accent-soft: #1c2b41;
-  --pf-on-accent: #0b1d36;
-  --pf-focus: #85b8ff;
-  --pf-ok: #5fd6a4;
-  --pf-ok-soft: #173427;
-  --pf-warn: #f0c34a;
-  --pf-warn-soft: #3b2f0c;
-  --pf-danger: #ff8a7e;
-  --pf-danger-soft: #44201c;
-  --pf-tick: #2aa775;
+  --pf-text: #f3f3f2;
+  --pf-muted: #bdbdbb;
+  --pf-line: rgba(255, 255, 255, 0.1);
+  --pf-line-strong: #7d7d7b;
 
-  --pf-shadow-list: 0 0 0 1px rgba(166, 197, 226, 0.07);
-  --pf-shadow-card: 0 1px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(166, 197, 226, 0.07);
-  --pf-shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(166, 197, 226, 0.3);
-  --pf-shadow-raised: 0 14px 28px -6px rgba(0, 0, 0, 0.6), 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(166, 197, 226, 0.14);
-  --pf-shadow-pop: 0 10px 24px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(166, 197, 226, 0.16);
+  --pf-accent: #f3f3f2;
+  --pf-accent-hover: #ffffff;
+  --pf-accent-soft: #3a3a3d;
+  --pf-on-accent: #111112;
+  --pf-focus: var(--pf-accent);
+  --pf-ok: #8fd6a8;
+  --pf-ok-soft: #1d3527;
+  --pf-warn: #f2c069;
+  --pf-warn-soft: #3f3013;
+  --pf-danger: #ff9d8f;
+  --pf-danger-soft: #46211d;
+  --pf-tick: #4fae72;
 
-  --pf-toast: #e3e8ee;
-  --pf-on-toast: #14191f;
-  --pf-toast-ok: #1a7a52;
-  --pf-toast-bad: #ae2e24;
+  --pf-primary: linear-gradient(180deg, color-mix(in oklab, var(--pf-accent), #ffffff 16%), color-mix(in oklab, var(--pf-accent), #000000 7%));
+  --pf-on-primary: #111112;
+  --pf-shadow-primary: 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  --pf-mark: var(--pf-primary);
+  --pf-on-mark: #111112;
+  --pf-dirty: #f2c069;
+  --pf-late: #e4574b;
 
-  --pf-chip-warn: #5b4610;
-  --pf-on-chip-warn: #ffeeb0;
-  --pf-chip-bad: #6a2620;
-  --pf-on-chip-bad: #ffdcd8;
+  --pf-draw-0: #00927c;
+  --pf-draw-1: #d9601a;
+  --pf-draw-2: #9a6be0;
+  --pf-draw-3: #b08c10;
+  --pf-draw-4: #d94a78;
+  --pf-draw-5: #2c8dc4;
+  --pf-draw-6: #6c9a14;
+  --pf-draw-red: #dd5348;
+  --pf-draw-gray: #85827b;
+
+  --pf-shadow-list: 0 0 0 1px rgba(255, 255, 255, 0.055) inset;
+  --pf-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
+  --pf-shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.2) inset, 0 8px 16px -8px #000000;
+  --pf-shadow-raised: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 26px 50px -12px #000000;
+  --pf-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 44px -10px #000000;
+
+  --pf-toast: #f3f3f2;
+  --pf-on-toast: #141413;
+  --pf-toast-ok: #2f6b1a;
+  --pf-toast-bad: #b3261e;
+
+  --pf-chip-warn: #4a3812;
+  --pf-on-chip-warn: #ffe9b8;
+  --pf-chip-bad: #5c2620;
+  --pf-on-chip-bad: #ffdcd6;
 
   --pf-green: #1f6e4d;
   --pf-on-green: #c5f5e0;
@@ -158,27 +221,27 @@
   --pf-on-teal: #cdf0fc;
   --pf-pink: #8f3a6f;
   --pf-on-pink: #fed6ef;
-  --pf-gray: #4a545f;
-  --pf-on-gray: #e1e6ec;
+  --pf-gray: #4a4a4e;
+  --pf-on-gray: #e6e6e4;
 }
 
 /* The diagnostics screen inside the board follows the board's theme: these are the names base.css gives its colours. */
 .pf-app .pf-diag {
-  --fg: #1f2328;
-  --bg: #ffffff;
-  --muted: #656d76;
-  --line: #d0d7de;
-  --accent: #0969da;
+  --fg: #141413;
+  --bg: #f7f7f5;
+  --muted: #5c5c5a;
+  --line: #d6d6d2;
+  --accent: var(--pf-accent);
   --danger: #cf222e;
   --ok: #1a7f37;
   --warn: #9a6700;
 }
 .pf-app[data-theme="dark"] .pf-diag {
-  --fg: #e6edf3;
-  --bg: #0d1117;
-  --muted: #8b949e;
-  --line: #30363d;
-  --accent: #4493f8;
+  --fg: #f3f3f2;
+  --bg: #0d0d0e;
+  --muted: #a3a3a1;
+  --line: #333336;
+  --accent: var(--pf-accent);
   --danger: #f85149;
   --ok: #3fb950;
   --warn: #d29922;

@@ -20,8 +20,8 @@
 .pf-md a:hover { color: var(--pf-accent-hover, LinkText); }
 .pf-md a:focus-visible, .pf-md input:focus-visible { outline: 2px solid var(--pf-focus, Highlight); outline-offset: 1px; }
 
-.pf-md code { padding: 1px 4px; border-radius: 4px; background: var(--pf-hover, rgba(128, 128, 128, 0.16)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.9em; unicode-bidi: isolate; }
-.pf-md pre { padding: 8px 12px; border-radius: var(--pf-r-ctl, 6px); background: var(--pf-hover, rgba(128, 128, 128, 0.16)); overflow-x: auto; white-space: pre; tab-size: 4; scrollbar-width: thin; }
+.pf-md code { padding: 1px 4px; border-radius: 4px; background: var(--pf-hover, ButtonBorder); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.9em; unicode-bidi: isolate; }
+.pf-md pre { padding: 8px 12px; border-radius: var(--pf-r-ctl, 6px); background: var(--pf-hover, ButtonBorder); overflow-x: auto; white-space: pre; tab-size: 4; scrollbar-width: thin; }
 .pf-md pre code { padding: 0; border-radius: 0; background: none; font-size: 13px; }
 
 .pf-md ul, .pf-md ol { padding-left: 24px; }
@@ -33,7 +33,7 @@
 .pf-md li.pf-md-task > input:enabled { cursor: pointer; }
 
 .pf-md blockquote { padding: 4px 12px; border-left: 3px solid var(--pf-line-strong, GrayText); color: var(--pf-muted, GrayText); }
-.pf-md hr { height: 1px; margin: 12px 0; border: 0; background: var(--pf-line, rgba(128, 128, 128, 0.4)); }
+.pf-md hr { height: 1px; margin: 12px 0; border: 0; background: var(--pf-line, ButtonBorder); }
 
 /* Fingers need a bigger box than a mouse pointer does. */
 @media (pointer: coarse) {

@@ -6,7 +6,7 @@
 .pf-set-tab { display: flex; flex: none; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-text); font: 500 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
 .pf-set-tab > .pf-i { flex: none; color: var(--pf-muted); }
 .pf-set-tab:hover { background: var(--pf-hover); }
-.pf-set-tab[aria-selected="true"], .pf-set-tab[aria-selected="true"]:hover { background: var(--pf-accent-soft); color: var(--pf-accent); }
+.pf-set-tab[aria-selected="true"], .pf-set-tab[aria-selected="true"]:hover { background: var(--pf-slot); color: var(--pf-text); font-weight: 600; }
 .pf-set-tab[aria-selected="true"] > .pf-i { color: inherit; }
 .pf-set-panels { flex: 1; min-width: 0; }
 .pf-set-panel { outline: none; }
@@ -29,6 +29,18 @@
 .pf-set .pf-mem > .pf-mem-form { margin-top: 0; }
 .pf-set .pf-lab-list { max-height: none; }
 .pf-set .pf-lab-page { max-width: 420px; }
+/* ---- the accents (looks.js), in Settings and below "Colours" in the bar ---- */
+.pf-pop.pf-looks { display: grid; gap: 8px; width: 332px; padding: 12px; }
+.pf-looks .pf-menu-head { padding: 2px 4px 0; }
+.pf-looks .pf-seg-btn { flex: 1; min-height: 40px; }
+.pf-accents { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1 1 260px; }
+.pf-accent { position: relative; display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 9px 0 7px; border: 0; border-radius: 13px; background: none; color: var(--pf-muted); font: 550 12.5px/16px var(--pf-font); cursor: pointer; }
+.pf-accent:hover { background: var(--pf-hover); }
+.pf-swatch { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--pf-day, var(--pf-draw-1)) 50%, var(--pf-night, var(--pf-draw-5)) 50%); box-shadow: 0 0 0 1px var(--pf-line); }
+.pf-accent[aria-pressed="true"], .pf-accent[data-on] { color: var(--pf-text); font-weight: 650; }
+.pf-accent[aria-pressed="true"] > .pf-swatch, .pf-accent[data-on] > .pf-swatch { outline: 2.5px solid var(--pf-text); outline-offset: 3px; }
+.pf-accent > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pf-accent:focus-within { outline: 2px solid var(--pf-focus); outline-offset: 1px; }
 @media (pointer: coarse) {
   .pf-set-tab { min-height: 44px; }
 }
