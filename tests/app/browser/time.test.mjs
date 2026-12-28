@@ -73,17 +73,17 @@ const stories = {
       return [window.planfile.store.version - before, paints, document.querySelector('[data-test="timer-clock"]').textContent !== at]
     })
     t.eq(still, [0, 0, true], 'it counts, and nothing is written or drawn anew for it')
-    for (const [path, last] of [['today', 'row-more'], ['time/week', 'row-more'], ['time/entries', 'row-more'], ['time/report', 'row-open']]) {
+    for (const path of ['today', 'time/week', 'time/entries', 'time/report']) {
       await go(page, path)
       await page.evaluate(() => window.__ctx.sayUndo('A message that is in the way', 'x'))
-      const clear = await page.evaluate(async (name) => {
+      const clear = await page.evaluate(async () => {
         const main = document.querySelector('.pf-page')
         main.scrollTop = main.scrollHeight
         await new Promise((done) => setTimeout(done, 100))
-        const el = Array.from(document.querySelectorAll('[data-test="' + name + '"]')).filter((one) => one.getClientRects().length).pop()
+        const el = Array.from(main.querySelectorAll('button, label.pf-btn')).filter((one) => one.getClientRects().length).pop()
         const box = el.getBoundingClientRect()
         return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) && document.scrollingElement.scrollWidth <= innerWidth && main.scrollWidth <= main.clientWidth + 1
-      }, last)
+      })
       t.ok(clear, path + ': its last button can be scrolled clear of the strip and a message, and nothing is wider than the phone')
     }
     await T('timer-stop').tap()

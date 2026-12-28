@@ -6,7 +6,7 @@
 // every paint.
 import { APP } from '../parts/app.js'
 import { TYPE_WORDS } from '../core/registry.js'
-import { button, fill, h, icon, isTextField } from './dom.js'
+import { button, fill, h, icon, isTextField, keepPresses } from './dom.js'
 import { mountFilebar } from './filebar.js'
 import { mountFileMenu } from './filemenu.js'
 import { mountFinder } from './finder.js'
@@ -293,6 +293,7 @@ export function mountFrame(planfile, root, app) {
 
   // Capture phase, and the event stops here: the diagnostics screen may listen for the same keys on the document and
   // would undo a second time.
+  keepPresses(document)
   document.addEventListener(
     'keydown',
     (event) => {

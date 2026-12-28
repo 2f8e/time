@@ -31,7 +31,7 @@
  "takes": {
   "board": {
    "from": "skeleton",
-   "version": "2026.12.10",
+   "version": "2026.12.12",
    "files": {
     "src/parts/board.js": "079bc173206b84c0a18ab85d5c2bc23685cb80f80d7f3820543378b402e9c4fd"
    }
