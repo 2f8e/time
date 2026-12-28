@@ -110,7 +110,7 @@ What pages are put together from, so that a list is a list in every app. Each fi
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
 | `src/shell/sheet.js` | `drawSheet`, `pictureSheet`: a page to print, from a list of its texts and lines with their places in points. For a preview and for print, or as a JPEG |
 
-On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light, and without its buttons; `pf-no-print` leaves out what else has no use there. A text for another program is handed over with `planfile.file.downloadText()`.
+On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light, and without its buttons; `pf-no-print` leaves out what else has no use there. A text for another program is handed over with `planfile.file.downloadText()`. "Download a copy" holds everything there is; `copyNote` in `src/parts/app.js` can say where to find what is for somebody else.
 
 What exists is changed where it stands; only what is new has a window. A page that uses them has its `h1` with `tabindex="-1"`: that is where the keyboard goes when a page opens, and when what had the focus is gone.
 

@@ -145,7 +145,7 @@ export function mountFileMenu(ctx) {
         'Download a copy',
         () => {
           file.downloadCopy()
-          say('A copy was downloaded, with everything in it as it is right now', 'file-download')
+          say('A copy was downloaded, with everything in it as it is right now' + (APP.copyNote ? '. ' + APP.copyNote : ''), 'file-download')
         },
         explain('download'),
       )

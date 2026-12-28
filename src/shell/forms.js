@@ -174,8 +174,10 @@ export function openForm(ctx, opts) {
  * A window with the fields of one record that has no page of its own, changed where they stand and saved at once. It
  * closes when the record goes, whoever deleted it. `opts`:
  *   test, title
+ *   size      optional: 'wide', for a window that shows something beside its fields. The usual one is small
  *   fields    those of recordField (pieces.js), without id, or anything that is { el, paint() } already
- *   actions   optional: [{ label, icon, test, run }], what else can be done with it. The window closes first
+ *   actions   optional: [{ label, icon, test, run }], what else can be done with it. The window closes first. `always: true` in one
+ *             that changes nothing: it is there in a read-only workspace too
  *   remove()  optional: delete the record, behind the button "Delete". It is one step of undo and offers it (sayUndo)
  * → the sheet
  */
@@ -188,13 +190,13 @@ export function openFields(ctx, id, opts) {
         close()
         ctx.act('Delete', opts.remove)
       } })
-      const others = ctx.frozen() ? [] : (opts.actions || []).map((one) => button(one.label, { class: 'pf-btn', test: one.test, icon: one.icon, onclick: () => {
+      const others = (opts.actions || []).filter((one) => one.always || !ctx.frozen()).map((one) => button(one.label, { class: 'pf-btn', test: one.test, icon: one.icon, onclick: () => {
         close()
         one.run()
       } }))
       fill(sheetFrame(body, close, opts.title), h('div', { class: 'pf-stack' }, made.map((one) => one.el)), others.length > 0 && h('div', { class: 'pf-form-foot pf-form-others' }, others), h('div', { class: 'pf-form-foot pf-form-ends' }, button('Close', { class: 'pf-btn pf-primary', test: opts.test + '-close', onclick: () => close() }), gone))
     },
-    { test: opts.test, label: opts.title, size: 'small', focus: 'textarea, input', onClose: () => off() },
+    { test: opts.test, label: opts.title, size: opts.size || 'small', focus: 'textarea, input', onClose: () => off() },
   )
   const paint = () => (ctx.store.get(id) ? made.forEach((one) => one.paint()) : sheet.close())
   off = ctx.planfile.on('change', paint)

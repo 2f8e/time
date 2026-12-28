@@ -79,7 +79,7 @@ function makeRow(ctx) {
  *              { id, title, line, facts: [words], state: { word, tone }, amount, done, path or open(), act: { label, run },
  *              menu() → rows of a menu }. A group without a title has none; one without rows is left out
  *   empty(picked) → what emptyBox takes: said when there are no rows
- * → { el, paint() }
+ * → { el, paint(), rows() }. `rows()`: all it showed at the last paint, in their order
  */
 export function createList(ctx, spec) {
   const { state } = ctx
@@ -133,11 +133,13 @@ export function createList(ctx, spec) {
 
   let drawnNone = ''
   let said = null // what an empty list says now
+  let shown = []
   function paint() {
     const picked = Object.fromEntries(filters.map((filter) => [filter.id, valueOf(filter)]))
     for (const btn of bar.querySelectorAll('[data-filter]')) btn.setAttribute('aria-pressed', String(picked[btn.getAttribute('data-filter')] === btn.getAttribute('data-option')))
     const got = spec.read(picked)
     const full = got.groups.filter((group) => group.rows.length > 0)
+    shown = full.flatMap((group) => group.rows)
     arrange(groups, full.map((group) => {
       const box = boxOf(group)
       put(box.title, group.title || '')
@@ -169,28 +171,32 @@ export function createList(ctx, spec) {
     put(foot, got.foot || '')
     settle()
   }
-  return { el, paint }
+  return { el, paint, rows: () => shown }
 }
 
 /**
  * The head of a page: its title, a sentence and its main action, { label, icon, test, run, key }; `key`: its shortcut, which the
  * button then names when somebody points at it. `others`, optional: more
  * actions of that kind, beside it and quieter. `always: true` in one that changes nothing, such as Print: it is there in
- * a read-only workspace too. → { el, paint(lead) }
+ * a read-only workspace too. `when()`, optional: only there while that is so.
+ * On a listPage both `run` and `when` are given the rows the list shows now, those under "Show more" too: what is handed
+ * over is what is on show. → { el, paint(lead, rows) }
  */
 const keyWords = (one) => (one.key ? one.label + ' (' + one.key + ')' : null)
 export function pageHead(ctx, { title, action, others = [], test = 'page' }) {
   const heading = h('h1', { class: 'pf-page-title', tabindex: '-1', test: test + '-title' }, title)
   const lead = h('p', { class: 'pf-page-lead', test: test + '-lead', hidden: true })
   const go = action && button(action.label, { class: 'pf-btn pf-primary', test: action.test, title: keyWords(action), icon: action.icon || 'plus', onclick: () => action.run() })
-  const more = others.map((one) => ({ one, el: button(one.label, { class: 'pf-btn', test: one.test, title: keyWords(one), icon: one.icon, onclick: () => one.run() }) }))
+  const more = others.map((one) => ({ one, el: button(one.label, { class: 'pf-btn', test: one.test, title: keyWords(one), icon: one.icon, onclick: () => one.run(shown) }) }))
+  let shown = []
   return {
     el: h('header', { class: 'pf-page-head' }, h('div', { class: 'pf-page-names' }, heading, lead), (go || more.length > 0) && h('div', { class: 'pf-page-actions' }, more.map((each) => each.el), go)),
-    paint(words) {
+    paint(words, rows = []) {
+      shown = rows
       lead.hidden = !words
       put(lead, words || '')
       if (go) go.hidden = ctx.frozen() && !action.always
-      for (const { one, el } of more) el.hidden = ctx.frozen() && !one.always
+      for (const { one, el } of more) el.hidden = (ctx.frozen() && !one.always) || !!(one.when && !one.when(rows))
     },
   }
 }
@@ -202,9 +208,9 @@ export function listPage(ctx, spec) {
   return {
     el: h('div', { class: 'pf-page', test: spec.test + '-page' }, h('div', { class: 'pf-page-in' }, head.el, spec.above, list.el)),
     paint() {
-      head.paint(spec.lead ? spec.lead() : '')
       if (spec.paintAbove) spec.paintAbove()
       list.paint()
+      head.paint(spec.lead ? spec.lead() : '', list.rows())
     },
   }
 }
