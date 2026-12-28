@@ -41,9 +41,11 @@ export function goOn(ctx, id) {
     ctx.sayUndo('The timer runs for ' + placeWords(viewOf(ctx, made)) + stoppedWords(old), 'time')
   })
 }
-export function newTimer(ctx, about, task) {
+/** `card`: the id of the card it is for, where an app has boards. */
+const cardWords = (ctx, card) => (card ? 'On the card \u201c' + (ctx.store.value(ctx.store.get(card), 'title') || 'Untitled card') + '\u201d.' : undefined)
+export function newTimer(ctx, about, task, card) {
   openForm(ctx, {
-    test: 'start-timer', title: 'Start the timer', submit: 'Start',
+    test: 'start-timer', title: 'Start the timer', submit: 'Start', intro: cardWords(ctx, card),
     fields: [
       ...whereFields(ctx, { about, task }),
       { id: 'note', label: 'What are you doing?' },
@@ -51,7 +53,7 @@ export function newTimer(ctx, about, task) {
     ],
     run(values) {
       const old = before(ctx)
-      startTimer(ctx.store, { ...bookedAt(ctx, values), note: values.note, at: values.at ? Date.parse(values.at) : undefined }, ctx.now())
+      startTimer(ctx.store, { ...bookedAt(ctx, values), card, note: values.note, at: values.at ? Date.parse(values.at) : undefined }, ctx.now())
       ctx.sayUndo('The timer runs' + stoppedWords(old), 'time')
     },
   })
@@ -81,10 +83,10 @@ export function stopAt(ctx, id) {
   })
 }
 
-/** Time that was spent already. `day`, `task`: filled in when they are known. */
-export function newTime(ctx, about, { day = null, task = null } = {}) {
+/** Time that was spent already. `day`, `task`, `card`: filled in when they are known. */
+export function newTime(ctx, about, { day = null, task = null, card } = {}) {
   openForm(ctx, {
-    test: 'new-time', title: 'Add time', submit: 'Add time',
+    test: 'new-time', title: 'Add time', submit: 'Add time', intro: cardWords(ctx, card),
     fields: [
       { id: 'length', label: 'How long, or from when to when?', kind: 'smart', required: 'Say how long, such as \u201c1:30\u201d or \u201c9-10:30\u201d.', ...spentSmart(ctx) },
       { id: 'day', label: 'Day', kind: 'smart', value: day || todayOf(ctx), required: 'Say which day it was.', ...pastSmart(ctx) },
@@ -95,7 +97,7 @@ export function newTime(ctx, about, { day = null, task = null } = {}) {
     run(values) {
       const { ok, reason, ...length } = lengthOf(values.length, values.day)
       if (!ok) throw new Error(reason)
-      const id = logTime(ctx.store, { ...bookedAt(ctx, values), day: values.day, note: values.note, billable: values.free ? false : undefined, ...length })
+      const id = logTime(ctx.store, { ...bookedAt(ctx, values), card, day: values.day, note: values.note, billable: values.free ? false : undefined, ...length })
       const one = viewOf(ctx, id)
       const odd = oddOnes(ctx, ctx.store.list('time', { where: { day: one.day } }).map((rec) => viewOf(ctx, rec.id))).get(id)
       ctx.sayUndo(hours(one.seconds) + ' h added to ' + projectWords(one) + ', ' + beenWords(one.day, todayOf(ctx)) + (odd ? '. ' + odd.word : ''), 'time')
