@@ -13,6 +13,7 @@ import { extractDataText, extractParts, locateDataBlock, parseDataText } from '.
 import { GUIDE } from '../../../src/core/guide.js'
 import { fieldDef, FIELD_WORDS, TYPES, TYPE_ORDER, TYPE_WORDS } from '../../../src/core/registry.js'
 import { APP_VERSION } from '../../../src/core/version.js'
+import { checkServices } from '../../../src/platform/services.js'
 import { SCREEN } from '../../../src/pages/index.js'
 import { APP } from '../../../src/parts/app.js'
 
@@ -93,6 +94,14 @@ const read = (dir) => {
 read('src/pages')
 const found = audit(files, CALLBACKS)
 for (const rule of Object.values(N)) t.eq(found[rule], [], 'src/pages: ' + rule)
+// A service only says what is asked and what an answer means. The network and the keys are the business of src/platform/services.js.
+files.length = 0
+if (existsSync(join(ROOT, 'src/services'))) read('src/services')
+const foundThere = audit(files, {})
+for (const rule of Object.values(N)) t.eq(foundThere[rule], [], 'src/services: ' + rule)
+t.eq(files.filter((file) => /\b(localStorage|sessionStorage|indexedDB|document|window|navigator)\b/.test(file.code)).map((file) => file.rel), [], 'src/services: nothing there reaches into the browser')
+t.eq(checkServices(SCREEN.services || []).filter((one) => !Array.isArray(one.steps) || !one.steps.length || !one.reach || one.fields.some((field) => field.secret && !field.required)).map((one) => one.id), [], 'every service says how to connect it and what passes through it')
+t.eq((SCREEN.services || []).filter((one) => ['dropbox', 'drive', 'nextcloud', 's3', 'webdav'].includes(one.id)).map((one) => one.id), [], 'and none has the id of a storage')
 
 // ---- the styles ----
 {

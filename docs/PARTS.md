@@ -22,6 +22,7 @@ Then change `src/parts/app.js`, `package.json`, `src/core/version.js` and the RE
 | `src/parts/<part>-<topic>.js` | what its pages and its commands share: counting, reading what people type, the changes that are one step of undo. Pure, with `now` handed in, so that it is tested in Node |
 | `src/parts/migrations.js` | the steps from one schema to the next: `MIGRATIONS` |
 | `src/pages/` | its screen: `SCREEN`, with the pages |
+| `src/services/` | what it connects to over the network, if anything: see "Services" |
 | `src/commands/` | its commands: `COMMANDS`, `HELP`, `EXAMPLE`, `outline` |
 | `src/css/app.css` | its styles, the last of all |
 | `src/css/parts/` | the styles that belong to a part, before those of the app |
@@ -80,7 +81,7 @@ A new field or type needs no new schema: older versions keep what they do not kn
 
 ## The screen: `src/pages/index.js`
 
-`SCREEN = { pages, records, start, make, find, tabs, features, state, diagnostics }`. `src/shell/frame.js` says what each is, and what is in the context `ctx` that every page is handed. A page is `mount(ctx)` → `{ el, paint(), leave() }`. With one page there is no way to choose. With several they are in the bar, on a phone at the lower edge.
+`SCREEN = { pages, records, start, make, find, tabs, features, services, state, diagnostics }`. `src/shell/frame.js` says what each is, and what is in the context `ctx` that every page is handed. A page is `mount(ctx)` → `{ el, paint(), leave() }`. With one page there is no way to choose. With several they are in the bar, on a phone at the lower edge.
 
 `tabs` are the pages of Settings, from `src/shell/settingspages.js`, with those of the app put where they belong. `workspaceTab(more)` takes further rows for "Workspace".
 
@@ -113,6 +114,29 @@ What pages are put together from, so that a list is a list in every app. Each fi
 On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light, and without its buttons; `pf-no-print` leaves out what else has no use there. A text for another program is handed over with `planfile.file.downloadText()`. "Download a copy" holds everything there is; `copyNote` in `src/parts/app.js` can say where to find what is for somebody else.
 
 What exists is changed where it stands; only what is new has a window. A page that uses them has its `h1` with `tabindex="-1"`: that is where the keyboard goes when a page opens, and when what had the focus is gone.
+
+### Services
+
+What an app connects to, such as a service that sends its email, stands in `src/services/`, one file for each, and is given as `SCREEN.services`. A service says what is asked and what an answer means. `src/platform/services.js` does the rest, and is the only file that reaches the network for it:
+
+```js
+export const POST = {
+  id: 'post', group: 'Email', name: 'Postbox',
+  about: '…', purpose: '…',            // in the list under Settings, Connections: beside its name, and above its group
+  hosts: ['api.post.example'],         // nothing else can be reached
+  steps: ['…'], reach: '…',            // what to do there, and what passes through it
+  fields: [{ id: 'key', label: 'Key', secret: true, required: 'Paste the key.' }],
+  says: (keys) => 'Connected',         // optional: beside its name once it is
+  check: async (request, keys) => ({ ok: true }),       // { refused: true, field, why }; may ask only what is `harmless`
+  actions: { send: async (request, keys, letter) => ({ ok: true }) }, // one request that does something, others `harmless`
+}
+```
+
+`request(path, { host, method, json, headers, limit, harmless })` → `{ status, ok, json }`. It throws when no answer came, and there is no need to catch that.
+
+`ctx.services.run('Email', 'send', letter, { before })` gives exactly one of `ok`, `refused` (with `why`), `down` (nothing went out), `unknown` (it went out, and no answer settles it), `stopped` (`before()` gave false) and `none` (nothing is connected). **What is `unknown` is never done again without asking somebody.** `before()` is called right before the request that does it: what has to be known if the page is closed in the next moment is kept there.
+
+Keys are in the browser only. Ask for the narrowest key the service has, and say in `reach` what passes through it.
 
 ### Rules
 

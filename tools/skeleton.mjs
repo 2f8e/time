@@ -24,7 +24,7 @@ const PARTS = 'parts.json'
 /** Where the files of the skeleton are, in the skeleton as in an app. */
 const SHARED = ['src/', 'tools/', 'tests/lib/', 'tests/skeleton/', 'docs/']
 /** What belongs to the app inside those folders. The skeleton has such files too: its own, for the bench. */
-const OWN = ['src/parts/', 'src/pages/', 'src/commands/', 'src/css/app.css', 'src/css/parts/', 'src/core/version.js', 'docs/app/']
+const OWN = ['src/parts/', 'src/pages/', 'src/services/', 'src/commands/', 'src/css/app.css', 'src/css/parts/', 'src/core/version.js', 'docs/app/']
 /** What the skeleton keeps for itself: its fixtures speak of the record types of the bench. */
 const BENCH = ['docs/UPSTREAM.md', 'tests/lib/fixtures.mjs', 'tests/lib/m9-dav.mjs', 'tests/lib/markdown-corpus.mjs']
 

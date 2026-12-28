@@ -1,6 +1,7 @@
 // The page "Connections" of Settings (settingstabs.js): every place this page can save its file to, with what is kept
 // for it. The form for one of them takes the place of the list, on the same page: Dropbox, Google Drive, Nextcloud and
-// S3 have theirs in filecloud.js, a WebDAV server has it here. Everything that asks for a sign-in leads here
+// S3 have theirs in filecloud.js, a WebDAV server has it here. Below them stand the services of the app (services.js), by
+// what they are for, with their form in serviceform.js. Everything that asks for a sign-in leads here
 // (ctx.hooks.openStore), so there is one form for each.
 //
 // A form is { el, refresh(env), focus, allowed(env), leave() }: allowed() says whether it still applies in a new state
@@ -13,6 +14,7 @@ import { APP } from '../parts/app.js'
 import { button, fill, h } from './dom.js'
 import { fileBar } from './filebar.js'
 import { cloudStep } from './filecloud.js'
+import { serviceStep } from './serviceform.js'
 import { errorWords, fileWords, isAtHome, leftBehind, placeName, secondName, secondWords, unsavedFate } from './filewords.js'
 
 const fine = (text, test) => h('p', { class: 'pf-fm-fine', test }, text)
@@ -105,7 +107,14 @@ export function connectionsPage(ctx, tools) {
   const bar = fileBar(ctx)
   const list = h('ul', { class: 'pf-fs-list', test: 'set-services' })
   const note = h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, '\u201cForget\u201d takes the keys and the sign-in out of this browser. Files in the storage stay as they are.')
-  const box = h('div', { test: 'connections-page' }, list, note)
+  const { services } = ctx
+  const groups = Array.from(new Set(services.list.map((one) => one.group))).map((name) => {
+    const own = services.list.filter((one) => one.group === name)
+    const rows = h('ul', { class: 'pf-fs-list' })
+    return { own, rows, el: h('section', { test: 'set-group' }, h('h3', { class: 'pf-set-head' }, name), h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, own[0].purpose), rows) }
+  })
+  const all = h('div', null, h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, 'Where this page can save its file, so that your other devices see the same work.'), list, note, groups.map((one) => one.el))
+  const box = h('div', { test: 'connections-page' }, all)
   let forgetting = '' // the service whose "Forget" was pressed once
   let step = null // the form that is open
   let stepId = ''
@@ -139,6 +148,22 @@ export function connectionsPage(ctx, tools) {
     )
   }
 
+  function serviceRow({ id, name, about, says }) {
+    const { ready, keys } = services.info(id)
+    const sure = forgetting === id
+    const go = ready ? 'Change\u2026' : 'Connect\u2026'
+    return h(
+      'li',
+      { class: 'pf-fs-item', id },
+      h('div', { class: 'pf-fs-item-main' }, h('div', { class: 'pf-fs-item-title' }, name), h('div', { class: 'pf-fs-item-sub', test: 'set-service-state' }, ready ? (says ? says(keys) : 'Connected') : about)),
+      h('div', { class: 'pf-set-buttons' }, ready && button(sure ? 'Forget for good' : 'Forget', { class: sure ? 'pf-btn pf-fm-danger' : 'pf-btn', test: 'set-forget', label: (sure ? 'Forget for good: ' : 'Forget ') + name, onclick: () => {
+        forgetting = sure ? '' : id
+        if (sure) services.forget(id)
+        tools.redraw()
+      } }), button(go, { class: 'pf-btn', test: 'set-connect', label: go + ' ' + name, onclick: () => enter(id) })),
+    )
+  }
+
   const form = {
     frame: (name, title, kids) => h('div', { class: 'pf-fm-step pf-set-step', test: 'fm-step', 'data-step': name }, h('div', { class: 'pf-fm-step-head' }, button('', { class: 'pf-icon-btn', test: 'fm-back', icon: 'left', label: 'Back to all connections', onclick: () => leave() }), h('h4', { class: 'pf-fm-step-title' }, title)), kids),
     leave: () => leave(),
@@ -153,9 +178,9 @@ export function connectionsPage(ctx, tools) {
     drop()
     forgetting = ''
     stepId = id
-    step = id === 'webdav' ? serverStep(ctx, form) : cloudStep(ctx, form, id, second === true)
+    step = services.list.some((one) => one.id === id) ? serviceStep(ctx, form, id) : id === 'webdav' ? serverStep(ctx, form) : cloudStep(ctx, form, id, second === true)
     offEscape = ctx.layers.onEscape(() => leave()) // Escape leaves the form; the next one closes the window
-    list.hidden = note.hidden = true
+    all.hidden = true
     box.append(step.el)
     step.refresh(bar.env())
     step.focus.focus()
@@ -168,14 +193,14 @@ export function connectionsPage(ctx, tools) {
     if (step.leave) step.leave()
     step.el.remove()
     step = null
-    list.hidden = note.hidden = false
+    all.hidden = false
   }
 
   /** Back to the list, at the storage whose form it was. */
   function leave() {
     drop()
     tools.redraw()
-    const back = list.querySelector('[data-id="' + stepId + '"] [data-test="set-connect"]')
+    const back = all.querySelector('[data-id="' + stepId + '"] [data-test="set-connect"]')
     if (back && !back.disabled) back.focus()
     else tools.home()
   }
@@ -187,6 +212,7 @@ export function connectionsPage(ctx, tools) {
       if (step && step.allowed(now)) return step.refresh(now)
       drop() // the state of the file changed under the form: it no longer applies
       fill(list, [...file.cloud.services, { id: 'webdav', name: 'WebDAV server' }].map(row))
+      for (const one of groups) fill(one.rows, one.own.map(serviceRow))
     },
     hide: drop,
     go: enter,

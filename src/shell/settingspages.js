@@ -105,7 +105,7 @@ function trouble(ctx, tools) {
 /** The tabs of this browser come first, */
 export const FIRST_TABS = [
   { id: 'general', group: BROWSER, label: 'General', icon: 'screen', note: 'Kept in this browser only.', page: general },
-  { id: 'connections', group: BROWSER, label: 'Connections', icon: 'cloud', note: 'Where this page can save its file, so that your other devices see the same work.', page: connectionsPage },
+  { id: 'connections', group: BROWSER, label: 'Connections', icon: 'cloud', note: 'What this page reaches over the network. The keys for it stay in this browser.', page: connectionsPage },
 ]
 /** then those of the workspace: its name with the rows the app adds, whatever else the app has, its history, */
 export const workspaceTab = (more) => ({ id: 'workspace', group: WORKSPACE, label: 'Workspace', icon: 'board', note: IN_FILE, page: workspace(more) })

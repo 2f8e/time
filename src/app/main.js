@@ -16,6 +16,7 @@ import { createUpdates } from '../platform/updates.js'
 import { createDrafts } from '../platform/drafts.js'
 import { createFile } from '../platform/file.js'
 import { createHandleStore } from '../platform/handles.js'
+import { createServices } from '../platform/services.js'
 import { createSnapshots } from '../platform/snapshots.js'
 import { SCREEN } from '../pages/index.js'
 import { mountFrame } from '../shell/frame.js'
@@ -165,6 +166,7 @@ function boot() {
     file,
     core: { mergeData, adoptExternal, diffData, keyBetween, parseDataText, serializeData, renderFile, extractDataText },
     journal,
+    services: createServices(SCREEN.services || []),
     updates: createUpdates({ current: APP_VERSION, changed: () => events.emit('update') }),
     on: events.on,
     whenReady,

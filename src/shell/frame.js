@@ -47,11 +47,13 @@ const put = (el, text) => {
  *   make, find   optional: what "New" offers and what "Search" looks through (finder.js)
  *   tabs         the pages of the Settings window (settingspages.js)
  *   features     optional: functions (ctx) called once before the first paint, for what belongs to no page
+ *   services     optional: what the app connects to over the network, src/services/ (docs/PARTS.md, "Services")
  *   state        optional: { usual, never }, the app's own keys of the interface state (state.js)
  *   diagnostics  (planfile, el) puts the plain view of everything in the file into `el`
  *
  * → the context `ctx`, which every page and module is handed:
  *   planfile, store      the engine surface and its store
+ *   services             what the app connects to (src/platform/services.js)
  *   state                the interface state (state.js). `page` is the address of the page on show
  *   layers               popovers, sheets, toasts and the Escape stack (popover.js)
  *   root                 the app element; `data-theme` on it is 'light' or 'dark'
@@ -109,6 +111,7 @@ export function mountFrame(planfile, root, app) {
   const ctx = {
     planfile,
     store,
+    services: planfile.services,
     state,
     layers,
     root,
