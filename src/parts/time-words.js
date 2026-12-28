@@ -114,7 +114,7 @@ export function readLength(text, day, plain = '') {
     return { ok: true, from: momentOf(day, from), till: momentOf(day, till, over) }
   }
   let minutes = null
-  let m = /^(\d{1,3}):([0-5]\d)$/.exec(word)
+  let m = /^(\d{1,4}):([0-5]\d)(?: ?h)?$/.exec(word)
   if (m) minutes = Number(m[1]) * 60 + Number(m[2])
   m = minutes === null && /^(\d{1,4}(?:[.,]\d{1,4})?) ?h$/.exec(word)
   if (m) minutes = Math.round(Number(m[1].replace(',', '.')) * 60)

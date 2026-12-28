@@ -2,7 +2,7 @@
 import { at } from '../lib.mjs'
 import { suite } from '../../lib/assert.mjs'
 import { dayOf, dayOfEntry, oddities, overlaps, secondsOf, twins, worthOf } from '../../../src/parts/time-count.js'
-import { hours, money, plainMoney, readDay, readLength, readMoment, readMoney } from '../../../src/parts/time-words.js'
+import { amount, hours, money, plainMoney, readAmount, readDay, readLength, readMoment, readMoney } from '../../../src/parts/time-words.js'
 
 const t = suite('count')
 const iso = (text) => new Date(at(text)).toISOString()
@@ -58,6 +58,9 @@ const minutes = (text, plain) => { const got = readLength(text, '2027-01-15', pl
 t.eq(['1:30', '90m', '90 min', '1.5h', '1,5 h', '1h30', '1h 30m', '2h', '0:05', '0.25h'].map((text) => minutes(text)), [90, 90, 90, 90, 90, 90, 90, 120, 5, 15], 'lengths as people write them')
 t.eq(['90', '1:60', '', 'x', '1:3', '0:00', '0m', '-1h', '1e3m'].map((text) => minutes(text)), Array(9).fill(null), 'and what is none, or could mean two things')
 t.eq([minutes('40', 'h'), minutes('1.5', 'h')], [2400, 90], 'where hours are meant a number is enough')
+// A field shows what it holds in these words, and somebody changes one digit of it
+t.eq([1, 90, 960, 59999, 599940].map((n) => minutes(hours(n * 60) + ' h')), [1, 90, 960, 59999, 599940], 'a length is understood in the words it is shown in')
+t.eq(['USD', 'EUR', 'GBP', 'CHF'].flatMap((code) => [5, 9000, 120000, 123456789].filter((cents) => readAmount(amount(cents, code)).value !== cents)), [], 'and so is an amount')
 const range = (text) => { const got = readLength(text, '2027-01-15'); return got.ok ? [new Date(got.from).toString().slice(4, 21), new Date(got.till).toString().slice(4, 21)].join(' > ') : null }
 t.eq(range('9-10:30'), 'Jan 15 2027 09:00 > Jan 15 2027 10:30', 'a stretch of the day')
 t.eq([range('9am-1pm'), range('9:15 \u2013 17:00'), range('12am-12pm')], ['Jan 15 2027 09:00 > Jan 15 2027 13:00', 'Jan 15 2027 09:15 > Jan 15 2027 17:00', 'Jan 15 2027 00:00 > Jan 15 2027 12:00'], 'with am and pm, and with a dash')
