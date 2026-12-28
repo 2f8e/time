@@ -1,8 +1,11 @@
 base.css
 tokens.css
 shell.css
+places.css
+pieces.css
 markdown.css
 filemenu.css
 keys.css
 settings.css
+print.css
 app.css

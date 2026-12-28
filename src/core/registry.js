@@ -45,6 +45,15 @@ export function joinParts(parts) {
     for (const key of Object.keys(part.fieldWords || {})) if (!(key in fieldWords)) fieldWords[key] = part.fieldWords[key] // the first part to name a field gives the word
     for (const key of Object.keys(lists)) lists[key].push(...(part[key] || []))
   }
+  // A part may add fields to a type of another part. The other part stays as it is, and so does an app without this one.
+  for (const part of parts) {
+    for (const type of Object.keys(part.adds || {})) {
+      if (type === 'workspace' || !Object.prototype.hasOwnProperty.call(types, type)) throw new Error('a part of the app adds fields to the record type "' + type + '", which ' + (type === 'workspace' ? 'has a key of its own for that' : 'no part has'))
+      const all = { ...types[type].fields }
+      for (const field of Object.keys(part.adds[type])) once(all, field, part.adds[type][field], 'field of ' + type)
+      types[type] = Object.freeze({ ...types[type], fields: Object.freeze(all) })
+    }
+  }
   once(fields, 'settings', json, 'workspace field')
   for (const key of Object.keys(lists)) Object.freeze(lists[key])
   return Object.freeze({ types: Object.freeze(types), order: Object.freeze(Object.keys(types)), contains: Object.freeze(contains), settings: Object.freeze(settings), words: Object.freeze(words), fieldWords: Object.freeze(fieldWords), ...lists })

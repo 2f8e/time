@@ -5,6 +5,11 @@
 //   node tools/skeleton.mjs new <folder> [--example <name>]   a new app: the files of the skeleton and those of an example
 //   node tools/skeleton.mjs check                             in an app: is the copy unchanged? Exit code 1 when it is not
 //   node tools/skeleton.mjs update --from <skeleton>          in an app: put the files of another version in place
+//   node tools/skeleton.mjs take <part> --from <folder>       in an app: put a part of another app in place, or its newer files
+//
+// A part (record types, their rules, pages, styles, tests) is written in one app and used in others, unchanged. The app
+// it is written in names its files in parts.json: { "gives": { "<part>": ["src/parts/time.js", …] } }. The app that
+// takes it has them at the same paths, and its parts.json says where they came from and what they were.
 //
 // `new` is run in the skeleton. Nothing here goes on the network, and `update` changes nothing when the copy was edited.
 import { createHash } from 'node:crypto'
@@ -14,11 +19,12 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MANIFEST = 'skeleton.json'
+const PARTS = 'parts.json'
 
 /** Where the files of the skeleton are, in the skeleton as in an app. */
 const SHARED = ['src/', 'tools/', 'tests/lib/', 'tests/skeleton/', 'docs/']
 /** What belongs to the app inside those folders. The skeleton has such files too: its own, for the bench. */
-const OWN = ['src/parts/', 'src/pages/', 'src/commands/', 'src/css/app.css', 'src/core/version.js', 'docs/app/']
+const OWN = ['src/parts/', 'src/pages/', 'src/commands/', 'src/css/app.css', 'src/css/parts/', 'src/core/version.js', 'docs/app/']
 /** What the skeleton keeps for itself: its fixtures speak of the record types of the bench. */
 const BENCH = ['docs/UPSTREAM.md', 'tests/lib/fixtures.mjs', 'tests/lib/m9-dav.mjs', 'tests/lib/markdown-corpus.mjs']
 
@@ -78,6 +84,48 @@ export function create(to, example = 'list', from = ROOT) {
   return { version, count: Object.keys(files).length }
 }
 
+const partsOf = (root) => (existsSync(join(root, PARTS)) ? JSON.parse(readFileSync(join(root, PARTS), 'utf8')) : {})
+
+/** What differs from the parts this app took: ['changed  src/…', …]. */
+export function compareParts(root = ROOT) {
+  return Object.values(partsOf(root).takes || {}).flatMap(({ files }) =>
+    Object.keys(files).flatMap((path) => (!existsSync(join(root, path)) ? ['missing  ' + path] : sumOf(root, path) !== files[path] ? ['changed  ' + path] : [])))
+}
+
+/** Where the files of a part may lie: among those that are an app's own, never among the skeleton's. */
+const mayGive = (path) => /^(src|tests\/app|docs\/app)\/[\w./-]+$/.test(path) && !path.split('/').includes('..') && !isShared(path)
+
+/** Put the part `name` of the app at `from` into the app at `root`. Nothing is written unless all of it can be. */
+export function take(name, from, root = ROOT) {
+  const { gives = {} } = partsOf(from)
+  if (!Object.prototype.hasOwnProperty.call(gives, name)) throw new Error(from + ' gives no part called ' + name + (Object.keys(gives).length ? '. It gives ' + Object.keys(gives).join(', ') : ''))
+  const [here, there] = [manifestOf(root).version, manifestOf(from).version]
+  if (here !== there) throw new Error('it stands on skeleton ' + there + ' and this app on ' + here + ': bring both to the same one first')
+  const own = partsOf(root)
+  const others = Object.entries(own.takes || {}).filter(([other]) => other !== name)
+  const before = own.takes && own.takes[name] ? own.takes[name].files : {}
+  const paths = gives[name].slice().sort()
+  const wrong = [
+    ...compareParts(root).filter((line) => Object.prototype.hasOwnProperty.call(before, line.slice(9)) && line.startsWith('changed')),
+    ...paths.filter((path) => !mayGive(path)).map((path) => 'not a file an app can give  ' + path),
+    ...paths.filter((path) => !existsSync(join(from, path))).map((path) => 'not there  ' + path),
+    ...paths.filter((path) => others.some(([, one]) => one.files[path])).map((path) => 'belongs to another part  ' + path),
+    ...paths.filter((path) => !before[path] && existsSync(join(root, path)) && existsSync(join(from, path)) && sumOf(root, path) !== sumOf(from, path)).map((path) => 'this app has another file there  ' + path),
+  ]
+  if (wrong.length) throw new Error('nothing was replaced:\n' + wrong.join('\n'))
+  const files = {}
+  for (const path of paths) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    cpSync(join(from, path), join(root, path))
+    files[path] = sumOf(from, path)
+  }
+  for (const path of Object.keys(before)) if (!files[path]) rmSync(join(root, path), { force: true })
+  const pack = JSON.parse(readFileSync(join(from, 'package.json'), 'utf8'))
+  const takes = Object.fromEntries([...others, [name, { from: pack.name, version: pack.version, files }]].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
+  writeFileSync(join(root, PARTS), JSON.stringify({ ...own, takes }, null, 1) + '\n')
+  return { count: paths.length, from: pack.name }
+}
+
 const edited = ({ changed, missing, added }) => [...changed.map((p) => 'changed  ' + p), ...missing.map((p) => 'missing  ' + p), ...added.map((p) => 'added    ' + p)]
 
 export function update(from, root = ROOT) {
@@ -109,6 +157,11 @@ export function main(argv = process.argv.slice(2), { out = (s) => console.log(s)
     }
     if (cmd === 'check') {
       const got = compare()
+      const parts = compareParts()
+      if (parts.length) {
+        err('a part of another app was edited here. The change belongs into that app first:\n' + parts.join('\n'))
+        if (got === null || edited(got).length === 0) return 1
+      }
       if (got === null) return out('this is the skeleton itself, version ' + manifestOf(ROOT).version), 0
       const wrong = edited(got)
       if (wrong.length === 0) return out('unchanged: skeleton ' + got.version), 0
@@ -122,7 +175,15 @@ export function main(argv = process.argv.slice(2), { out = (s) => console.log(s)
       out('skeleton ' + got.from + ' \u2192 ' + got.to + '. Now run the tests')
       return 0
     }
-    throw new Error('one of: new <folder> [--example <name>], check, update --from <skeleton>')
+    if (cmd === 'take') {
+      const from = option('--from')
+      if (!from || rest.length !== 1) throw new Error('take needs the name of a part and --from <folder of the app it is written in>')
+      if (compare() === null) throw new Error('this is the skeleton, not an app')
+      const got = take(rest[0], resolve(from))
+      out('took ' + rest[0] + ' from ' + got.from + ': ' + got.count + ' files. Now run the tests')
+      return 0
+    }
+    throw new Error('one of: new <folder> [--example <name>], check, update --from <skeleton>, take <part> --from <app>')
   } catch (e) {
     err('skeleton: ' + e.message)
     return 1

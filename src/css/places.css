@@ -1,0 +1,85 @@
+/* Places (src/shell/places.js, frame.js, finder.js): pages at the side with their views, "New" and "Search" in the bar,
+   and what every page is laid out with. Pages that are made of the pieces lie on a plain ground, not on the board. */
+.pf-body { flex: 1; min-height: 0; display: flex; }
+.pf-column { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--pf-list); color: var(--pf-text); }
+.pf-count { flex: none; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--pf-accent); color: var(--pf-on-accent); font: 600 12px/20px var(--pf-font); text-align: center; font-variant-numeric: tabular-nums; }
+/* ---- at the side ---- */
+.pf-side { flex: none; width: 208px; padding: 12px 8px; overflow-y: auto; background: var(--pf-surface); color: var(--pf-text); border-right: 1px solid var(--pf-line); }
+.pf-side .pf-page-btn { width: 100%; justify-content: flex-start; gap: 10px; height: 36px; padding: 0 10px; color: var(--pf-text); }
+.pf-side .pf-page-btn > span:not(.pf-count) { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.pf-side .pf-page-btn > .pf-i { color: var(--pf-muted); }
+.pf-side .pf-page-btn:hover { background: var(--pf-hover); color: var(--pf-text); }
+.pf-side .pf-page-btn[aria-current] { background: none; color: var(--pf-accent); }
+.pf-side .pf-page-btn[aria-current] > .pf-i { color: inherit; }
+.pf-side .pf-page-btn[aria-current]:only-child { background: var(--pf-accent-soft); }
+.pf-side-part + .pf-side-part { margin-top: 4px; }
+.pf-side-views { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+.pf-view-btn { display: flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--pf-muted); font: 500 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-side .pf-view-btn { width: 100%; height: 32px; padding: 0 10px 0 36px; border-radius: var(--pf-r-ctl); }
+.pf-view-btn > span:not(.pf-count) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-side .pf-view-btn:hover { background: var(--pf-hover); color: var(--pf-text); }
+.pf-side .pf-view-btn[aria-current] { background: var(--pf-accent-soft); color: var(--pf-accent); font-weight: 600; }
+.pf-side .pf-count { background: var(--pf-slot); color: var(--pf-text); }
+/* ---- the views above the page, on a phone ---- */
+.pf-views { display: none; }
+/* ---- New and Search ---- */
+.pf-new { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; margin: 0 4px; padding: 0 12px 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: var(--pf-mark); color: var(--pf-on-mark); font: 600 14px/20px var(--pf-font); cursor: pointer; }
+.pf-new:hover { filter: brightness(0.94); }
+.pf-search { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 220px; min-width: 40px; height: 32px; margin: 0 4px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: var(--pf-glass); color: var(--pf-on-board); font: 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-search:hover { background: var(--pf-glass-hover); }
+.pf-search > span { flex: 1; }
+.pf-search > .pf-kbd { border-color: transparent; background: var(--pf-glass); color: inherit; }
+.pf-find { display: flex; flex-direction: column; max-height: min(640px, calc(100vh - 72px)); }
+.pf-find input::-webkit-search-cancel-button { display: none; } /* the button beside it closes the search */
+.pf-find-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--pf-line); }
+.pf-find-head .pf-input { height: 40px; font-size: 16px; }
+.pf-find-list { flex: 1; min-height: 120px; padding: 8px 12px 12px; overflow-y: auto; }
+.pf-find-list h3 { margin: 12px 8px 4px; color: var(--pf-muted); font: 600 12px/16px var(--pf-font); }
+.pf-find-list h3::first-letter { text-transform: uppercase; }
+.pf-find-hint { margin: 12px 8px; color: var(--pf-muted); overflow-wrap: anywhere; }
+.pf-find-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-radius: var(--pf-r-ctl); background: none; color: var(--pf-text); font: 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-find-row:hover, .pf-app .pf-find-row:focus-visible { background: var(--pf-hover); }
+.pf-find-row > .pf-i { color: var(--pf-muted); }
+.pf-find-title { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-find-line { flex: 1 1 0; min-width: 0; color: var(--pf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---- small screens ---- */
+@media (max-width: 900px) {
+  .pf-search { flex: none; width: 40px; margin: 0; justify-content: center; background: none; }
+  .pf-search > span, .pf-search > .pf-kbd { display: none; }
+}
+@media (max-width: 760px) {
+  .pf-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; width: auto; height: var(--pf-pages-h); padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); overflow: hidden; border-right: 0; border-top: 1px solid var(--pf-line); }
+  .pf-side-part { position: relative; flex: 1 1 0; min-width: 0; }
+  .pf-side-part + .pf-side-part { margin-top: 0; }
+  .pf-side-views { display: none; }
+  .pf-side .pf-page-btn { justify-content: center; gap: 2px; height: 48px; padding: 0 1px; color: var(--pf-muted); }
+  .pf-side .pf-page-btn > span:not(.pf-count) { flex: none; text-align: center; }
+  .pf-side .pf-page-btn[aria-current], .pf-side .pf-page-btn[aria-current]:only-child { background: var(--pf-accent-soft); color: var(--pf-accent); }
+  .pf-side .pf-page-btn > .pf-count { position: absolute; top: 1px; left: calc(50% + 4px); min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--pf-accent); color: var(--pf-on-accent); font: 600 11px/16px var(--pf-font); }
+  .pf-side .pf-page-btn:focus-visible { outline-color: var(--pf-focus); outline-offset: -2px; }
+  .pf-body { padding-bottom: var(--pf-pages-h); }
+  .pf-app:has(.pf-side) .pf-layers > .pf-toasts { bottom: calc(var(--pf-pages-h) + 8px); }
+  .pf-views { flex: none; display: flex; padding: 0 4px; background: var(--pf-surface); border-bottom: 1px solid var(--pf-line); }
+  .pf-views .pf-view-btn { flex: 1 1 auto; justify-content: center; min-width: 0; height: 44px; padding: 0 6px; border-bottom: 3px solid transparent; }
+  .pf-views .pf-view-btn > span:not(.pf-count) { flex: 0 1 auto; }
+  .pf-views .pf-view-btn[aria-current] { border-bottom-color: var(--pf-accent); color: var(--pf-accent); font-weight: 600; }
+  /* What an app puts into the bar (a timer that runs) has a strip of its own here, above the pages. */
+  .pf-sided .pf-slot:has(> :not([hidden])) { position: fixed; left: 0; right: 0; bottom: var(--pf-pages-h); z-index: 1; min-height: 48px; padding: 4px 12px; background: var(--pf-surface); color: var(--pf-text); border-top: 1px solid var(--pf-line); }
+  .pf-sided:has(.pf-slot > :not([hidden])) .pf-body { padding-bottom: calc(var(--pf-pages-h) + 48px); }
+  .pf-app:has(.pf-sided .pf-slot > :not([hidden])) .pf-layers > .pf-toasts { bottom: calc(var(--pf-pages-h) + 56px); }
+}
+@media (max-width: 600px) {
+  .pf-new { margin: 0; }
+  .pf-find { max-height: none; }
+}
+@media (pointer: coarse) {
+  .pf-new, .pf-side .pf-view-btn, .pf-side .pf-page-btn { height: 40px; }
+  .pf-find-row { min-height: 44px; }
+}
+@media (max-width: 760px) and (pointer: coarse) {
+  .pf-side .pf-page-btn { height: 48px; }
+}
+@media (forced-colors: active) {
+  .pf-app .pf-new, .pf-app .pf-search { border: 1px solid ButtonText; }
+  .pf-app .pf-view-btn[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

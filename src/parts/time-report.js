@@ -61,12 +61,57 @@ export function addUp(entries, by) {
   return { groups: Array.from(groups.values()).sort(order), total, running: entries.filter((one) => one.running).length }
 }
 
+const counts = new WeakMap() // store → { version, of }: counted once for each state of the workspace, since lists ask for every project
+/** Seconds by the id of a project or of a task. What still runs is not among them. */
+export function spent(store) {
+  const known = counts.get(store)
+  if (known && known.version === store.version) return known.of
+  const of = new Map()
+  for (const entry of store.list('time')) {
+    if (isRunning(entry)) continue
+    const seconds = secondsOf(entry, 0)
+    for (const id of [entry.project, entry.task]) if (id) of.set(id, (of.get(id) || 0) + seconds)
+  }
+  counts.set(store, { version: store.version, of })
+  return of
+}
+
+/**
+ * Entries as a table of projects by `days`: { rows: [{ key, project, name, customerName, gone, cells, seconds }], days:
+ * [seconds], total }. A cell is { seconds, count }. What still runs is left out. `also`: ids of projects that get a row
+ * without any time.
+ */
+export function weekTable(store, entries, days, also = []) {
+  const rows = new Map()
+  const row = (key, make) => {
+    if (!rows.has(key)) rows.set(key, { key, ...make(), cells: days.map(() => ({ seconds: 0, count: 0 })), seconds: 0 })
+    return rows.get(key)
+  }
+  const sums = days.map(() => 0)
+  for (const one of entries) {
+    const i = days.indexOf(one.day)
+    if (i < 0 || one.running) continue
+    const into = row(one.project || one.projectName, () => ({ project: one.gone ? null : one.project, name: one.projectName, customerName: one.customerName, gone: one.gone }))
+    into.cells[i].seconds += one.seconds
+    into.cells[i].count++
+    into.seconds += one.seconds
+    sums[i] += one.seconds
+  }
+  for (const id of also) {
+    const project = store.get(id)
+    if (!project) continue
+    const customer = store.value(project, 'customer') === null ? undefined : store.get(store.value(project, 'customer'))
+    row(id, () => ({ project: id, name: store.value(project, 'name') || '', customerName: (customer && store.value(customer, 'name')) || '', gone: false }))
+  }
+  return { rows: Array.from(rows.values()).sort((a, b) => byText(a.name.toLowerCase(), b.name.toLowerCase()) || byText(a.key, b.key)), days: sums, total: sums.reduce((a, b) => a + b, 0) }
+}
+
 /**
  * How a project stands, over all its time and not a stretch of it: { seconds, budget (seconds, or null), fixed, price,
  * hourly }. `hourly`: what an hour of a fixed price comes to so far, in cents; null without a price or before any time.
  */
 export function standing(store, project, now) {
-  const seconds = store.list('time', { where: { project: project.id } }).reduce((sum, entry) => sum + (isRunning(entry) ? 0 : secondsOf(entry, now)), 0)
+  const seconds = spent(store).get(project.id) || 0
   const fixed = store.value(project, 'billing') === 'fixed'
   const price = fixed ? store.value(project, 'price') : null
   const budget = store.value(project, 'budget')

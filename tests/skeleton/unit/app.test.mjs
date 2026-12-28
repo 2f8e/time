@@ -7,7 +7,7 @@ import { sampleFile, tool } from '../../lib/app.mjs'
 import { N, audit, source } from '../../lib/source-audit.mjs'
 import { CALLBACKS, SAMPLE } from '../../app/sample.mjs'
 import { buildHtml } from '../../../tools/build.mjs'
-import { compare } from '../../../tools/skeleton.mjs'
+import { compare, compareParts } from '../../../tools/skeleton.mjs'
 import { COMMANDS, HELP } from '../../../src/commands/index.js'
 import { extractDataText, extractParts, locateDataBlock, parseDataText } from '../../../src/core/format.js'
 import { GUIDE } from '../../../src/core/guide.js'
@@ -34,6 +34,7 @@ t.eq(extractParts(html).app, APP.app, 'a built file says which app it holds')
 // ---- the copy of the skeleton ----
 const copy = compare(ROOT)
 t.eq(copy && [copy.changed, copy.missing, copy.added], copy && [[], [], []], 'the files of the skeleton are as it gave them (tools/skeleton.mjs check)')
+t.eq(compareParts(ROOT), [], 'and so are the parts taken from other apps')
 
 // ---- the record types ----
 const kinds = TYPE_ORDER.filter((type) => type !== 'workspace')
@@ -75,7 +76,10 @@ t.eq(tool({ w: file }, ['validate', 'w']).code, 0, 'and valid')
 t.eq(Object.entries(COMMANDS).filter(([name, spec]) => !spec.usage.startsWith(name) || typeof spec.run !== 'function' || !HELP.includes('\n  ' + name)).map(([name]) => name), [], 'every command of the app has a usage that begins with its name, and a place in the help')
 
 // ---- the pages ----
-t.ok(SCREEN.pages.length > 0 && SCREEN.pages.every((page) => /^[a-z][a-z-]*$/.test(page.id) && page.label && page.icon && typeof page.mount === 'function'), 'every page has an id, a label, an icon and mount()')
+t.ok(SCREEN.pages.length > 0 && SCREEN.pages.every((page) => /^[a-z][a-z-]*$/.test(page.id) && page.label && page.icon && (page.views ? page.views.length > 0 && page.views.every((view) => /^[a-z][a-z-]*$/.test(view.id) && view.label && typeof view.mount === 'function') : typeof page.mount === 'function')), 'every page has an id, a label, an icon, and mount() or views')
+t.eq(Object.keys(SCREEN.records || {}).filter((type) => !TYPES[type] || typeof SCREEN.records[type].mount !== 'function' || !SCREEN.pages.some((page) => page.id === SCREEN.records[type].page)), [], 'every record with a page of its own is of a type there is, and belongs to a page')
+t.eq(Object.entries(SCREEN.find || {}).filter(([type, spec]) => !TYPES[type] || spec.fields.some((field) => !fieldDef(type, field)) || (!spec.path && !(SCREEN.records || {})[type])).map(([type]) => type), [], 'every type that is searched has the fields that are, and somewhere to go')
+t.eq((SCREEN.make || []).filter((one) => !one.id || !one.label || !one.icon || typeof one.run !== 'function'), [], 'everything New offers has a name, an icon and something it does')
 t.eq(new Set(SCREEN.pages.map((page) => page.id)).size, SCREEN.pages.length, 'no two pages have the same id')
 t.ok(typeof SCREEN.diagnostics === 'function' && ['general', 'connections', 'about', 'trouble', 'workspace', 'history'].every((id) => SCREEN.tabs.some((tab) => tab.id === id)), 'the diagnostics and the pages of Settings that every app needs are there')
 

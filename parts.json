@@ -1,0 +1,40 @@
+{
+ "gives": {
+  "time": [
+   "src/parts/time-actions.js",
+   "src/parts/time-count.js",
+   "src/parts/time-days.js",
+   "src/parts/time-report.js",
+   "src/parts/time-words.js",
+   "src/parts/time.js",
+   "src/parts/migrations.js",
+   "src/commands/time.js",
+   "src/pages/time-common.js",
+   "src/pages/time-lists.js",
+   "src/pages/time-make.js",
+   "src/pages/time-settings.js",
+   "src/pages/time-timer.js",
+   "src/pages/time-today.js",
+   "src/pages/time-week.js",
+   "src/pages/time-work.js",
+   "src/css/parts/time.css",
+   "tests/app/lib.mjs",
+   "tests/app/unit/actions.test.mjs",
+   "tests/app/unit/commands.test.mjs",
+   "tests/app/unit/count.test.mjs",
+   "tests/app/unit/days.test.mjs",
+   "tests/app/unit/merge.test.mjs",
+   "tests/app/unit/shared.test.mjs",
+   "tests/app/browser/time.test.mjs"
+  ]
+ },
+ "takes": {
+  "board": {
+   "from": "skeleton",
+   "version": "2026.12.10",
+   "files": {
+    "src/parts/board.js": "079bc173206b84c0a18ab85d5c2bc23685cb80f80d7f3820543378b402e9c4fd"
+   }
+  }
+ }
+}

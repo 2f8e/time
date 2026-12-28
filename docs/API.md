@@ -763,6 +763,8 @@ All browser storage is best effort (K5). When `localStorage` or IndexedDB is una
 
 **`file.downloadCopy()`** builds a complete file from the running app and the current data, hands it to the browser as a download named after the workspace (`<name>.html`; `Planfile.html` for a workspace without a name), and returns the file's text. It is synchronous, works in every browser and in every state, and changes nothing: a dirty workspace stays dirty. It throws `E_READONLY` when the page was loaded with newer data. Like a save, it checks the text it built before handing it out (S3), for an unchanged workspace as for a changed one, and throws `E_SERIALIZE` without downloading anything when that text would not give its data back. Only a page from a hand-made file, whose styles or script spell the data block's marker, gets that.
 
+**`file.downloadText(name, text, type)`** hands the browser a text as a download, for a list or a report that another program reads: `downloadText('Hours.csv', text, 'text/csv')`. It is no copy of the workspace. It changes nothing, works in every state, a read-only one included, and returns the file name, without the characters a name cannot hold.
+
 **`file.saveAs({ separate, handle })`** writes a complete file (the running app and the current data) into another file and links to that one. The file that was linked before is left as it is. Without `handle` it calls `showSaveFilePicker`.
 
 - Without `separate`, the new file is another copy of the same workspace: the same `docId`. The two can be merged later.

@@ -35,6 +35,7 @@ const NEXT_MIGRATION_FILE = 'tests/lib/next-migration.js'
 const ENV_FILE = 'src/core/env.js'
 const CSS_DIR = 'src/css'
 const CSS_ORDER = 'src/css/order.txt'
+const CSS_PARTS = 'src/css/parts' // the styles that come with the parts of an app, put before app.css
 const TITLE = APP.name
 const USAGE = 'usage: node tools/build.mjs [--out <file>] [--test-next] [--check] [--cli] [--into <file> [--force]] [--root <dir>] [--keep-comments]'
 
@@ -86,8 +87,8 @@ function isFile(root, rel) {
   }
 }
 
-/** Every .js file under `rel`, as sorted repo-relative paths. */
-function listModules(root, rel) {
+/** Every file under `rel` whose name ends with `ext`, as sorted repo-relative paths. */
+function listFiles(root, rel, ext) {
   let entries
   try {
     entries = readdirSync(absPath(root, rel), { withFileTypes: true })
@@ -97,8 +98,8 @@ function listModules(root, rel) {
   const out = []
   for (const e of entries.sort((a, b) => byCodeUnit(a.name, b.name))) {
     if (e.name.startsWith('.')) continue
-    if (e.isDirectory()) out.push(...listModules(root, rel + '/' + e.name))
-    else if (e.isFile() && e.name.endsWith('.js')) out.push(rel + '/' + e.name)
+    if (e.isDirectory()) out.push(...listFiles(root, rel + '/' + e.name, ext))
+    else if (e.isFile() && e.name.endsWith(ext)) out.push(rel + '/' + e.name)
   }
   return out
 }
@@ -1055,6 +1056,8 @@ const cssProblem = (found) =>
  * The CSS files named in src/css/order.txt, concatenated in that order, without their comments unless
  * `keepComments`. The forbidden text is looked for in each file as written and as it stands without its comments
  * (a marker with a comment in its middle is as bad as the marker), so that a tree builds both ways or neither.
+ * What lies in src/css/parts/ goes before app.css, by name: the styles of a part come with it, and order.txt is the
+ * skeleton's.
  */
 function readCss(root, keepComments = false) {
   const problems = []
@@ -1065,11 +1068,12 @@ function readCss(root, keepComments = false) {
     return { css: '', problems }
   }
   const seen = new Set()
-  order.split('\n').forEach((raw, idx) => {
-    const name = raw.trim()
+  const own = listFiles(root, CSS_PARTS, '.css').map((rel) => rel.slice(CSS_DIR.length + 1))
+  const lines = order.split('\n').flatMap((raw, idx) => (raw.trim() === 'app.css' ? [...own, 'app.css'] : [raw.trim()]).map((name) => ({ name, idx })))
+  lines.forEach(({ name, idx }) => {
     if (name === '' || name.startsWith('#')) return
     const here = { file: CSS_ORDER, line: idx + 1 }
-    if (!/^[A-Za-z0-9._-]+\.css$/.test(name)) return problems.push({ ...here, msg: 'not a .css file name in ' + CSS_DIR + ': ' + name })
+    if (!own.includes(name) && !/^[A-Za-z0-9._-]+\.css$/.test(name)) return problems.push({ ...here, msg: 'not a .css file name in ' + CSS_DIR + ': ' + name })
     if (seen.has(name)) return problems.push({ ...here, msg: name + ' is listed twice' })
     seen.add(name)
     const rel = CSS_DIR + '/' + name
@@ -1251,7 +1255,7 @@ export function bundleSources({ root = ROOT, testNext = false, keepComments = fa
  * and the sources against B3. Returns a list of violations, each `file:line: message`; empty when all is well.
  */
 export async function checkSources({ root = ROOT } = {}) {
-  const all = listModules(root, 'src')
+  const all = listFiles(root, 'src', '.js')
   const roots = [ENTRY, ...all.filter((rel) => rel !== ENTRY)]
   if (isFile(root, NEXT_MIGRATION_FILE)) roots.push(NEXT_MIGRATION_FILE)
   const problems = [...readVersion(root).problems, ...collectModules(root, roots).problems, ...readCss(root).problems]

@@ -6,13 +6,16 @@ import { bool, color, date, instant, int, oneOf, ref, str } from '../core/kinds.
 
 export const TIME = Object.freeze({
   name: 'time',
-  workspace: { currency: str }, // USD when there is none
+  // currency: USD when there is none. weekStart: the weekday a week begins with, 0 for Sunday. timerHours: how long a
+  // timer runs before somebody is asked whether it was forgotten, 12 when there is none
+  workspace: { currency: str, weekStart: int, timerHours: int },
   types: {
     customer: { prefix: 'r', parent: null, ordered: false, fields: { name: str, archived: bool } },
     // Work is billed by the hour or at a fixed price, project by project. rate: cents per hour. price: cents, of a
     // fixed project. budget: minutes
     project: { prefix: 'p', parent: null, ordered: false, fields: { name: str, customer: ref('customer'), billing: oneOf(['hourly', 'fixed'], 'hourly'), rate: int, price: int, budget: int, color, archived: bool } },
-    task: { prefix: 'a', parent: 'project', ordered: true, fields: { project: ref('project', true), name: str, billable: bool, archived: bool } },
+    // estimate: minutes. A task that is done is archived: it is no longer offered, and its time stays
+    task: { prefix: 'a', parent: 'project', ordered: true, fields: { project: ref('project', true), name: str, billable: bool, archived: bool, estimate: int } },
     // An entry stands by itself: what it points to may be gone, so it keeps the names it was made with. It has either
     // a start (and an end, once it no longer runs) or minutes. rate: cents per hour when it was made.
     time: {
@@ -35,6 +38,7 @@ export const TIME = Object.freeze({
   },
   fieldWords: {
     customer: 'customer', project: 'project', task: 'task', member: 'person', rate: 'rate', billing: 'way of billing', price: 'fixed price', currency: 'currency', budget: 'budget', billable: 'billable mark',
+    estimate: 'estimate', weekStart: 'first day of the week', timerHours: 'hours until a timer counts as forgotten',
     minutes: 'length', day: 'day', note: 'note', customerName: 'kept customer name', projectName: 'kept project name', taskName: 'kept task name', cardTitle: 'kept card title',
   },
 })

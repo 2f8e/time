@@ -7,6 +7,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 const ICONS = {
   board: 'M4 4h6v16H4zM14 4h6v10h-6z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  play: 'M8 5l11 7-11 7z',
+  stop: 'M7 7h10v10H7z',
+  print: 'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z',
   clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',
   text: 'M4 6h16M4 12h16M4 18h10',
   checks: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 12.5l2.5 2.5 4.5-5',

@@ -26,12 +26,22 @@ const overlaps = (page) => page.evaluate(() => {
 })
 const wsName = (page) => page.evaluate(() => window.planfile.store.value(window.planfile.store.get('ws'), 'name'))
 const toasts = (page) => page.evaluate(() => Array.from(document.querySelectorAll('[data-test="toast"] [data-test="toast-text"]'), (el) => el.textContent))
-/** What sticks out of the window, or is too small to be pressed with a finger (`least` px high). */
+/** What sticks out of the window, or is too small to be pressed with a finger (`least` px high), a title without room for its words, and one tab to choose from. */
 const misfits = (page, scope, least) => page.evaluate(async ([sel, min]) => {
   await Promise.all(document.getAnimations().map((one) => one.finished.catch(() => {}))) // a menu opens a little smaller than it is
   const out = []
   const seen = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
   if (document.scrollingElement.scrollWidth > window.innerWidth) out.push('the page scrolls sideways')
+  for (const el of document.querySelectorAll('.pf-page')) if (seen(el) && el.scrollWidth > el.clientWidth + 1) out.push('the page inside the frame scrolls sideways')
+  for (const bar of document.querySelectorAll('.pf-steps-bar')) if (seen(bar) && Array.from(bar.children).filter(seen).length < 2) out.push('a row of tabs has a single one')
+  for (const title of document.querySelectorAll('.pf-page-title')) {
+    for (const { 0: word, index } of seen(title) && title.clientHeight > 1 ? title.textContent.matchAll(/\S+/g) : []) {
+      const range = document.createRange()
+      range.setStart(title.firstChild, index)
+      range.setEnd(title.firstChild, index + word.length)
+      if (word.length < 16 && range.getClientRects().length > 1) out.push('the title has no room for "' + word + '"')
+    }
+  }
   for (const root of document.querySelectorAll(sel)) {
     for (const el of [root, ...root.querySelectorAll('*')]) {
       if (!seen(el)) continue
@@ -55,17 +65,41 @@ const scenario = async (name, run) => {
   }
 }
 const many = SCREEN.pages.length > 1
+/** What the tab of the browser calls a page that was opened for the first time: a page with views opens the first. */
+const called = (entry) => (entry.views ? entry.views[0].label : entry.label)
+/** Every page and view of the app, by its address. */
+const PLACES = SCREEN.pages.flatMap((entry) => (entry.views ? entry.views.map((view) => entry.id + '/' + view.id) : [entry.id]))
+/** The first record of every type that has a page of its own, and each part of that page, by address. */
+const records = async (page) => {
+  const out = []
+  for (const type of Object.keys(SCREEN.records || {})) {
+    const id = await page.evaluate((one) => (window.planfile.store.list(one)[0] || {}).id, type)
+    if (!id) continue
+    await page.evaluate((to) => window.__ctx.open(to), type + '/' + id)
+    await settled(page)
+    const tabs = await page.locator('.pf-step').evaluateAll((all) => all.map((el) => el.getAttribute('data-test').replace(/^tab-/, '')))
+    out.push(type + '/' + id, ...tabs.map((tab) => type + '/' + id + '/' + tab))
+  }
+  return out
+}
+const where = (page) => page.evaluate(() => window.__ctx.where().path)
+/** A step in the history is not over when it is asked for. */
+const back = async (page, how = 'goBack') => {
+  await page.evaluate((to) => window.history[to === 'goBack' ? 'back' : 'forward'](), how)
+  await page.waitForTimeout(150)
+  await settled(page)
+}
 
 const scenarios = {
   'the bar': async () => {
     const page = await open()
     t.eq(await T(page, 'workspace-name').textContent(), 'Sample', 'the bar has the name of the workspace')
-    t.eq(await page.title(), many ? SCREEN.pages[0].label + ' · Sample' : 'Sample', 'and so has the tab of the browser')
+    t.eq(await page.title(), many ? called(SCREEN.pages.find((entry) => entry.id === (SCREEN.start || '').split('/')[0]) || SCREEN.pages[0]) + ' · Sample' : 'Sample', 'and so has the tab of the browser')
     t.eq(await T(page, 'pages').isVisible(), many, 'the pages are offered when there are several')
     for (const entry of many ? SCREEN.pages : []) {
       await T(page, 'page-' + entry.id).click()
       await settled(page)
-      t.eq([await page.title(), await T(page, 'page-' + entry.id).getAttribute('aria-current'), await page.locator('[aria-current="page"]').count(), await T(page, 'page').evaluate((el) => el.children.length)], [entry.label + ' · Sample', 'page', 1, 1], 'the page "' + entry.id + '" opens')
+      t.eq([await page.title(), await T(page, 'page-' + entry.id).getAttribute('aria-current'), await page.locator('[aria-current="page"]').count(), await T(page, 'page').evaluate((el) => el.children.length)], [called(entry) + ' · Sample', 'page', 1, 1], 'the page "' + entry.id + '" opens')
     }
     if (many) {
       const last = SCREEN.pages[SCREEN.pages.length - 1]
@@ -75,6 +109,107 @@ const scenarios = {
     }
     await T(page, 'workspace-name').click()
     t.eq(await T(page, 'set-tab-workspace').getAttribute('aria-selected'), 'true', 'the name of the workspace leads to where it is changed')
+  },
+
+  'places': async () => {
+    const page = await open()
+    const home = await where(page)
+    t.eq(new URL(page.url()).hash, '', 'the address is left alone until somebody goes somewhere')
+    for (const path of PLACES) {
+      await page.evaluate((to) => window.__ctx.go(to), path)
+      await settled(page)
+      t.eq([await where(page), path === home || new URL(page.url()).hash === '#/' + path, await T(page, 'page-failed').count()], [path, true, 0], 'the page "' + path + '" has an address')
+    }
+    if (PLACES.length < 2) return
+    const last = PLACES[PLACES.length - 1]
+    await back(page)
+    t.eq(await where(page), PLACES[PLACES.length - 2], 'Back leads to the page before')
+    await back(page, 'goForward')
+    t.eq(await where(page), last, 'and Forward to the one after it')
+    await page.evaluate(() => window.__ctx.hooks.openSettings())
+    await back(page)
+    t.eq([await where(page), await T(page, 'settings').count()], [last, 0], 'Back closes a window first, and the page stays')
+    await back(page)
+    t.eq(await where(page), PLACES[PLACES.length - 2], 'and the next Back leaves it')
+    await page.evaluate((to) => { window.location.hash = '#/' + to }, last)
+    await page.waitForTimeout(100)
+    await settled(page)
+    t.eq(await where(page), last, 'an address that is typed leads there')
+    await page.reload()
+    await page.waitForSelector(q('app-screen'))
+    t.eq(await where(page), last, 'and so does a reload')
+    await page.evaluate(() => { window.location.hash = '#/nowhere/at/all' })
+    await page.waitForTimeout(100)
+    await settled(page)
+    t.eq([PLACES.includes(await where(page)), await T(page, 'page-failed').count()], [true, 0], 'an address that leads nowhere shows a page there is')
+  },
+
+  'a new day': async () => {
+    const page = await open()
+    await page.clock.install({ time: new Date(2027, 0, 15, 23, 59, 0) })
+    await page.reload()
+    await page.waitForSelector(q('app-screen'))
+    await page.evaluate(() => {
+      window.__paints = 0
+      window.__ctx.onPaint(() => window.__paints++)
+    })
+    const paints = () => page.evaluate(() => window.__paints)
+    await page.clock.runFor(30000)
+    const before = await paints()
+    await page.clock.runFor(35000)
+    t.eq([before, (await paints()) > 0], [0, true], 'a page that is left open is drawn again when the day changes')
+    const late = await paints()
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.clock.runFor(100)
+    t.ok((await paints()) > late, 'and when somebody comes back to it: a computer that slept missed the change')
+  },
+
+  'pages at the side': async () => {
+    const views = SCREEN.pages.filter((entry) => entry.views)
+    if (!views.length) return
+    const page = await open()
+    const [entry] = views
+    t.eq(await page.locator('.pf-side .pf-view-btn').evaluateAll((all) => all.every((el) => el.getClientRects().length > 0)), true, 'every view is in sight without opening anything')
+    const view = entry.views[entry.views.length - 1]
+    await T(page, 'view-' + entry.id + '-' + view.id).click()
+    await settled(page)
+    t.eq([await where(page), await T(page, 'view-' + entry.id + '-' + view.id).getAttribute('aria-current')], [entry.id + '/' + view.id, 'true'], 'a view is opened from the side')
+    const phone = await open({ width: 320, height: 640, touch: true })
+    t.eq([await phone.locator('.pf-side .pf-view-btn').first().isVisible(), await T(phone, 'page-' + entry.id).isVisible()], [false, true], 'on a phone the pages are at the lower edge')
+    t.eq(await phone.locator('.pf-side .pf-page-btn > span:not(.pf-count)').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 0.5).map((el) => el.textContent)), [], 'and no name is cut off at 320 px')
+    await T(phone, 'page-' + entry.id).tap()
+    await settled(phone)
+    await T(phone, 'viewtab-' + entry.id + '-' + view.id).tap()
+    await settled(phone)
+    t.eq(await where(phone), entry.id + '/' + view.id, 'with the views above the page')
+  },
+
+  'New and Search': async () => {
+    const page = await open({ width: 320, height: 640, touch: true })
+    if (SCREEN.make) {
+      await T(page, 'new').tap()
+      t.eq([await T(page, 'make-menu').locator('button').count() > 0, await misfits(page, q('make-menu'), 40)], [true, []], 'New says what can be made')
+      await page.keyboard.press('Escape')
+      for (const one of SCREEN.make) {
+        const before = await page.evaluate(() => window.planfile.store.version)
+        await T(page, 'new').tap()
+        if (!(await T(page, 'make-' + one.id).count())) {
+          await page.keyboard.press('Escape')
+          continue
+        }
+        await T(page, 'make-' + one.id).tap()
+        await settled(page)
+        if (await page.locator('.pf-sheet').count()) t.eq([await misfits(page, '.pf-sheet', 40), await page.evaluate(() => window.planfile.store.version)], [[], before], 'the window for "' + one.id + '" fits a small phone, and nothing is changed by looking')
+        while (await page.locator('.pf-sheet, .pf-pop').count()) await page.keyboard.press('Escape')
+      }
+    }
+    if (!SCREEN.find) return
+    await T(page, 'search').tap()
+    await page.keyboard.type(SCREEN.pages[0].label.slice(0, 4))
+    await settled(page)
+    t.eq([await page.locator('[data-kind="pages"] ' + q('find-row')).count() > 0, await misfits(page, q('find'), 40)], [true, []], 'Search finds the pages of the app too')
+    await page.keyboard.type('zzzz')
+    t.eq(await T(page, 'find-none').count(), 1, 'and says when nothing was found')
   },
 
   'undo and redo': async () => {
@@ -210,6 +345,28 @@ const scenarios = {
     t.eq(await toasts(page), ['This workspace is read-only here, so there is nothing to save'], 'Ctrl+S says why nothing is saved')
     page.errors.length = 0
   },
+
+  'merging the file of another workspace': async () => {
+    const page = await open({ width: 320, height: 700, touch: true })
+    const other = sampleFile(distText(), 'Other') // made anew, so it is another workspace
+    const pick = async () => {
+      await T(page, 'file-chip').click()
+      await T(page, 'fm-merge').click()
+      await T(page, 'merge-file').setInputFiles({ name: 'other.html', mimeType: 'text/html', buffer: Buffer.from(other) })
+    }
+    const before = await page.evaluate(() => { delete window.__ctx.hooks.bringIn; return window.planfile.store.version })
+    await pick()
+    await T(page, 'merge-error').waitFor()
+    t.ok((await T(page, 'merge-error').textContent()).includes('holds a different workspace') && (await T(page, 'merge-bring-in').count()) === 0, 'an app that cannot take it in says that it is another workspace, and offers nothing')
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => { window.__ctx.hooks.bringIn = async (file) => { window.__brought = [file.name, (await file.text()).length] } })
+    await pick()
+    await T(page, 'merge-other').waitFor()
+    t.eq([(await T(page, 'merge-other').textContent()).includes('other.html'), await T(page, 'merge-error').count(), await misfits(page, q('merge-sheet'), 40)], [true, 0, []], 'one that can says so and offers it, on a small phone too')
+    await T(page, 'merge-bring-in').tap()
+    await page.waitForFunction(() => window.__brought)
+    t.eq([await page.evaluate(() => window.__brought), await T(page, 'merge-sheet').count(), await page.evaluate(() => window.planfile.store.version)], [['other.html', other.length], 0, before], 'the app is handed the file that was picked. The window is closed, and nothing was changed on the way')
+  },
 }
 
 for (const [width, touch, dark] of [[320, true, false], [481, false, false], [761, false, true], [768, true, true], [901, false, false], [1280, false, true]]) {
@@ -224,10 +381,10 @@ for (const [width, touch, dark] of [[320, true, false], [481, false, false], [76
     }, 'f'.repeat(60) + '.html')
     await rename(page, 'W'.repeat(200))
     t.eq([await wsName(page), await page.evaluate(() => window.planfile.file.status.state), await overlaps(page)], ['W'.repeat(200), 'linked', []], width + ' px: nothing in the bar lies over its neighbour, however long the names are')
-    for (const entry of SCREEN.pages) {
-      await page.evaluate((id) => window.__ctx.open(id), entry.id)
+    for (const path of [...PLACES, ...await records(page)]) {
+      await page.evaluate((id) => window.__ctx.open(id), path)
       await settled(page)
-      t.eq(await misfits(page, '.pf-screen', least), [], width + ' px: the page "' + entry.id + '" fits the window and can be pressed')
+      t.eq(await misfits(page, '.pf-screen', least), [], width + ' px: the page "' + path + '" fits the window and can be pressed')
     }
     await T(page, 'app-menu').click()
     t.eq(await misfits(page, q('app-menu-list'), least), [], width + ' px: and so does the menu')

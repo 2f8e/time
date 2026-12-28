@@ -1,0 +1,84 @@
+/* The screens of Time (src/pages/time-*.js), in every app that has them. What a page is made of is in pieces.css. */
+.tm-dim { margin: 0; color: var(--pf-muted); overflow-wrap: anywhere; }
+.tm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tm-part { min-width: 0; }
+.tm-today .pf-none, .tm-part .pf-none { padding: 16px; }
+.tm-today .pf-group-head h2, .tm-part > .pf-group-head h2 { font-size: 16px; line-height: 24px; }
+.tm-again { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.tm-again > .pf-btn { max-width: 100%; }
+.tm-again > .pf-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-again:empty { display: none; }
+.tm-new-task { display: flex; gap: 8px; margin-bottom: 12px; }
+.tm-new-task > .pf-input { flex: 1; min-width: 0; }
+/* ---- the timer, in the bar ---- */
+.tm-timer { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.tm-timer-open { display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 8px; border: 0; border-radius: var(--pf-r-ctl); background: var(--pf-glass); color: inherit; font: 600 14px/20px var(--pf-font); cursor: pointer; }
+.tm-timer-open:hover { background: var(--pf-glass-hover); }
+.tm-timer > .pf-btn { background: var(--pf-glass); color: inherit; }
+.tm-timer > .pf-btn:hover { background: var(--pf-glass-hover); }
+.tm-timer-name { max-width: 24ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-clock { font-variant-numeric: tabular-nums; }
+.tm-live { flex: none; width: 8px; height: 8px; border-radius: 4px; background: #e2483d; }
+@media (max-width: 760px) {
+  .tm-timer { flex: 1; }
+  .tm-timer-open { flex: 1; background: none; color: var(--pf-text); text-align: left; }
+  .tm-timer-open:hover { background: var(--pf-hover); }
+  .tm-timer > .pf-btn { background: var(--pf-slot); color: var(--pf-text); }
+  .tm-timer > .pf-btn:hover { background: var(--pf-hover); }
+  .tm-timer-name { flex: 1; max-width: none; }
+}
+/* ---- what is looked at ---- */
+.tm-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; }
+/* ---- the week ---- */
+.tm-week-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tm-week-span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 16px; line-height: 24px; }
+.tm-strip { display: none; }
+.tm-table-box { border-radius: 12px; background: var(--pf-surface); box-shadow: var(--pf-shadow-card); }
+.tm-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.tm-table th, .tm-table td { padding: 4px 2px; border-top: 1px solid var(--pf-line); font-weight: 400; }
+.tm-table thead th { border-top: 0; color: var(--pf-muted); font: 600 12px/16px var(--pf-font); }
+.tm-table th:first-child { width: 28%; padding-left: 12px; text-align: left; }
+.tm-table thead th:first-child { padding-left: 16px; }
+.tm-table tr > :last-child { padding-right: 16px; }
+.tm-table .tm-num { text-align: right; font-weight: 600; }
+.tm-table tfoot th, .tm-table tfoot td { padding-top: 10px; padding-bottom: 10px; color: var(--pf-muted); font-weight: 600; }
+.tm-table tfoot td:not(:last-child) { padding-right: 10px; }
+.tm-table tfoot th { padding-left: 16px; }
+.tm-table tfoot td:last-child { color: var(--pf-text); }
+.tm-day { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 12px/16px var(--pf-font); cursor: pointer; }
+.tm-day:hover { background: var(--pf-hover); }
+.tm-table .tm-day { align-items: flex-end; height: 40px; padding: 0 8px; }
+.tm-day[data-today] { color: var(--pf-accent); }
+.tm-day[aria-current] { background: var(--pf-accent-soft); color: var(--pf-accent); }
+.tm-row-name { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 14px/18px var(--pf-font); text-align: left; }
+button.tm-row-name { cursor: pointer; }
+button.tm-row-name:hover { background: var(--pf-hover); }
+.tm-row-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-row-name > .tm-dim { font-weight: 400; font-size: 12px; line-height: 16px; }
+.tm-cell { width: 100%; height: 40px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 14px/20px var(--pf-font); font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; }
+.tm-cell:hover:not(:disabled) { background: var(--pf-hover); }
+.tm-cell[data-empty] { color: var(--pf-muted); font-weight: 400; }
+.tm-cell:disabled { visibility: hidden; }
+.tm-table td[data-on] > .tm-cell:not([data-empty]) { background: var(--pf-accent-soft); color: var(--pf-accent); font-weight: 600; }
+@container (max-width: 640px) {
+  .tm-filter { grid-template-columns: 1fr 1fr; }
+  .tm-week-span { flex: 1; flex-direction: column; justify-content: center; }
+  .tm-table-box { display: none; }
+  .tm-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 12px; background: var(--pf-surface); box-shadow: var(--pf-shadow-card); }
+  .tm-strip > .tm-day { min-height: 64px; padding: 4px 0; font-weight: 500; }
+  .tm-strip .tm-day-date { font-size: 16px; line-height: 20px; font-weight: 600; }
+  .tm-strip .tm-day-sum { color: var(--pf-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tm-strip > .tm-day[aria-current] > .tm-day-sum { color: inherit; }
+}
+@media (pointer: coarse) {
+  .tm-timer-open { height: 40px; }
+}
+@media (forced-colors: active) {
+  .pf-app .tm-day[aria-current], .pf-app .tm-table td[data-on] > .tm-cell { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pf-app .tm-table-box, .pf-app .tm-strip, .pf-app .tm-timer-open { border: 1px solid CanvasText; }
+  .tm-live { background: Highlight; forced-color-adjust: none; }
+}
+@media print {
+  .pf-app .tm-week-bar .pf-btn, .pf-app .tm-week-bar .pf-icon-btn, .pf-app .tm-cell[data-empty] { display: none; }
+  .pf-app .tm-table-box { box-shadow: none; }
+}

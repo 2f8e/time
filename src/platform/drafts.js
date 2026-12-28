@@ -11,9 +11,12 @@ const DB_NAME = APP.family + '-drafts'
 const STORE_NAME = 'drafts'
 const SYNC_LIMIT = 1000000
 
-/** K1: `planfile:draft:<docId>`, or `planfile:draft:new:<location.href>` for a file that holds no docId yet. */
+/**
+ * K1: `planfile:draft:<docId>`, or `planfile:draft:new:<location.href>` for a file that holds no docId yet. What follows
+ * a "#" is left out: it says which page is on show (src/shell/places.js), and a draft belongs to the file.
+ */
 export function draftKey(docId, href) {
-  return docId === null || docId === undefined ? PREFIX + 'new:' + href : PREFIX + docId
+  return docId === null || docId === undefined ? PREFIX + 'new:' + String(href).split('#')[0] : PREFIX + docId
 }
 
 function isDraft(x) {

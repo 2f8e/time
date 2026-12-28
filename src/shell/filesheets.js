@@ -319,6 +319,7 @@ export function mountSheets(ctx, bar) {
   function merge() {
     let phase = 'pick' // 'pick', 'busy' or 'done'
     let failed = ''
+    let other = null // a file that was picked and holds another workspace, when the app can bring one in
     let done = null // { name, words, changes }
     let root = null
     let main = null
@@ -326,6 +327,7 @@ export function mountSheets(ctx, bar) {
     async function onFile(picked) {
       if (phase === 'busy') return
       failed = ''
+      other = null
       phase = 'busy'
       draw()
       const events = []
@@ -338,6 +340,7 @@ export function mountSheets(ctx, bar) {
         phase = 'done'
       } catch (err) {
         failed = failure(err, 'merge', 'merge that file')
+        if (err && err.code === 'E_DIFFERENT_DOC' && ctx.hooks.bringIn) other = picked
         phase = 'pick'
       } finally {
         off()
@@ -351,8 +354,24 @@ export function mountSheets(ctx, bar) {
       return [
         para('Pick another copy of this workspace: the conflict copy a sync tool left behind, a backup, a download. ' + APP.name + ' brings in everything that copy has and this one lacks. Where both changed the same thing, the later change wins, and what lost is listed in the conflict journal.', 'merge-intro'),
         para(now.storageOff ? 'The merge happens as soon as you pick the file, and it cannot be taken back with Undo. ' + APP.name + ' keeps a snapshot first when it can, but this browser is refusing it some of its storage: download a copy first to be safe.' : 'The merge happens as soon as you pick the file. It cannot be taken back with Undo, so ' + APP.name + ' keeps a snapshot of the workspace as it is now first.', 'merge-warning'),
-        failed && h('p', { class: 'pf-fs-alert', test: 'merge-error', role: 'alert' }, failed),
-        phase === 'busy' ? h('p', { class: 'pf-fs-empty', test: 'merge-busy', role: 'status' }, 'Merging\u2026') : h('div', { class: 'pf-fs-actions' }, filePick(failed ? 'Choose another file\u2026' : 'Choose the file to merge\u2026', { test: 'merge-file', accept: '.html,.htm,.json,text/html,application/json', icon: 'merge', onFile })),
+        failed && !other && h('p', { class: 'pf-fs-alert', test: 'merge-error', role: 'alert' }, failed),
+        // Not a dead end where the app has a way: people try "Merge" first.
+        other &&
+          h(
+            'div',
+            { class: 'pf-fs-callout', test: 'merge-other', role: 'alert' },
+            para('\u201c' + closedName(other.name) + '\u201d is not a copy of this workspace but another one, so there is nothing to merge. You can bring what is in it into this workspace instead.'),
+            button('Bring it in\u2026', {
+              class: 'pf-btn pf-primary',
+              test: 'merge-bring-in',
+              onclick: () => {
+                const picked = other
+                sheet.close()
+                ctx.hooks.bringIn(picked)
+              },
+            }),
+          ),
+        phase === 'busy' ? h('p', { class: 'pf-fs-empty', test: 'merge-busy', role: 'status' }, 'Merging\u2026') : h('div', { class: 'pf-fs-actions' }, filePick(failed ? 'Choose another file\u2026' : 'Choose the file to merge\u2026', { test: 'merge-file', accept: '.html,.htm,.json,text/html,application/json', icon: 'merge', quiet: !!other, onFile })),
       ]
     }
 

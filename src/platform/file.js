@@ -62,9 +62,9 @@ async function isGranted(handle) {
 }
 
 /** N1: hand a text to the browser as a download. */
-function startDownload(name, text) {
+function startDownload(name, text, type = 'text/html') {
   try {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/html' }))
+    const url = URL.createObjectURL(new Blob([text], { type }))
     const a = document.createElement('a')
     a.href = url
     a.download = name
@@ -1547,6 +1547,17 @@ export function createFile({ store, clock, page, boot, emit, journal, handleStor
     return text
   }
 
+  /**
+   * A list or a report for another program, as a download: `name` with its ending, `text`, and what kind of text it is.
+   * It is no copy of the workspace, so it changes nothing here and works in every state. Returns the name it was given.
+   */
+  function downloadText(name, text, type = 'text/plain') {
+    const m = /^(.*)\.([a-z0-9]{1,8})$/i.exec(String(name))
+    const said = downloadName(m ? m[1] : name).replace(/\.html$/, '') + '.' + (m ? m[2] : 'txt')
+    startDownload(said, String(text), type + ';charset=utf-8')
+    return said
+  }
+
   /** N2: write the canonical file into another file and link to that one. `separate`: the copy gets a new docId. */
   async function saveAs(options) {
     refuseWrite()
@@ -1875,6 +1886,7 @@ export function createFile({ store, clock, page, boot, emit, journal, handleStor
     saveAs,
     newWorkspace,
     downloadCopy,
+    downloadText,
     mergeFrom,
     overwrite,
     updateApp,

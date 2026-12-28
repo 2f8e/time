@@ -43,6 +43,14 @@ export function readMoney(text) {
   return { ok: true, cents: Number(m[1].replace(/,/g, '')) * 100 + Number((m[2] || '0').padEnd(2, '0')) }
 }
 
+/** An amount in short: "$4,800", "$90.50". */
+export const amount = (cents, currency) => money(cents, currency).replace(/\.00$/, '')
+/** An amount as it is typed, with or without the sign of the currency → { value: cents } or { problem }. */
+export function readAmount(text) {
+  const got = readMoney(String(text).trim().replace(/^(?:CA\$|A\$|[A-Za-z]{3} )\s*/, ''))
+  return got.ok ? { value: got.cents } : { problem: 'Not an amount. Try \u201c90\u201d or \u201c1,250.50\u201d.' }
+}
+
 /** A day: 2027-01-15, today, yesterday, -3d → { ok, day }. */
 export function readDay(text, now) {
   const word = String(text).trim().toLowerCase()

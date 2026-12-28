@@ -2,7 +2,14 @@
 
 What you worked on, for whom, and for how long, in one HTML file that saves into itself. It works offline, needs no server and no account, and shares its file format with [Planfile](https://github.com/2f8e/planfile).
 
-**It is being built.** The command line can do everything below. The page only says how much is in the file, until the next step.
+**It is not released yet.** What it does:
+
+- **Today:** start the timer, go on with what you did last, add time afterwards. "1h", "9-10:30" and "yesterday" are understood.
+- **The timer** stays in sight on every page. If you forgot it, you are asked when it should have stopped.
+- **Week, Entries, Report:** a table of projects by days, every entry, and sums by project, task or day. The report can be printed or saved as a spreadsheet (CSV).
+- **Projects** with a rate or a fixed price, the time they may take, and tasks.
+
+The command line can do the same:
 
 ```sh
 node tools/planfile.mjs new work.html --name Work

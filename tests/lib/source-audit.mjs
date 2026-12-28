@@ -155,8 +155,8 @@ export const N = {
   cssText: 'no source writes CSS as text (cssText, setProperty, style =, insertRule)',
   style: 'every inline style is a size, a position, a transform or a keyword, worked out from numbers',
   address: 'no source assigns an address (href, src, action), the blob of the "download the data" link on the boot error page aside',
-  navigate: 'no source navigates the page or opens a window',
-  id: 'the element ids a source sets are three: pf-fm-why-<row> of the file menu, from the fixed list of its rows, pf-set-tab-<page> and pf-set-panel-<page> of Settings, from the fixed list of its pages, and pf-opener-<count> of the layers, lent to the control that opened a popover: a count, nothing read from a record or typed by a person',
+  navigate: 'no source navigates the page or opens a window; write() of frame.js alone puts a place of the app, which begins with "#/", into the history',
+  id: 'the element ids a source sets are four: pf-fm-why-<row> of the file menu, from the fixed list of its rows, pf-set-tab-<page> and pf-set-panel-<page> of Settings, from the fixed list of its pages, pf-opener-<count> of the layers, lent to the control that opened a popover, and pf-pick-<count>-<row> of the picker, which tie its list to its field: counts, nothing read from a record or typed by a person',
   regexp: 'no pattern is built from anything but literals (new RegExp)',
   dialog: 'no source opens a browser dialog (rule 6)',
   network: 'no source of the interface talks to a network',
@@ -294,7 +294,12 @@ export function audit(files, own = {}) {
     }
   }
   scan(N.address, /\.\s*(href|src|srcset|action|formAction|data|poster|background|codeBase)\s*=[^=]/, 'code', (f, m) => f.rel === 'src/app/main.js' && f.plain.slice(m.index - 4).startsWith('link.href = URL.createObjectURL(new Blob('))
-  scan(N.navigate, /\bwindow\s*\.\s*open\b|\blocation\s*\.\s*(assign|replace)\b|\blocation\s*(\.\s*(href|hash|search|pathname))?\s*=[^=]|\bhistory\s*\.\s*(push|replace)State\b/)
+  scan(N.navigate, /\bwindow\s*\.\s*open\b|\blocation\s*\.\s*(assign|replace)\b|\blocation\s*(\.\s*(href|hash|search|pathname))?\s*=[^=]|\bhistory\s*(\.\s*(push|replace)State\b|\[)/, 'code', (f, m) => {
+    // Back leads through the pages of the app. The address is '#/' and a place that placeOf() of places.js has read, so
+    // it can only ever be one inside this page. The two calls stand in write(), under the line that says so.
+    const before = f.plain.slice(0, m.index)
+    return f.name === 'frame.js' && /\n      const to = path === undefined \? undefined : '#\/' \+ path [^\n]*\n      if \(how === 'after'\) window\.(history\.pushState\(\{ pf: deep \}, '', to\)\n      else window\.)?$/.test(before)
+  })
   scan(N.id, /\.\s*(id|htmlFor)\s*=[^=]/, 'code', (f, m) => {
     const line = f.plain.slice(f.plain.lastIndexOf('\n', m.index) + 1, f.plain.indexOf('\n', m.index)).trim()
     // A popover is named by reference to the control that opened it (aria-labelledby), and a reference needs an id.
@@ -302,6 +307,8 @@ export function audit(files, own = {}) {
     // control that has an id keeps it (the line stands under `if (!anchor.id)`), and a lent id goes when the
     // popover closes.
     if (f.name === 'popover.js' && line === "anchor.id = 'pf-opener-' + ++openers") return /\bif \(!anchor\.id\) \{\s*$/.test(f.plain.slice(0, f.plain.lastIndexOf('\n', m.index)))
+    // The list of the picker and its rows (aria-controls, aria-activedescendant): fixed words, a count and a row number.
+    if (f.name === 'picker.js' && (line === 'list.id = base' || line === "node.id = base + '-' + i")) return f.plain.includes("\nlet count = 0 ") && f.plain.includes("\n  const base = 'pf-pick-' + ++count\n")
     if (f.name === 'settings.js' && (line === "el.id = 'pf-set-tab-' + tab.id" || line === "panel.id = 'pf-set-panel-' + tab.id")) return true
     return (f.name === 'filemenu.js' && line === "desc.id = 'pf-fm-why-' + row.id") || (f.name === 'boards.js' && line === 'edit.id = row.id') // the second is a field of the editor object, not of an element
   })

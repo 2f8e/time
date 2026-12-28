@@ -24,6 +24,8 @@ Then change `src/parts/app.js`, `package.json`, `src/core/version.js` and the RE
 | `src/pages/` | its screen: `SCREEN`, with the pages |
 | `src/commands/` | its commands: `COMMANDS`, `HELP`, `EXAMPLE`, `outline` |
 | `src/css/app.css` | its styles, the last of all |
+| `src/css/parts/` | the styles that belong to a part, before those of the app |
+| `parts.json` | the parts it gives to other apps, and those it took |
 | `src/core/version.js` | its version and schema |
 | `tests/app/unit/`, `tests/app/browser/`, `tests/app/sample.mjs` | its tests, and a small workspace for the tests every app has |
 | `docs/app/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`, `package.json` | its documents |
@@ -31,6 +33,16 @@ Then change `src/parts/app.js`, `package.json`, `src/core/version.js` and the RE
 **Everything else in `src/`, `tools/`, `tests/lib/`, `tests/skeleton/` and `docs/` belongs to the skeleton, and an app never edits it.** `skeleton.json` holds the version of the copy and a checksum of each of its files. `node tools/skeleton.mjs check` names what differs, and the app's test run fails with it. A mistake found in an app is put right in the skeleton, with a test, and then every app takes it over with `node tools/skeleton.mjs update --from <folder of the skeleton>`. `update` refuses while the copy has an edit in it.
 
 When an app needs something the skeleton does not offer, the skeleton gets a place where an app can add it. Copying a file of the skeleton to change it is never the way.
+
+### Parts from other apps
+
+What two apps need, and only they, is written in one of them and used unchanged in the other: record types, their rules, pages, styles and tests. The app it is written in names the files in `parts.json`:
+
+```json
+{ "gives": { "time": ["src/parts/time.js", "src/pages/time-week.js", "src/css/parts/time.css", "tests/app/unit/count.test.mjs"] } }
+```
+
+`node tools/skeleton.mjs take time --from ../time` puts them at the same places in another app, and writes down there where they came from and what they were. The same command takes over newer ones. Both apps have to stand on the same version of the skeleton. An edited copy is found by `check` and by the tests, and is never replaced without a word; nor is a file that the app has of its own. What a part needs from the app around it, it asks for through `ctx.hooks`, and says so at the top of the file.
 
 ## Who the app is: `src/parts/app.js`
 
@@ -50,6 +62,7 @@ A part is a declaration. The code in `src/core` acts on it and knows no type by 
 | --- | --- |
 | `types` | `{ prefix, parent, ordered, fields }` by type. `prefix`: the first letter of its ids, one that no other type has (`w` and `x` are taken). `parent`: the field that names its container, or null. `ordered`: it has a place among its siblings (`pos`) |
 | `workspace`, `settings` | fields and settings of the workspace itself |
+| `adds` | fields added to a type of another part: `{ <type>: { <field>: kind } }`. That part stays as it is |
 | `contains` | what is deleted with a record: type → [[type, field], …] |
 | `numbered` | types that get a number of their own; two devices that gave the same one are put right |
 | `expiring` | types deleted some days after a mark was set |
@@ -65,11 +78,38 @@ A new field or type needs no new schema: older versions keep what they do not kn
 
 ## The screen: `src/pages/index.js`
 
-`SCREEN = { pages, tabs, features, state, diagnostics }`. `src/shell/frame.js` says what each is, and what is in the context `ctx` that every page is handed. A page is `mount(ctx)` → `{ el, paint(), leave() }`. With one page there is no way to choose. With several they are in the bar, on a phone at the lower edge.
+`SCREEN = { pages, records, start, make, find, tabs, features, state, diagnostics }`. `src/shell/frame.js` says what each is, and what is in the context `ctx` that every page is handed. A page is `mount(ctx)` → `{ el, paint(), leave() }`. With one page there is no way to choose. With several they are in the bar, on a phone at the lower edge.
 
 `tabs` are the pages of Settings, from `src/shell/settingspages.js`, with those of the app put where they belong. `workspaceTab(more)` takes further rows for "Workspace".
 
 `src/shell/rows.js` has what nearly every page needs: rows that stay the same element while their record is shown, and the keyboard's place on the page.
+
+### Places
+
+What an app with more than a page or two is laid out with. All of it is optional: an app that declares only `pages` with `mount` looks as it always did. `src/shell/places.js` has the addresses, `src/shell/frame.js` what the browser does with them.
+
+- **A page with `views`** instead of `mount`: `views: [{ id, label, mount, count, words }]`. As soon as one page has views, all pages stand at the side with their views beneath them, so that nothing has to be opened to be seen. On a phone the pages are at the lower edge, five at the most, and the views above the page. `count(ctx)` is the number beside a name; `words` are other names that Search finds it by.
+- **A record with a page of its own:** `records: { <type>: { page, mount(ctx, at) } }`. `page` is the page it belongs to.
+- **Addresses:** `#/page`, `#/page/view`, `#/type/id`, `#/type/id/tab`. `ctx.go(path)` goes there, `ctx.back(path)` goes back, `ctx.where()` says where we are. Back closes a window that is open first. It finds the page as it was left: how far it was scrolled, and what had the focus. A deleted record says so in its place, and can be brought back there. An address holds ids and never a name, for browsers keep a history of addresses.
+- **`start`** is the address the app opens with. Without it, it is the page that was looked at last.
+- **New:** `make: [{ id, label, icon, can, run(ctx, about) }]` puts a button "New" into the bar, on every page, and the key `n`. `about` is the record on show: what is new belongs to it where it can.
+- **Search:** `find: { <type>: { fields, title, line, path, more, all, icon } }` puts the field into the bar, and the key `/`. It finds the pages of the app as well.
+
+### Pieces
+
+What pages are put together from, so that a list is a list in every app. Each file says at its top what it takes. `examples/list` uses them all.
+
+| File | What it has |
+|---|---|
+| `src/shell/listpage.js` | `listPage`, `createList`: groups, rows, filters in sight, "Show more", an empty list that says what to do. `openMenu` for a "⋯" menu, `pageHead` |
+| `src/shell/recordpage.js` | `recordPage`: what it belongs to, name, state, facts, the next step as a button, and tabs. On a phone the tabs are rows that open as pages |
+| `src/shell/forms.js` | `openForm`: a window for something new, with what is needed in sight and the rest under "More". `openFields`: one for a record that has no page of its own. `openMessage`: one that says something at length. The top of the file says what a field can be |
+| `src/shell/pieces.js` | `recordField`, `recordCheck`: change a record where it stands, without "Save". `stateMark`, `notice`, `emptyBox` |
+| `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
+
+On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light, and without its buttons; `pf-no-print` leaves out what else has no use there. A text for another program is handed over with `planfile.file.downloadText()`.
+
+What exists is changed where it stands; only what is new has a window. A page that uses them has its `h1` with `tabindex="-1"`: that is where the keyboard goes when a page opens, and when what had the focus is gone.
 
 ### Rules
 
@@ -87,7 +127,7 @@ The code names them by number.
 10. **Every control has a `data-test`,** and what shows a record also has its `id`. Tests use the real pointer and keyboard.
 11. **Everything can be done with the keyboard.** Escape closes the topmost layer and gives the focus back. A button that is only an icon has a label.
 12. **Small screens and touch.** Nothing scrolls sideways at 320 px, and what is pressed is at least 40 px high on a touch screen.
-13. **Modules meet through `ctx.hooks`,** not through imports, and a control whose hook is missing is not shown.
+13. **Modules meet through `ctx.hooks`,** not through imports, and a control whose hook is missing is not shown. An app that can take in another workspace sets `ctx.hooks.bringIn = (file) => …`: "Merge another file" then leads there when somebody picks one.
 
 ## Commands: `src/commands/index.js`
 
