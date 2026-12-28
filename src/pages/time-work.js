@@ -7,7 +7,7 @@ import { button, h } from '../shell/dom.js'
 import { openFields } from '../shell/forms.js'
 import { createList } from '../shell/listpage.js'
 import { notice, recordCheck, recordField } from '../shell/pieces.js'
-import { budgetSmart, currencyOf, moneySmart, oddOnes } from './time-common.js'
+import { budgetSmart, currencyOf, heldAt, moneySmart, oddOnes } from './time-common.js'
 import { entryRow, runningGroup, sumOf } from './time-lists.js'
 import { giveNewRate, newTime, newTimer, startOn } from './time-make.js'
 
@@ -54,7 +54,7 @@ export function billingFields(ctx, projectId) {
       rate.el.hidden = way === 'fixed'
       price.el.hidden = way !== 'fixed'
       const now = store.value(project, 'rate')
-      const others = way === 'fixed' || now === null ? [] : entriesOf(store, { project: projectId, billable: true }, ctx.now()).filter((one) => one.rate !== now)
+      const others = way === 'fixed' || now === null ? [] : entriesOf(store, { project: projectId, billable: true }, ctx.now()).filter((one) => one.rate !== now && !(heldAt(ctx, one.id) || {}).firm)
       const words = now === null ? '' : amount(now, currencyOf(ctx)) + ' an hour'
       old.paint(!others.length || ctx.frozen() ? null : { text: hours(others.reduce((sum, one) => sum + one.seconds, 0)) + ' h were entered at another rate than ' + words + ', and keep it.', actions: [{ label: 'Use the new rate\u2026', test: 'project-new-rate', quiet: true, run: () => giveNewRate(ctx, projectId, words) }] })
     },

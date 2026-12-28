@@ -188,14 +188,14 @@ export function rebook(store, ids, where) {
 
 /**
  * Give the entries of a project from one day to another (both included; null: no limit) the rate it has now. This is
- * the only way a new rate reaches old time. → how many were changed
+ * the only way a new rate reaches old time. `held(id)`: whether one is to be left as it is. → how many were changed
  */
-export function useNewRate(store, projectId, first, last) {
+export function useNewRate(store, projectId, first, last, held = () => false) {
   const project = live(store, projectId, 'project')
   const rate = store.value(project, 'billing') === 'hourly' ? store.value(project, 'rate') : null
   const old = store.list('time', { where: { project: projectId } }).filter((entry) => {
     const day = dayOfEntry(entry)
-    return store.value(entry, 'rate') !== rate && (first === null || (day !== null && day >= first)) && (last === null || (day !== null && day <= last))
+    return store.value(entry, 'rate') !== rate && !held(entry.id) && (first === null || (day !== null && day >= first)) && (last === null || (day !== null && day <= last))
   })
   if (old.length) store.tx('Use the new rate', (t) => old.forEach((entry) => t.update(entry.id, { rate })))
   return old.length

@@ -216,6 +216,42 @@ const stories = {
     t.eq(page.errors, [], 'no error in the console')
   },
 
+  'an entry that is counted elsewhere': async () => {
+    const page = await open(phoneSize)
+    const T = on(page)
+    const ids = await seed(page, (t, day) => {
+      const project = t.create('project', { name: 'Website', rate: 9000 })
+      return [60, 90, 30].map((minutes, i) => t.create('time', { project, projectName: 'Website', day: day(-i), minutes, billable: true, rate: 8000, note: 'n' + i }))
+    })
+    await page.evaluate(([firm, loose]) => {
+      window.__ctx.hooks.timeHeld = (id) => (id === firm ? { mark: 'on paper 7', why: 'It stands on paper 7.', label: 'Open the paper', run: () => window.__ctx.go('time/week'), firm: true } : id === loose ? { mark: 'on a draft' } : null)
+      window.__ctx.schedule()
+    }, ids)
+    await go(page, 'time/entries')
+    const row = (i) => page.locator('[data-id="' + ids[i] + '"]')
+    t.eq([(await row(0).locator(q('row-facts')).textContent()).includes('on paper 7'), (await row(1).locator(q('row-facts')).textContent()).includes('on a draft'), (await row(2).locator(q('row-facts')).textContent()).includes(' on ')], [true, true, false], 'its row says where')
+    await row(0).locator(q('row-more')).tap()
+    t.eq([await T('entry-delete').count(), await T('entry-edit').count(), await T('entry-again').count(), await T('entry-held').textContent()], [0, 0, 1, 'Open the paper'], 'it can be entered again, and neither changed nor deleted: the way to the paper stands there')
+    await page.keyboard.press('Escape')
+    await row(0).locator(q('row-open')).tap()
+    t.eq([(await T('time-held').textContent()).includes('It stands on paper 7.'), await T('time-length').count()], [true, 0], 'opened, it says why')
+    await T('time-held-go').tap()
+    await settled(page)
+    t.eq(await where(page), 'time/week', 'and leads there')
+    await go(page, 'time/entries')
+    await row(1).locator(q('row-open')).tap()
+    t.eq(await T('time-length').inputValue(), '1:30', 'one that is only on a draft is changed as always')
+    await T('time-close').tap()
+    await page.setViewportSize({ width: 1000, height: 700 }) // the work stands on the page of the project at once
+    await go(page, 'project/' + await page.evaluate((id) => window.planfile.store.get(id).project, ids[0]))
+    if (!(await T('project-rate').isVisible())) await T('tab-details').click() // where the rate stands differs from app to app
+    t.ok((await T('project-old-rate').textContent()).startsWith('2:00 h were entered at another rate'), 'a new rate is offered for what can still be changed')
+    await T('project-new-rate').tap()
+    await T('new-rate-go').tap()
+    await settled(page)
+    t.eq(await page.evaluate((all) => all.map((id) => window.planfile.store.get(id).rate), ids), [8000, 9000, 9000], 'and given to that alone')
+    await page.close()
+  },
   'the report': async () => {
     const page = await open()
     const T = on(page)

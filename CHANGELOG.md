@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.2
+
+Not released yet.
+
+- An app that uses these screens can say that an entry is counted elsewhere, as on an invoice (`timeHeld` in `src/pages/time-common.js`). Lists say where, and what is final is neither changed nor deleted.
+
 ## 2026.12.1
 
 Not released yet.

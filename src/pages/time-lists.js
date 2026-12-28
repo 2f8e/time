@@ -8,26 +8,28 @@ import { h } from '../shell/dom.js'
 import { openForm } from '../shell/forms.js'
 import { listPage } from '../shell/listpage.js'
 import { pickButton } from '../shell/picker.js'
-import { cap, count, currencyOf, customerOf, customerOptions, customerWord, longerThan, oddOnes, pastSmart, projectWords, todayOf, weekStartOf, whenWords } from './time-common.js'
+import { cap, count, currencyOf, customerOf, customerOptions, customerWord, heldAt, longerThan, oddOnes, pastSmart, projectWords, todayOf, weekStartOf, whenWords } from './time-common.js'
 import { deleteTime, goOn, newTime, newTimer, onceMore, openTime, stopIt } from './time-make.js'
 
 /** The row of an entry, the same wherever entries are listed. `odd`: what oddOnes() found. `place`: say which project. `dated`: say which day. */
 export function entryRow(ctx, one, odd, { place = true, dated = false } = {}) {
   const what = [one.taskName, one.note].filter(Boolean).join(' \u2013 ')
+  const held = heldAt(ctx, one.id)
+  const firm = !!held && held.firm
   return {
     id: one.id,
     title: place ? projectWords(one) : what || 'Time',
     line: place ? what : '',
-    facts: [dated && !one.running && one.day && beenWords(one.day, todayOf(ctx)), whenWords(ctx, one), !one.billable && 'not billable'],
+    facts: [dated && !one.running && one.day && beenWords(one.day, todayOf(ctx)), whenWords(ctx, one), !one.billable && 'not billable', held && held.mark],
     amount: one.running ? '' : hours(one.seconds),
     state: odd.get(one.id) || (one.running ? { word: 'Running', tone: 'good' } : null),
     open: () => openTime(ctx, one.id),
     act: one.running ? { label: longerThan(one, ctx) ? 'Stop at\u2026' : 'Stop', run: () => stopIt(ctx, one.id) } : null,
     menu: () => [
       one.running ? null : { label: 'Continue', icon: 'play', test: 'entry-continue', run: () => goOn(ctx, one.id) },
-      { label: 'Change', icon: 'pen', test: 'entry-edit', run: () => openTime(ctx, one.id) },
+      firm ? { label: held.label, icon: 'text', test: 'entry-held', run: held.run } : { label: 'Change', icon: 'pen', test: 'entry-edit', run: () => openTime(ctx, one.id) },
       one.running ? null : { label: 'Same again today', icon: 'copy', test: 'entry-again', run: () => onceMore(ctx, one.id) },
-      { label: 'Delete', icon: 'trash', danger: true, test: 'entry-delete', run: () => deleteTime(ctx, one.id) },
+      firm ? null : { label: 'Delete', icon: 'trash', danger: true, test: 'entry-delete', run: () => deleteTime(ctx, one.id) },
     ],
   }
 }

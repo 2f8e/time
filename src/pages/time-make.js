@@ -6,10 +6,10 @@ import { dayOf } from '../parts/time-count.js'
 import { beenWords } from '../parts/time-days.js'
 import { amount, clock, hours, readMoment } from '../parts/time-words.js'
 import { h } from '../shell/dom.js'
-import { openFields, openForm } from '../shell/forms.js'
+import { openFields, openForm, openMessage } from '../shell/forms.js'
 import { recordCheck, recordField } from '../shell/pieces.js'
 import { pickButton } from '../shell/picker.js'
-import { bookedAt, currencyOf, lengthOf, lengthWords, longerThan, moneySmart, oddOnes, pastSmart, placeWords, projectOptions, projectWords, spentSmart, taskOptions, todayOf, viewOf, whereFields } from './time-common.js'
+import { bookedAt, currencyOf, heldAt, lengthOf, lengthWords, longerThan, moneySmart, oddOnes, pastSmart, placeWords, projectOptions, projectWords, spentSmart, taskOptions, todayOf, viewOf, whereFields } from './time-common.js'
 
 /** A moment that has passed. Its value is the instant. `since`: it lies after that. */
 const momentSmart = (ctx, since = null) => ({
@@ -103,7 +103,15 @@ export function newTime(ctx, about, { day = null, task = null } = {}) {
   })
 }
 
+/** An entry that is counted elsewhere is not changed here: say where it is. → whether it is one */
+function saidHeld(ctx, id) {
+  const [held, one] = [heldAt(ctx, id), viewOf(ctx, id)]
+  if (!held || !held.firm || !one) return false
+  openMessage(ctx, { test: 'time-held', title: 'Time entry', text: hours(one.seconds) + ' h on ' + placeWords(one) + (one.day ? ', ' + beenWords(one.day, todayOf(ctx)) : '') + '. ' + held.why, points: one.note ? [one.note] : [], action: { label: held.label, test: 'time-held-go', run: held.run } })
+  return true
+}
 export function deleteTime(ctx, id) {
+  if (saidHeld(ctx, id)) return
   ctx.act('Delete time', () => {
     removeTime(ctx.store, [id])
     ctx.sayUndo('Time deleted', 'time')
@@ -118,6 +126,7 @@ export function onceMore(ctx, id) {
 
 /** One entry, changed where it stands. */
 export function openTime(ctx, id) {
+  if (saidHeld(ctx, id)) return
   const { store } = ctx
   const one = () => viewOf(ctx, id)
   const only = (piece, when) => ({ el: piece.el, paint() {
@@ -181,7 +190,7 @@ export function giveNewRate(ctx, projectId, rateWords) {
     test: 'new-rate', title: 'Use the new rate', submit: 'Change the time entered', intro: 'Time keeps the rate it was entered with. Here it gets the one of today, ' + rateWords + ', from a day of your choice on.',
     fields: [{ id: 'from', label: 'From', kind: 'smart', ...pastSmart(ctx), placeholder: 'The beginning' }],
     run({ from }) {
-      const n = useNewRate(ctx.store, projectId, from, null)
+      const n = useNewRate(ctx.store, projectId, from, null, (entry) => (heldAt(ctx, entry) || {}).firm === true)
       if (n) ctx.sayUndo(n + (n === 1 ? ' entry has' : ' entries have') + ' the new rate', 'time')
       else ctx.layers.toast('No entry since then has another rate.')
     },

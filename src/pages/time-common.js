@@ -6,6 +6,9 @@
 //   timeProjects()        the projects time can be booked on. Without it, those that are not archived
 //   timeProjectLine(rec)  what stands beside the name of a project in a list to choose from. Without it, its customer
 //   timeNewProject(id)    fields that a project made on the spot begins with; `id`: its customer, or null
+//   timeHeld(id)          null, or where an entry is counted already: { mark, firm, why, label, run }. `mark` stands beside it
+//                         in lists. With `firm` it is neither changed nor deleted here: `why` says so, and `label` and `run`
+//                         are the button that leads there
 import { TYPE_WORDS } from '../core/registry.js'
 import { dayOf, FORGOTTEN, overlaps, twins } from '../parts/time-count.js'
 import { beenWords, readPast } from '../parts/time-days.js'
@@ -142,6 +145,7 @@ export function oddOnes(ctx, list) {
   }
   return out
 }
+export const heldAt = (ctx, id) => (ctx.hooks.timeHeld && ctx.hooks.timeHeld(id)) || null
 export const viewOf = (ctx, id) => (ctx.store.get(id) ? entryView(ctx.store, ctx.store.get(id), ctx.now()) : null)
 /** When it was: "9:00 \u2013 10:30", "since 9:00", or nothing for a length that was typed. */
 export function whenWords(ctx, one) {
