@@ -105,22 +105,23 @@ export function mountEntries(ctx) {
   return listPage(ctx, {
     test: 'entries', title: 'Entries',
     lead: () => filter.words(),
-    action: { label: 'Add time', test: 'entries-add', run: () => newTime(ctx) },
-    others: [{ label: 'Start timer', icon: 'play', test: 'entries-start', run: () => newTimer(ctx) }],
+    action: { label: 'Add time', key: 'a', test: 'entries-add', run: () => newTime(ctx) },
+    others: [{ label: 'Start timer', key: 's', icon: 'play', test: 'entries-start', run: () => newTimer(ctx) }],
     above: filter.el, paintAbove: filter.paint,
     read() {
       list = filter.entries()
-      const odd = oddOnes(ctx, list)
-      const live = list.filter((one) => one.running).reverse()
+      const live = entriesOf(ctx.store, {}, ctx.now()).filter((one) => one.running).reverse() // whatever is chosen: "+1" leads here
+      const done = list.filter((one) => !one.running).reverse()
+      const odd = oddOnes(ctx, [...list, ...live.filter((one) => !list.some((other) => other.id === one.id))])
       const days = new Map()
-      for (const one of list.filter((each) => !each.running).reverse()) {
+      for (const one of done) {
         const day = one.day || ''
         if (!days.has(day)) days.set(day, [])
         days.get(day).push(one)
       }
       return {
         groups: [runningGroup(ctx, live, odd), ...Array.from(days, ([day, all]) => ({ id: day || 'none', title: day ? pastWords(day, todayOf(ctx)) : 'Without a day', sum: hours(sumOf(all)) + ' h', rows: all.map((one) => entryRow(ctx, one, odd)) }))],
-        foot: list.length ? 'Total ' + hours(sumOf(list)) + ' h' : '',
+        foot: done.length ? 'Total ' + hours(sumOf(done)) + ' h' : live.length ? 'Nothing else for ' + filter.words() : '',
       }
     },
     empty: () => nothing(ctx, filter),

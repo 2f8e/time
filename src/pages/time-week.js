@@ -20,7 +20,7 @@ export function mountWeek(ctx) {
   let only = null // a row of the table: { key, name }
   const go = (to) => ctx.go('time/week/' + to, { instead: true }) // turning pages is no place to come back to
 
-  const head = pageHead(ctx, { title: 'Week', test: 'week', action: { label: 'Add time', test: 'week-add', run: () => newTime(ctx, null, { day }) }, others: [{ label: 'Start timer', icon: 'play', test: 'week-start', run: () => newTimer(ctx) }] })
+  const head = pageHead(ctx, { title: 'Week', test: 'week', action: { label: 'Add time', key: 'a', test: 'week-add', run: () => newTime(ctx, null, { day }) }, others: [{ label: 'Start timer', key: 's', icon: 'play', test: 'week-start', run: () => newTimer(ctx) }] })
   const back = button('', { class: 'pf-icon-btn', test: 'week-back', icon: 'left', label: 'The week before', onclick: () => go(addDays(day, -7)) })
   const on = button('', { class: 'pf-icon-btn', test: 'week-on', icon: 'right', label: 'The week after', onclick: () => go(addDays(day, 7)) })
   const span = h('strong', { test: 'week-span' })

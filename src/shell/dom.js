@@ -120,7 +120,7 @@ export function button(text, opts = {}) {
 const STILL = 8 // px: a hand is never quite still
 
 /**
- * A press counts for the button it began on, also when the page moves under it. Pressing a button takes the focus from a
+ * A press counts for the button or the tick box it began on, also when the page moves under it. Pressing a button takes the focus from a
  * field, which closes its list or changes the words below it: what is further down moves up, the button is let go beside
  * itself, and the browser would tell nobody. A press that is moved away means nothing, as everywhere.
  */
@@ -133,7 +133,7 @@ export function keepPresses(doc) {
     if (btn && btn.isConnected && !btn.disabled && btn.getClientRects().length > 0) btn.click()
   }
   doc.addEventListener('mousedown', (event) => {
-    const btn = event.button === 0 && event.target instanceof Element ? event.target.closest('button') : null
+    const btn = event.button === 0 && event.target instanceof Element ? event.target.closest('button, .pf-check, .pf-fs-pick') : null
     down = btn && { btn, x: event.clientX, y: event.clientY }
   }, true)
   doc.addEventListener('mouseup', (event) => {

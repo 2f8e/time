@@ -21,7 +21,7 @@ export function mountTimer(ctx) {
   const more = button('', { class: 'pf-btn tm-timer-more', test: 'timer-more', onclick: () => ctx.go('time/entries') })
   const words = h('span')
   more.append(words)
-  const stop = button('Stop', { class: 'pf-btn', test: 'timer-stop', icon: 'stop', onclick: () => stopIt(ctx, latest().id) })
+  const stop = button('Stop', { class: 'pf-btn', test: 'timer-stop', title: 'Stop (s)', icon: 'stop', onclick: () => stopIt(ctx, latest().id) })
   const el = h('div', { class: 'tm-timer', test: 'timer', role: 'group', 'aria-label': 'Timer', hidden: true }, main, more, stop)
   ctx.slot.append(el)
 

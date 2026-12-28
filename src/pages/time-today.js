@@ -33,8 +33,8 @@ function lastPlaces(ctx) {
 export function mountTimeToday(ctx) {
   const { store } = ctx
   const total = h('span', { class: 'pf-group-sum', test: 'time-sum' })
-  const start = button('Start timer', { class: 'pf-btn pf-primary', test: 'today-start', icon: 'play', onclick: () => newTimer(ctx) })
-  const add = button('Add time', { class: 'pf-btn', test: 'today-add', icon: 'plus', onclick: () => newTime(ctx) })
+  const start = button('Start timer', { class: 'pf-btn pf-primary', test: 'today-start', title: 'Start timer (s)', icon: 'play', onclick: () => newTimer(ctx) })
+  const add = button('Add time', { class: 'pf-btn', test: 'today-add', title: 'Add time (a)', icon: 'plus', onclick: () => newTime(ctx) })
   const again = h('div', { class: 'tm-again', role: 'group', 'aria-label': 'Go on with' })
   const list = createList(ctx, {
     test: 'today-time',

@@ -173,15 +173,17 @@ export function createList(ctx, spec) {
 }
 
 /**
- * The head of a page: its title, a sentence and its main action, { label, icon, test, run }. `others`, optional: more
+ * The head of a page: its title, a sentence and its main action, { label, icon, test, run, key }; `key`: its shortcut, which the
+ * button then names when somebody points at it. `others`, optional: more
  * actions of that kind, beside it and quieter. `always: true` in one that changes nothing, such as Print: it is there in
  * a read-only workspace too. → { el, paint(lead) }
  */
+const keyWords = (one) => (one.key ? one.label + ' (' + one.key + ')' : null)
 export function pageHead(ctx, { title, action, others = [], test = 'page' }) {
   const heading = h('h1', { class: 'pf-page-title', tabindex: '-1', test: test + '-title' }, title)
   const lead = h('p', { class: 'pf-page-lead', test: test + '-lead', hidden: true })
-  const go = action && button(action.label, { class: 'pf-btn pf-primary', test: action.test, icon: action.icon || 'plus', onclick: () => action.run() })
-  const more = others.map((one) => ({ one, el: button(one.label, { class: 'pf-btn', test: one.test, icon: one.icon, onclick: () => one.run() }) }))
+  const go = action && button(action.label, { class: 'pf-btn pf-primary', test: action.test, title: keyWords(action), icon: action.icon || 'plus', onclick: () => action.run() })
+  const more = others.map((one) => ({ one, el: button(one.label, { class: 'pf-btn', test: one.test, title: keyWords(one), icon: one.icon, onclick: () => one.run() }) }))
   return {
     el: h('header', { class: 'pf-page-head' }, h('div', { class: 'pf-page-names' }, heading, lead), (go || more.length > 0) && h('div', { class: 'pf-page-actions' }, more.map((each) => each.el), go)),
     paint(words) {

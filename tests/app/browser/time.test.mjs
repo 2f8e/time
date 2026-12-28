@@ -73,6 +73,19 @@ const stories = {
       return [window.planfile.store.version - before, paints, document.querySelector('[data-test="timer-clock"]').textContent !== at]
     })
     t.eq(still, [0, 0, true], 'it counts, and nothing is written or drawn anew for it')
+    const back = await page.evaluate(async () => {
+      const see = (value) => { Object.defineProperty(document, 'visibilityState', { value, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }
+      const [clock, wait] = [() => document.querySelector('[data-test="timer-clock"]').textContent, (ms) => new Promise((done) => setTimeout(done, ms))]
+      see('hidden')
+      await wait(1200)
+      const slept = clock()
+      see('visible')
+      await wait(100)
+      const woken = clock()
+      await wait(1100)
+      return [slept !== woken, clock() !== woken]
+    })
+    t.eq(back, [true, true], 'after another tab was looked at it is right at once, and goes on')
     for (const path of ['today', 'time/week', 'time/entries', 'time/report']) {
       await go(page, path)
       await page.evaluate(() => window.__ctx.sayUndo('A message that is in the way', 'x'))
@@ -142,9 +155,10 @@ const stories = {
       for (const [name, hours] of [['Website', -2], ['Books', -1]]) tx.create('time', { projectName: name, project: tx.create('project', { name }), start: at(hours), day: day(0) })
     })
     t.eq([await T('timer-open').textContent().then((words) => words.startsWith('Books')), await T('timer-more').textContent()], [true, '+1'], 'two that run at once, joined from two devices, are both told')
+    await page.evaluate(() => window.__ctx.state.set({ 'time:entries': { period: 'lastmonth', billable: false } }))
     await T('timer-more').tap()
     await settled(page)
-    t.eq([await where(page), (await texts(page, 'group-title'))[0], (await texts(page, 'row-act'))], ['time/entries', '2 timers run at the same time', ['Stop', 'Stop']], 'each with its own way to stop it')
+    t.eq([await where(page), (await texts(page, 'group-title'))[0], (await texts(page, 'row-act'))], ['time/entries', '2 timers run at the same time', ['Stop', 'Stop']], 'each with its own way to stop it, whatever was chosen to be looked at there')
     await T('row-act').last().tap()
     await settled(page)
     t.eq((await entries(page)).filter((one) => !one.end).map((one) => one.projectName), ['Books'], 'which stops that one')
