@@ -15,7 +15,7 @@ import { diffData } from './merge.js'
 import { quarantineReason } from './normalise.js'
 import { keyBetween, keysBetween } from './order.js'
 import { canonRecord, fieldNames, recordLine, stampOf, valueOf } from './record.js'
-import { CONTAINS, EXPIRING, NUMBERED, RESCUED, SETTINGS_DEFAULTS, TYPES, compareRecords, defaultOf, fieldDef, isFieldName, isOrdered, isTypeName, normaliseValue, parentField, refFields } from './registry.js'
+import { CONTAINS, EXPIRING, LASTING, NUMBERED, RESCUED, SETTINGS_DEFAULTS, TYPES, compareRecords, defaultOf, fieldDef, isFieldName, isOrdered, isTypeName, normaliseValue, parentField, refFields } from './registry.js'
 
 const UNDO_DEPTH = 200
 const COALESCE_MS = 1500
@@ -96,9 +96,10 @@ export function settingsOf(ws) {
 
 /**
  * `data` is filled data. `clock` is a createClock() clock; `now` returns ms and `rand` a number in [0, 1).
- * With `readonly`, everything that would change the store throws E_READONLY (T9).
+ * With `readonly`, everything that would change the store throws E_READONLY (T9). `lasting`: the types that restoring an
+ * older state leaves alone.
  */
-export function createStore({ data, clock, now, rand, readonly = false }) {
+export function createStore({ data, clock, now, rand, readonly = false, lasting = LASTING }) {
   let header = headerOf(data)
   let quarantine = Object.freeze((data.quarantine || []).slice())
   const recs = new Map() // id → record, tombstones included
@@ -720,8 +721,23 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
     if (undoStack.length > UNDO_DEPTH) undoStack.shift()
   }
 
-  /** `settle`, when given, runs once the store has changed and before anyone hears of it. */
-  function commit(state, label, origin, coalesce, settle) {
+  /**
+   * T6: what was done with these records is done. It leaves every step of undo and redo; the rest of a step stays. A
+   * step nothing is left of goes, and typing no longer goes into the last one.
+   */
+  function seal(ids) {
+    redoStack.length = 0 // any local change ends the chance to redo
+    for (const step of undoStack) step.items = step.items.filter((item) => !ids.has(item.id))
+    const left = undoStack.filter((step) => step.items.length > 0)
+    undoStack.splice(0, undoStack.length, ...left)
+    if (undoStack.length > 0) undoStack[undoStack.length - 1].coalesce = null
+  }
+
+  /**
+   * `final`: the ids that are sealed beside the records changed here, or null. A record of which only a counter grew is
+   * not. `settle`, when given, runs once the store has changed and before anyone hears of it.
+   */
+  function commit(state, label, origin, coalesce, final, settle) {
     const todo = []
     for (const [id, draft] of state.overlay) {
       if (state.purged.has(id)) continue
@@ -771,14 +787,15 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
     for (const base of gone) swap(base, undefined)
     version++
     if (missing(header.docId)) header.docId = makeId('w', now, rand) // F12
-    if (origin === 'local') remember(label, coalesce, items)
+    if (final) seal(new Set([...final, ...items.map((item) => item.id), ...gone.map((rec) => rec.id)]))
+    else if (origin === 'local') remember(label, coalesce, items)
     if (settle) settle()
     emit({ origin, label, changes })
     return changes
   }
 
   /** Run `fn` as one transaction. Returns { result, changes }. */
-  function run(label, fn, origin, coalesce, settle) {
+  function run(label, fn, origin, coalesce, final, settle) {
     guard()
     let state
     let result
@@ -789,14 +806,16 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
     } finally {
       cur = null
     }
-    return { result, changes: commit(state, label, origin, coalesce, settle) }
+    return { result, changes: commit(state, label, origin, coalesce, final, settle) }
   }
 
   function tx(label, fn, opts) {
     guard()
     if (typeof fn !== 'function') throw invalid('a transaction needs a function')
     const o = opts || {}
-    return run(label, fn, missing(o.origin) ? 'local' : o.origin, o.coalesce).result
+    const final = o.final === true ? NONE : missing(o.final) || o.final === false ? null : o.final
+    if (final !== null && (!Array.isArray(final) || !final.every(isId))) throw invalid('`final` is true or a list of ids', { final })
+    return run(label, fn, missing(o.origin) ? 'local' : o.origin, o.coalesce, final).result
   }
 
   // ---- undo and redo (T6) ----
@@ -831,7 +850,7 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
           rawSet(item.id, item.field, dir === 'undo' ? item.before : item.after)
           done.push(item)
         }
-      }, dir, undefined, settle)
+      }, dir, undefined, null, settle)
     } catch (err) {
       if (!settled) from.push(step)
       throw err
@@ -936,7 +955,8 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
 
   /**
    * K4: one undoable transaction after which the live records are those of `target`, field for field.
-   * A counter is the exception: it keeps the larger of its value here and in `target`, and so never goes down.
+   * A counter is an exception: it keeps the larger of its value here and in `target`, and so never goes down.
+   * So are the lasting types: what is here of them stays as it is, and only what this store never had comes.
    */
   function replaceLive(target, label) {
     guard()
@@ -951,6 +971,7 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
           rawCreate(want)
           continue
         }
+        if (lasting.includes(have.type)) continue
         if (have === want || recordLine(have) === recordLine(want)) continue
         if (have.type !== want.type) throw new PlanfileError('E_STATE', 'the record ' + want.id + ' is a ' + have.type + ' here and a ' + want.type + ' there', { id: want.id })
         const names = new Set(fieldNames(have))
@@ -960,7 +981,7 @@ export function createStore({ data, clock, now, rand, readonly = false }) {
           rawSet(want.id, f, valueOf(want, f))
         }
       }
-      for (const rec of recs.values()) if (rec.deleted !== true && !live.has(rec.id)) rawSet(rec.id, 'deleted', true)
+      for (const rec of recs.values()) if (rec.deleted !== true && !live.has(rec.id) && !lasting.includes(rec.type)) rawSet(rec.id, 'deleted', true)
     }, 'local').changes.length
   }
 

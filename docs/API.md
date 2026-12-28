@@ -186,7 +186,7 @@ store.list('card', { deleted: 'only' }).map((c) => c.id)   // → ['c_docs']
 ### 4.2 Transactions
 
 ```js
-store.tx(label, (t) => { … }, { coalesce })   // returns what the function returns
+store.tx(label, (t) => { … }, { coalesce, final })   // returns what the function returns
 ```
 
 `store.tx` runs the function at once and synchronously. The function receives `t`, the object that makes the changes. The transaction ends when the function returns; an `async` function is therefore of no use here, and `t` throws `E_STATE` if it is used later.
@@ -302,6 +302,8 @@ store.tx('Move card', (t) => t.move('c_login', { parent: 'l_gone' }))   // throw
 **The stack** holds 200 steps, lives in memory only (a reload empties it), and loses its redo side as soon as a new local transaction changes something.
 
 **Coalescing (T7).** Transactions given the same `coalesce` key, each at most 1,500 ms after the one before, are folded into one step. An undo or redo in between ends the run. A run that ends where it began leaves no step.
+
+**A step that is final.** Some things cannot be undone, because they have left the house: a letter was sent. `{ final: true }` makes a transaction no step of undo, and seals every record it changed: what earlier steps did to those records can no longer be undone or done again. The rest of those steps can. `{ final: [ids] }` seals further records that were not changed by it. A record of which only a counter grew is not sealed. What is changed afterwards can be undone as always. It holds for this copy of the page: another tab still has its own steps, so an app keeps what must not be lost in a record of its own.
 
 The change events of undo and redo have the origin `undo` or `redo` and the label of the step.
 
@@ -452,7 +454,7 @@ The store object has more members than an interface may use. The file engine and
 | `store.setDocId(id)` | Giving the workspace a new identity (`saveAs({ separate: true })`). |
 | `store.applyData(data, origin)` | Making the store equal to merged data, as one event. |
 | `store.load(data)` | Replacing the workspace (`open`, `newWorkspace`); clears undo and redo. |
-| `store.replaceLive(data, label)` | Restoring a snapshot as one undoable transaction. |
+| `store.replaceLive(data, label)` | Restoring a snapshot as one undoable transaction. Records of the types a part calls `lasting` stay as they are. |
 | `store.contentKey()` | A string that is equal for two workspaces exactly when their content is equal. The first call after a change serialises the whole workspace, so the engine never calls it in a transaction or a subscriber. |
 
 ## 5. The file engine

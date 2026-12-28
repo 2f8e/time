@@ -67,6 +67,7 @@ A part is a declaration. The code in `src/core` acts on it and knows no type by 
 | `numbered` | types that get a number of their own; two devices that gave the same one are put right |
 | `expiring` | types deleted some days after a mark was set |
 | `rescued` | types that move elsewhere when their container is gone |
+| `lasting` | types that restoring an older state leaves alone: what was sent or paid since stays |
 | `counted` | the types a person counts by ("3 cards") |
 | `words`, `fieldWords` | what types and fields are called in sentences |
 

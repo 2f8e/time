@@ -31,7 +31,7 @@ export function joinParts(parts) {
   const settings = { purgeDays: 90 }
   const words = { __proto__: null }
   const fieldWords = { __proto__: null, name: 'name', settings: 'settings' }
-  const lists = { numbered: [], expiring: [], rescued: [], counted: [] }
+  const lists = { numbered: [], expiring: [], rescued: [], counted: [], lasting: [] }
   types.workspace = { prefix: 'w', parent: null, ordered: false, fields }
   for (const part of parts) {
     for (const key of Object.keys(part.workspace || {})) once(fields, key, part.workspace[key], 'workspace field')
@@ -55,6 +55,7 @@ export function joinParts(parts) {
     }
   }
   once(fields, 'settings', json, 'workspace field')
+  for (const type of lists.lasting) if (!Object.prototype.hasOwnProperty.call(types, type)) throw new Error('a part of the app says that the record type "' + type + '" is lasting, which no part has')
   for (const key of Object.keys(lists)) Object.freeze(lists[key])
   return Object.freeze({ types: Object.freeze(types), order: Object.freeze(Object.keys(types)), contains: Object.freeze(contains), settings: Object.freeze(settings), words: Object.freeze(words), fieldWords: Object.freeze(fieldWords), ...lists })
 }
@@ -77,6 +78,7 @@ export const NUMBERED = APP.numbered
 export const EXPIRING = APP.expiring
 export const RESCUED = APP.rescued
 export const COUNTED = APP.counted
+export const LASTING = APP.lasting
 /** How types are called, { one, many, title } by type, and fields, by name. */
 export const TYPE_WORDS = APP.words
 export const FIELD_WORDS = APP.fieldWords
