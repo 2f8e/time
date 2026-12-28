@@ -58,6 +58,20 @@ export function grow(el) {
   el.style.height = 'auto'
   el.style.height = el.scrollHeight + 2 + 'px'
 }
+// How wide each text area was when its height was worked out: it is again once it is on the page, and when that changes
+const widths = new WeakMap()
+const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver((all) => {
+  for (const { target } of all) {
+    if (!target.offsetWidth || widths.get(target) === target.offsetWidth) continue
+    widths.set(target, target.offsetWidth)
+    grow(target)
+  }
+}) : null
+/** Keep a text area as high as its text, from the moment it is shown and at every width. */
+export function keepGrown(el) {
+  if (sizes) sizes.observe(el)
+  return el
+}
 
 /**
  * A field that shows a field of a record and changes it in place: there is no "Save", Undo takes it back.
@@ -82,7 +96,7 @@ export function recordField(ctx, opts) {
   const smart = !!opts.read
   const say = h('span', { class: 'pf-field-say', test: opts.test + '-say', 'aria-live': 'polite', hidden: true })
   const input = opts.long
-    ? h('textarea', { class: 'pf-input', test: opts.test, rows: opts.oneLine ? '1' : '2', placeholder: opts.placeholder, 'aria-label': opts.quiet ? opts.label : null })
+    ? keepGrown(h('textarea', { class: 'pf-input', test: opts.test, rows: opts.oneLine ? '1' : '2', placeholder: opts.placeholder, 'aria-label': opts.quiet ? opts.label : null }))
     : h('input', { class: 'pf-input', test: opts.test, type: opts.type || 'text', inputmode: opts.mode, placeholder: opts.placeholder, autocomplete: 'off', 'aria-label': opts.quiet ? opts.label : null })
   const el = opts.quiet ? h('div', { class: 'pf-field' }, input, say) : h('label', { class: 'pf-field' }, h('span', { class: 'pf-field-label' }, opts.label), input, say)
   const label = 'Edit ' + (opts.what || opts.label.toLowerCase())

@@ -3,7 +3,7 @@
 import { button, fill, h } from './dom.js'
 import { sheetFrame } from './filesheets.js'
 import { createPicker } from './picker.js'
-import { grow, recordField } from './pieces.js'
+import { grow, keepGrown, recordField } from './pieces.js'
 
 /**
  * `opts`:
@@ -76,6 +76,7 @@ export function openForm(ctx, opts) {
         } })
         : h('input', { class: 'pf-input', test, type: field.type || 'text', inputmode: field.mode, placeholder: field.placeholder, autocomplete: 'off', oninput: () => refresh(one) })
       one.input.value = first
+      if (kind === 'long') keepGrown(one.input)
       one.el = frame(one.input, say)
       if (kind === 'smart') {
         const got = () => (one.input.value.trim() === '' ? { value: null } : field.read(one.input.value))
