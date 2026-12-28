@@ -145,7 +145,7 @@ export const N = {
   srcdoc: 'no source names srcdoc, in code or in a string',
   jsUrl: 'no source spells a javascript:, vbscript: or data: address',
   rich: 'no source edits the page as rich text (execCommand, designMode, contentEditable)',
-  create: 'elements are made by h() and icon() of dom.js alone (markdown.js, which also runs in Node, and the two entry screens aside), from tag names written in the source',
+  create: 'elements are made by h() and icon() of dom.js alone (markdown.js, which also runs in Node, sheet.js, which draws a printed page, and the two entry screens aside), from tag names written in the source',
   tag: 'every h() call names its tag with a literal, and none is a script, frame, object, embed, link, style, meta, base, img or anchor',
   attrName: 'every setAttribute outside h() names its attribute with a literal',
   attrRisk: 'no setAttribute sets a handler, a style, an address, an id or a name',
@@ -218,11 +218,11 @@ export function audit(files, own = {}) {
     for (let m = g.exec(f.code); m; m = g.exec(f.code)) {
       const args = pieces(f.code, m.index + m[0].length - 1)
       const arg = f.plain.slice(args[args.length - 1][0], args[args.length - 1][1]).trim()
-      const literal = /^'[a-z0-9]+'$/.test(arg) && !FORBIDDEN_TAGS.filter((tag) => !(tag === 'a' && f.name === 'markdown.js') && !(tag === 'a' && f.name === 'main.js') && !((tag === 'svg' || tag === 'path') && f.name === 'dom.js')).includes(arg.slice(1, -1))
+      const literal = /^'[a-z0-9]+'$/.test(arg) && !FORBIDDEN_TAGS.filter((tag) => !(tag === 'a' && f.name === 'markdown.js') && !(tag === 'a' && f.name === 'main.js') && !((tag === 'svg' || tag === 'path') && f.name === 'dom.js') && !(tag === 'svg' && f.rel === 'src/shell/sheet.js')).includes(arg.slice(1, -1))
       const known =
         ((f.name === 'dom.js' || f.name === 'workbench.js') && arg === 'tag') || // h(tag, …): see the next rule
         (f.name === 'markdown.js' && ["list.ordered ? 'ol' : 'ul'", 'tok.tag', 'HEADING_TAGS[Math.min(5, ctx.headingBase + block.level - 2)]'].includes(arg))
-      if (!['dom.js', 'markdown.js', 'main.js', 'workbench.js'].includes(f.name) || (!literal && !known)) hit(N.create, f, m.index)
+      if (!(f.rel === 'src/shell/sheet.js' || ['dom.js', 'markdown.js', 'main.js', 'workbench.js'].includes(f.name)) || (!literal && !known)) hit(N.create, f, m.index)
     }
     const call = /(?<![\w$.])h\(/g
     for (let m = call.exec(f.plain); m; m = call.exec(f.plain)) {
@@ -239,7 +239,7 @@ export function audit(files, own = {}) {
       const args = pieces(f.code, m.index + m[0].length - 1)
       const arg = f.plain.slice(args[0][0], args[0][1]).trim()
       if ((f.name === 'dom.js' && arg === "key === 'test' ? 'data-test' : key === 'id' ? 'data-id' : key") || (f.name === 'workbench.js' && arg === "k === 'test' ? 'data-test' : k === 'id' ? 'data-id' : k")) continue // h() itself
-      const lit = /^'([a-zA-Z:-]+)'$/.exec(arg)
+      const lit = /^'([a-zA-Z][a-zA-Z0-9:-]*)'$/.exec(arg)
       if (!lit || /setAttribute(NS|Node)/.test(m[0])) hit(N.attrName, f, m.index)
       else if (/^on/i.test(lit[1]) || RISKY_ATTRS.filter((name) => name !== 'href').includes(lit[1].toLowerCase())) hit(N.attrRisk, f, m.index)
       else if (lit[1] === 'href' && !(f.name === 'markdown.js' && /function anchor\([^)]*\) \{\n(?:(?!\n\}\n)[^])*$/.test(f.plain.slice(0, m.index)))) hit(N.href, f, m.index)

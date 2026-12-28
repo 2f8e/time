@@ -133,6 +133,10 @@
   .pf-item > .pf-state { order: 6; }
   .pf-item-act { order: 7; margin-left: auto; }
 }
+/* A printed page (src/shell/sheet.js): paper is white in the dark as well */
+.pf-sheet { display: block; width: 100%; height: auto; border-radius: 2px; background: #fff; box-shadow: var(--pf-shadow-card); outline: 1px solid var(--pf-line); }
+.pf-sheet text { font-kerning: none; font-variant-ligatures: none; white-space: pre; }
+
 @media (max-width: 760px) {
   .pf-page-in { padding: 16px 12px 112px; gap: 12px; } /* the last button can be scrolled clear of a message with Undo */
   .pf-page-title, .pf-app .pf-name .pf-input { font-size: 20px; line-height: 28px; }
