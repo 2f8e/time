@@ -23,7 +23,7 @@ export const APP = Object.freeze({
   rate is in cents per hour, budget in minutes, day is where the person was. A time is worth something only with
   billable and a rate of its own.
   A project has a rate, or "billing":"fixed" and a price in cents.`,
-    others: 'member, label, sprint, board, list, card, check, comment, link, view, all of Planfile.\n  Planfile shares this format',
+    others: 'member, label, sprint, board, list, card, check, comment, link, view, move, all of Planfile.\n  Planfile shares this format',
     tool: `
 THE SAFE WAY TO CHANGE IT is the command-line tool, in the source of this app:
   node tools/planfile.mjs report FILE --from 2027-01-01

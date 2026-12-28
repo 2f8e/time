@@ -2,7 +2,7 @@
 import { at, storeAt } from '../lib.mjs'
 import { suite } from '../../lib/assert.mjs'
 import { addProject, addTask, archiveProject, bringBackProject, changeDay, changeLength, changeStart, continueTime, editProject, finishTask, logTime, rebook, removeProject, removeTask, removeTime, repeatTime, running, startTimer, stopTimers, useNewRate } from '../../../src/parts/time-actions.js'
-import { entriesOf, standing } from '../../../src/parts/time-report.js'
+import { csvOf, doneWords, entriesOf, entryLine, entryView, standing } from '../../../src/parts/time-report.js'
 
 const t = suite('actions')
 const time = { now: at('2027-01-15 09:00') }
@@ -147,4 +147,22 @@ const third = continueTime(s, one, time.now + 120000)
 t.eq(val(third, 'project', 'task'), [web, null], 'and can be gone on with, without it')
 removeProject(s, web)
 nothingChanged('E_VALIDATION', () => continueTime(s, one, time.now), 'but not when its project is gone')
+// ---- on a card ----
+{
+  const own = storeAt(time)
+  const [card] = own.tx('x', (tx) => {
+    const list = tx.create('list', { board: tx.create('board', { name: 'Shop' }), name: 'To do' })
+    return [tx.create('card', { list, title: 'Checkout' })]
+  })
+  const id = startTimer(own, { card }, time.now)
+  const view = () => entryView(own, own.get(id), time.now)
+  own.tx('x', (tx) => tx.update(card, { title: 'Checkout page' }))
+  t.eq([view().card, view().cardTitle, doneWords(view())], [card, 'Checkout page', 'Checkout page'], 'time on a card says which one, by the name it has now')
+  t.ok(entryLine(view()).endsWith('\u2013 Checkout page') && csvOf([{ ...view(), running: false }], 'USD').includes(',Checkout page,,yes,'), 'also on the command line and in the file for a spreadsheet')
+  own.tx('x', (tx) => tx.update(id, { note: 'Fees' }))
+  t.eq([doneWords(view()), view().cardTitle], ['Fees', 'Checkout page'], 'what somebody wrote comes first')
+  own.tx('x', (tx) => tx.remove(card))
+  t.eq([view().card, view().cardTitle], [null, 'Checkout'], 'and a card that is gone leaves the name the time began with')
+}
+
 t.done()

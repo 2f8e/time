@@ -32,13 +32,13 @@ t.eq(run('12:00', 'report', 'w', '--from', 'today', '--to', 'today', '--by', 'en
 t.eq(run('12:00', 'report', 'w', '--to', '2027-01-01').out, 'no time', 'or none')
 {
   const csv = run('12:00', 'report', 'w', '--csv').out
-  t.ok(csv.startsWith('\ufeffdate,start,end,hours,minutes,customer,project,task,note,billable,rate,amount,currency,id\r\n'), 'the file for a spreadsheet begins with the mark for UTF-8 and the names of the columns')
+  t.ok(csv.startsWith('\ufeffdate,start,end,hours,minutes,customer,project,task,card,note,billable,rate,amount,currency,id\r\n'), 'the file for a spreadsheet begins with the mark for UTF-8 and the names of the columns')
   const lines = csv.split('\r\n').slice(1).map((line) => line.replace(/,h_\w+$/, ''))
   t.eq(lines, [
-    "2027-01-14,,,0.75,45.00,Smith,Website,,'=1+1,yes,90.00,67.50,USD",
-    '2027-01-15,2027-01-15 09:00,2027-01-15 10:15,1.25,75.00,Smith,Website,Writing,Start page,yes,90.00,112.50,USD',
-    '2027-01-15,2027-01-15 10:00,2027-01-15 11:00,1.00,60.00,Smith,Website,,,no,90.00,,USD',
-    '2027-01-15,2027-01-15 10:15,2027-01-15 11:15,1.00,60.00,Smith,Relaunch,,,yes,,,USD',
+    "2027-01-14,,,0.75,45.00,Smith,Website,,,'=1+1,yes,90.00,67.50,USD",
+    '2027-01-15,2027-01-15 09:00,2027-01-15 10:15,1.25,75.00,Smith,Website,Writing,,Start page,yes,90.00,112.50,USD',
+    '2027-01-15,2027-01-15 10:00,2027-01-15 11:00,1.00,60.00,Smith,Website,,,,no,90.00,,USD',
+    '2027-01-15,2027-01-15 10:15,2027-01-15 11:15,1.00,60.00,Smith,Relaunch,,,,yes,,,USD',
   ], 'one line an entry, the oldest first; a note that is a formula stays text')
 }
 run('13:00', 'log', 'w', 'Website', '5m', '--note', 'He said "no", then\nleft')

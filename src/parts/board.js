@@ -25,12 +25,15 @@ export const BOARD = Object.freeze({
     comment: { prefix: 'm', parent: 'card', ordered: false, fields: { card: ref('card', true), body: text, author: ref('member') } },
     link: { prefix: 'n', parent: null, ordered: false, fields: { from: ref('card', true), to: ref('card', true), kind: oneOf(['blocks', 'relates'], 'relates') } },
     view: { prefix: 'v', parent: 'board', ordered: true, fields: { board: ref('board', true), name: str, config: json } },
+    // A card went from one list to another, at the time of the stamp `c`. The store writes it (`traced`, below). `card` is
+    // not required: an older app deletes a card without its moves, and they are no orphans to bother anybody with
+    move: { prefix: 'e', parent: null, ordered: false, fields: { card: ref('card'), from: ref('list'), to: ref('list'), since: instant } },
   },
   // 7.7: what goes with a record when it is deleted, as [type, ref field]. A link goes with either of its cards.
   contains: {
     board: [['list', 'board'], ['view', 'board']],
     list: [['card', 'list']],
-    card: [['check', 'card'], ['comment', 'card'], ['link', 'from'], ['link', 'to']],
+    card: [['check', 'card'], ['comment', 'card'], ['link', 'from'], ['link', 'to'], ['move', 'card']],
   },
   // 7.8, R14: a new card takes the next number, and two devices that gave the same one are put right.
   numbered: [{ type: 'card', field: 'num', counter: 'cardSeq', label: 'Repair card numbers' }],
@@ -38,6 +41,8 @@ export const BOARD = Object.freeze({
   expiring: [{ type: 'card', flag: 'archived', at: 'archivedAt', setting: 'archiveDays' }],
   // R11: a card whose list is gone moves to a list of its last known board.
   rescued: [{ type: 'card', into: 'list', on: 'board' }],
+  // Every move of a card from list to list is kept: the store writes a record beside the change.
+  traced: [{ type: 'card', field: 'list', into: 'move' }],
   // What a person counts by, when the app says how much of theirs something concerns.
   counted: ['card'],
   // How records and their fields are called, in the order a list of them is told: what a merge brought, what a copy
@@ -53,6 +58,7 @@ export const BOARD = Object.freeze({
     view: { one: 'view', many: 'views' },
     member: { one: 'person', many: 'people' },
     sprint: { one: 'sprint', many: 'sprints' },
+    move: { one: 'move of a card', many: 'moves of cards' },
   },
   fieldWords: {
     title: 'title', desc: 'description', due: 'due date', start: 'start date', done: 'done mark', doneAt: 'completion time',
@@ -60,6 +66,6 @@ export const BOARD = Object.freeze({
     doneRule: '\u201ccompletes its cards\u201d setting', hideTicks: 'checkbox setting', collapsed: 'folded state', archived: 'archive mark',
     archivedAt: 'archive time', color: 'colour', text: 'text', body: 'text', estimate: 'estimate', num: 'number', cover: 'cover',
     sprint: 'sprint', end: 'end date', state: 'state', kind: 'kind', config: 'settings', keyPrefix: 'key prefix',
-    template: 'template mark', recur: 'repeat rule', author: 'author', from: 'first card', to: 'second card',
+    template: 'template mark', recur: 'repeat rule', author: 'author', since: 'time it came there', from: 'first card', to: 'second card',
   },
 })

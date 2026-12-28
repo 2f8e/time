@@ -22,7 +22,7 @@
 import { dueInfo } from './dates.js'
 import { clip as clipText, closed } from './text.js'
 import { APP } from '../parts/app.js'
-import { COUNTED, FIELD_WORDS, NUMBERED, TYPES, TYPE_WORDS, fieldDef } from '../core/registry.js'
+import { COUNTED, FIELD_WORDS, NUMBERED, TRACED, TYPES, TYPE_WORDS, fieldDef } from '../core/registry.js'
 import { compareVersions } from '../core/upgrade.js'
 
 /**
@@ -694,8 +694,12 @@ function byType(counts) {
   return parts.join(', ')
 }
 
-/** A change nobody made: a counter of the workspace (of card numbers) moving on because records came in. */
+/**
+ * A change nobody made: a counter of the workspace (of card numbers) moving on because records came in, and the record
+ * of a move, beside the card that moved.
+ */
 function bookkeeping(change) {
+  if (TRACED.some((rule) => rule.into === change.type)) return true
   return change.type === 'workspace' && change.kind === 'update' && Array.isArray(change.fields) && change.fields.every((name) => NUMBERED.some((rule) => rule.counter === name))
 }
 

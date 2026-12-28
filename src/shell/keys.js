@@ -6,7 +6,8 @@
 //
 // The table is read afresh at every press and whenever the sheet is drawn, so a key that does nothing now is neither
 // taken nor listed. Keys rest while somebody types and while a menu or a dialog is open. A shortcut of one character
-// can be switched off, for who dictates text or presses keys by accident (WCAG 2.1.4).
+// can be switched off, for who dictates text or presses keys by accident (WCAG 2.1.4). Where two rows ask for one key the
+// first has it: a page puts its rows in front (unshift), with can() for as long as it is on show.
 import { button, fill, h, isTextField } from './dom.js'
 
 const CAPS = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc' }
@@ -38,6 +39,15 @@ const capsOf = (name) => name.split(/\+(?=.)/)
 /** A key that types a character: what the switch turns off. */
 const isSingle = (name) => name.length === 1 || (name.startsWith('Shift+') && name.length === 7)
 
+/** The rows that mean anything now, each with the keys that no row before it has. One that has none left is not there. */
+export function tableOf(rows) {
+  const taken = new Set()
+  return rows
+    .filter((row) => !row.can || row.can())
+    .map((row) => ({ ...row, keys: row.keys.filter((name) => !taken.has(name) && !!taken.add(name)) }))
+    .filter((row) => row.keys.length > 0)
+}
+
 export function mountKeys(ctx) {
   const { layers, planfile, state } = ctx
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || '')
@@ -51,7 +61,7 @@ export function mountKeys(ctx) {
     { id: 'save', group: 'This app', text: 'Save now', keys: ['Ctrl+s'], can: () => /^(linked|error)$/.test(planfile.file.status.state) },
     { id: 'shortcuts', group: 'This app', text: 'Show this list', keys: ['?'], run: openShortcuts },
   ]
-  const rows = () => [...ctx.keys, ...OWN].filter((row) => !row.can || row.can())
+  const rows = () => tableOf([...ctx.keys, ...OWN])
 
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || typeof event.key !== 'string' || event.isComposing || event.repeat || event.altKey) return
@@ -59,8 +69,8 @@ export function mountKeys(ctx) {
     if (ctx.root.querySelector('.pf-screen').hidden) return // the diagnostics have the page
     const name = nameOf(event)
     if (isSingle(name) && !singleOn()) return
-    const row = rows().find((one) => one.run && one.keys.includes(name))
-    if (!row) return
+    const row = rows().find((one) => one.keys.includes(name))
+    if (!row || !row.run) return // (a row without `run` is only listed: its key is handled where it belongs)
     event.preventDefault()
     row.run(name)
   })

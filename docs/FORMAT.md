@@ -163,7 +163,7 @@ There is no whitespace inside a line other than what the values themselves conta
 
 **What a reader MUST accept:** any valid JSON object with these keys, in any layout. A file that was re-indented by hand, or whose keys are in another order, still loads. A missing `quarantine` is read as an empty list. The data is rejected only when it is not a JSON object, `format` is not `"planfile"`, `schema` is not a whole number, `records` is not a list, or `quarantine` is present and not a list.
 
-**Record order.** Records are grouped by type, in this order: `workspace`, `member`, `label`, `sprint`, `board`, `list`, `card`, `check`, `comment`, `link`, `view`, then unknown types by type name. Within a type they are sorted by `id` (comparing UTF-16 code units, as JavaScript's `<` does on strings). Ids made by the engine start with their creation time, so new records are appended within their group.
+**Record order.** Records are grouped by type, in this order: `workspace`, `member`, `label`, `sprint`, `board`, `list`, `card`, `check`, `comment`, `link`, `view`, `move`, then unknown types by type name. Within a type they are sorted by `id` (comparing UTF-16 code units, as JavaScript's `<` does on strings). Ids made by the engine start with their creation time, so new records are appended within their group.
 
 **Key order within a record.** `id`, `type`, then the field keys in code-unit order, then `c`, then `fu` (its keys in code-unit order).
 
@@ -447,6 +447,19 @@ A saved view. Ordered within `board`.
 | `name` | string | |
 | `config` | json | |
 | `pos` | ordering key | |
+
+### move — id letter `e`
+
+A card went from one list to another. The app and the command-line tool write one beside every such change, in the same transaction; the time of the move is the time in its stamp `c`. Not ordered. Since 2026.12.6; the schema is the same, and an older app keeps these records as it keeps every type it does not know (section 5).
+
+| Field | Kind | Notes |
+| --- | --- | --- |
+| `card` | ref to card | Not required, so that a move never becomes an orphan when an older app deletes its card. |
+| `from` | ref to list | The list may be deleted, or gone. |
+| `to` | ref to list | |
+| `since` | UTC instant | Since when the card had been in `from`. Only where no other move says so: it came there before moves were kept, by an older app or by hand. |
+
+Which list a card is in is said by the card alone. The moves are its history and may have gaps: an older app and an edit by hand write none. An outside tool that moves a card may add one, and need not. Deleting a card deletes its moves; the moves of a card that was purged are deleted by maintenance.
 
 ### Notes on "required"
 

@@ -9,15 +9,20 @@ export function entryView(store, entry, now) {
   const value = (field) => store.value(entry, field)
   const project = value('project') === null ? undefined : store.get(value('project'))
   const task = value('task') === null ? undefined : store.get(value('task'))
+  const card = value('card') === null ? undefined : store.get(value('card'))
   const customer = project && store.value(project, 'customer') !== null ? store.get(store.value(project, 'customer')) : undefined
   return {
     id: entry.id, day: dayOfEntry(entry), start: value('start'), end: value('end'), running: isRunning(entry), seconds: secondsOf(entry, now),
     project: value('project'), projectName: (project ? store.value(project, 'name') : value('projectName')) || '', gone: value('project') !== null && !project,
     task: value('task'), taskName: (task ? store.value(task, 'name') : value('taskName')) || '',
+    card: card ? card.id : null, cardTitle: (card ? store.value(card, 'title') : value('cardTitle')) || '',
     customer: customer ? customer.id : null, customerName: (customer ? store.value(customer, 'name') : project ? '' : value('customerName')) || '',
     note: value('note') || '', billable: value('billable'), rate: value('rate'), worth: worthOf(entry, now), odd: oddities(entry, now),
   }
 }
+
+/** What was done: what somebody wrote, or else the card they worked on. */
+export const doneWords = (one) => one.note || one.cardTitle
 
 /** The entries that fit, oldest first. `first`, `last`: days, both included. An entry without any day fits no limit. */
 export function entriesOf(store, { first = null, last = null, project = null, customer = null, billable = null } = {}, now) {
@@ -130,7 +135,7 @@ export function csvField(text, isText = true) {
 /** A moment as a spreadsheet reads it, on the clock of this device: '2027-01-15 14:05'. */
 const stamp = (instant) => (instant === null ? '' : dayOf(Date.parse(instant)) + ' ' + clock(instant))
 
-export const CSV_COLUMNS = Object.freeze(['date', 'start', 'end', 'hours', 'minutes', 'customer', 'project', 'task', 'note', 'billable', 'rate', 'amount', 'currency', 'id'])
+export const CSV_COLUMNS = Object.freeze(['date', 'start', 'end', 'hours', 'minutes', 'customer', 'project', 'task', 'card', 'note', 'billable', 'rate', 'amount', 'currency', 'id'])
 
 /** The entries as a CSV file, without those that still run. It begins with a mark by which Excel knows it is UTF-8. */
 export function csvOf(entries, currency) {
@@ -139,7 +144,7 @@ export function csvOf(entries, currency) {
     .map((one) =>
       [
         csvField(one.day || '', false), stamp(one.start), stamp(one.end), (one.seconds / 3600).toFixed(2), (one.seconds / 60).toFixed(2),
-        csvField(one.customerName), csvField(one.projectName), csvField(one.taskName), csvField(one.note), one.billable ? 'yes' : 'no',
+        csvField(one.customerName), csvField(one.projectName), csvField(one.taskName), csvField(one.cardTitle), csvField(one.note), one.billable ? 'yes' : 'no',
         one.rate === null ? '' : plainMoney(one.rate), one.worth === null ? '' : plainMoney(one.worth), csvField(currency), csvField(one.id, false),
       ].join(','),
     )
@@ -147,4 +152,4 @@ export function csvOf(entries, currency) {
 }
 
 /** A line about an entry, for lists on the command line. */
-export const entryLine = (one) => [one.day || 'no day', hours(one.seconds), one.projectName || '(no project)', one.taskName && '/ ' + one.taskName, one.note && '\u2013 ' + one.note].filter(Boolean).join('  ')
+export const entryLine = (one) => [one.day || 'no day', hours(one.seconds), one.projectName || '(no project)', one.taskName && '/ ' + one.taskName, doneWords(one) && '\u2013 ' + doneWords(one)].filter(Boolean).join('  ')

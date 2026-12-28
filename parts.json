@@ -31,9 +31,9 @@
  "takes": {
   "board": {
    "from": "skeleton",
-   "version": "2026.12.20",
+   "version": "2026.12.21",
    "files": {
-    "src/parts/board.js": "079bc173206b84c0a18ab85d5c2bc23685cb80f80d7f3820543378b402e9c4fd"
+    "src/parts/board.js": "ad44bf12af67d82b729faba63530933aaf751cc364bfd8c3b63cc6cf6171c5a5"
    }
   }
  }

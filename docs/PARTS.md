@@ -68,6 +68,7 @@ A part is a declaration. The code in `src/core` acts on it and knows no type by 
 | `expiring` | types deleted some days after a mark was set |
 | `rescued` | types that move elsewhere when their container is gone |
 | `lasting` | types that restoring an older state leaves alone: what was sent or paid since stays |
+| `traced` | types whose every move is kept: `{ type, field, into }`. When `field` of a `type` changes, the store writes a record of the type `into`, whose fields are the name of the type (what moved), `from`, `to` and `since` |
 | `counted` | the types a person counts by ("3 cards") |
 | `words`, `fieldWords` | what types and fields are called in sentences |
 

@@ -2,7 +2,7 @@
 // and the project that are chosen above the list. (A part that other apps use unchanged: time-common.js says what that
 // means.)
 import { addDays, beenWords, monthOf, pastWords, spanWords, weekOf } from '../parts/time-days.js'
-import { addUp, csvOf, entriesOf, standing } from '../parts/time-report.js'
+import { addUp, csvOf, doneWords, entriesOf, standing } from '../parts/time-report.js'
 import { amount, hours } from '../parts/time-words.js'
 import { h } from '../shell/dom.js'
 import { openForm } from '../shell/forms.js'
@@ -13,7 +13,7 @@ import { deleteTime, goOn, newTime, newTimer, onceMore, openTime, stopIt } from 
 
 /** The row of an entry, the same wherever entries are listed. `odd`: what oddOnes() found. `place`: say which project. `dated`: say which day. */
 export function entryRow(ctx, one, odd, { place = true, dated = false } = {}) {
-  const what = [one.taskName, one.note].filter(Boolean).join(' \u2013 ')
+  const what = [one.taskName, doneWords(one)].filter(Boolean).join(' \u2013 ')
   const held = heldAt(ctx, one.id)
   const firm = !!held && held.firm
   return {

@@ -161,7 +161,7 @@ export function openTime(ctx, id) {
   const facts = { el: about, paint() {
     const now = one()
     const odd = oddOnes(ctx, store.list('time', { where: { day: now.day } }).map((rec) => viewOf(ctx, rec.id))).get(id)
-    about.textContent = [now.running ? 'It is running' : lengthWords({ ok: true, minutes: now.seconds / 60 }), now.worth !== null && 'worth ' + amount(now.worth, currencyOf(ctx)), odd && odd.word].filter(Boolean).join(' \u00b7 ')
+    about.textContent = [now.running ? 'It is running' : lengthWords({ ok: true, minutes: now.seconds / 60 }), now.worth !== null && 'worth ' + amount(now.worth, currencyOf(ctx)), now.cardTitle && 'on the card \u201c' + now.cardTitle + '\u201d', odd && odd.word].filter(Boolean).join(' \u00b7 ')
   } }
   const pair = (...parts) => ({ el: h('div', { class: 'pf-pair' }, parts.map((part) => part.el)), paint: () => parts.forEach((part) => part.paint()) })
   const now = one()
@@ -178,6 +178,7 @@ export function openTime(ctx, id) {
     actions: [
       now.running ? { label: 'Stop', icon: 'stop', test: 'time-stop', run: () => stopIt(ctx, id) } : { label: 'Continue', icon: 'play', test: 'time-continue', run: () => goOn(ctx, id) },
       ...(now.running ? [] : [{ label: 'Same again today', icon: 'copy', test: 'time-again', run: () => onceMore(ctx, id) }]),
+      ...(now.card && ctx.hooks.timeOpenCard ? [{ label: 'Open card', icon: 'board', test: 'time-open-card', run: () => ctx.hooks.timeOpenCard(now.card) }] : []),
       ...(now.project && !now.gone ? [{ label: 'Open project', icon: 'folder', test: 'time-open-project', run: () => ctx.go('project/' + now.project) }] : []),
     ],
     remove: () => deleteTime(ctx, id),

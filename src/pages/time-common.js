@@ -9,6 +9,7 @@
 //   timeHeld(id)          null, or where an entry is counted already: { mark, firm, why, label, run }. `mark` stands beside it
 //                         in lists. With `firm` it is neither changed nor deleted here: `why` says so, and `label` and `run`
 //                         are the button that leads there
+//   timeOpenCard(id)      show the card an entry was spent on. Without it, only the name of the card is there
 import { TYPE_WORDS } from '../core/registry.js'
 import { dayOf, FORGOTTEN, overlaps, twins } from '../parts/time-count.js'
 import { beenWords, readPast } from '../parts/time-days.js'
@@ -127,7 +128,7 @@ export function bookedAt(ctx, { project, customer, task }) {
 
 export const projectWords = (one) => (one.projectName || 'No project') + (one.gone ? ' (deleted)' : '')
 /** "Website \u00b7 Writing" */
-export const placeWords = (one) => [projectWords(one), one.taskName].filter(Boolean).join(' \u00b7 ')
+export const placeWords = (one) => [projectWords(one), one.taskName || one.cardTitle].filter(Boolean).join(' \u00b7 ')
 export const longerThan = (one, ctx) => one.running && ctx.now() - Date.parse(one.start) > forgottenAfter(ctx) * 1000
 
 /** What is odd about the entries `list` (as entryView gives them), by id: { word, tone }. Nothing is ever corrected. */

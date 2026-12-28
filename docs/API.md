@@ -141,7 +141,7 @@ Reading never throws for an unknown id or type; it returns `undefined` or an emp
 | Member | Returns |
 | --- | --- |
 | `store.get(id, { deleted = false })` | The record, or `undefined`. A deleted record is returned only with `{ deleted: true }`. Orphans ([4.7](#47-problems-and-orphans)) are returned. |
-| `store.list(type, { where, deleted = false, archived, orphans = false })` | A new array of the records of one type. Ordered types (board, list, card, check, view) come by `(pos, id)`, the others by `id`. |
+| `store.list(type, { where, deleted = false, archived, orphans = false })` | A new array of the records of one type. Ordered types (board, list, card, check, view) come by `(pos, id)`, the others by `id`. The type `move` holds the moves of cards from list to list, which the store writes by itself (FORMAT section 7). |
 | `store.children(parentId, type)` | A new array of the live records of `type` contained in `parentId`, in order. Uses an index; it does not scan (T5). |
 | `store.value(record, field)` | The field's value, or its default ([section 3](#3-records)). |
 | `store.version` | An integer that goes up with every change that has an effect. |
@@ -216,7 +216,7 @@ Inside the transaction:
 
 **References.** A `ref` field, and each new member of a `set` field, must name a live record of the right type, otherwise `E_REF`. Members a set already had are not checked again.
 
-**`deleted` is not a field you set.** A patch that names it is refused with `E_VALIDATION`; use `t.remove` and `t.restore`. `t.remove` cascades: a board takes its lists and views, a list its cards, a card its checklist items, its comments and the links from or to it. Restoring a card whose list is still deleted leaves the card an orphan.
+**`deleted` is not a field you set.** A patch that names it is refused with `E_VALIDATION`; use `t.remove` and `t.restore`. `t.remove` cascades: a board takes its lists and views, a list its cards, a card its checklist items, its comments, its moves and the links from or to it. Restoring a card whose list is still deleted leaves the card an orphan.
 
 ```js node
 const id = store.tx('Add card', (t) => t.create('card', { list: 'l_todo', title: '  Ship it  ' }))

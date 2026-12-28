@@ -15,7 +15,7 @@ import { diffData } from './merge.js'
 import { quarantineReason } from './normalise.js'
 import { keyBetween, keysBetween } from './order.js'
 import { canonRecord, fieldNames, recordLine, stampOf, valueOf } from './record.js'
-import { CONTAINS, EXPIRING, LASTING, NUMBERED, RESCUED, SETTINGS_DEFAULTS, TYPES, compareRecords, defaultOf, fieldDef, isFieldName, isOrdered, isTypeName, normaliseValue, parentField, refFields } from './registry.js'
+import { CONTAINS, EXPIRING, LASTING, NUMBERED, RESCUED, SETTINGS_DEFAULTS, TRACED, TYPES, compareRecords, defaultOf, fieldDef, isFieldName, isOrdered, isTypeName, normaliseValue, parentField, refFields } from './registry.js'
 
 const UNDO_DEPTH = 200
 const COALESCE_MS = 1500
@@ -488,6 +488,32 @@ export function createStore({ data, clock, now, rand, readonly = false, lasting 
     } else if (draft[field] > seq) rawSet('ws', counter, draft[field])
   }
 
+  /**
+   * DECISIONS 67: one record (a `move`) for every record of a traced type (a card) whose container (the list) is another
+   * one than before the transaction, whoever changed it and however. Written past the checks of create(): what it comes
+   * from may be deleted. `since` says how long it had been there, where no other of these records does (it came there by
+   * an older app, or by hand): the stamp of the field is the only thing that knows, and this transaction replaces it.
+   */
+  function noteMoves() {
+    for (const { type, field, into } of TRACED) {
+      for (const [id, draft] of Array.from(cur.overlay)) {
+        if (draft.type !== type || draft.deleted === true) continue
+        const base = recs.get(id)
+        if (!base || valueOf(base, field) === valueOf(draft, field)) continue
+        let moveId
+        do moveId = makeId(TYPES[into].prefix, now, rand)
+        while (peek(moveId))
+        const move = begin(moveId, into)
+        setField(move, type, id)
+        setField(move, 'from', valueOf(base, field))
+        setField(move, 'to', valueOf(draft, field))
+        const came = stampOf(base, field)
+        const told = related(into, type, id).some((m) => m.id !== moveId && [recs.get(m.id).c, stampOf(recs.get(m.id), 'deleted')].includes(came))
+        if (came !== base.c && !told && isStamp(came)) setField(move, 'since', new Date(stampTime(came)).toISOString())
+      }
+    }
+  }
+
   /** The record and everything it contains (7.7), as the transaction sees them, tombstones included. */
   function subtree(root) {
     const out = [root]
@@ -815,7 +841,12 @@ export function createStore({ data, clock, now, rand, readonly = false, lasting 
     const o = opts || {}
     const final = o.final === true ? NONE : missing(o.final) || o.final === false ? null : o.final
     if (final !== null && (!Array.isArray(final) || !final.every(isId))) throw invalid('`final` is true or a list of ids', { final })
-    return run(label, fn, missing(o.origin) ? 'local' : o.origin, o.coalesce, final).result
+    const noted = (t) => {
+      const result = fn(t)
+      noteMoves()
+      return result
+    }
+    return run(label, noted, missing(o.origin) ? 'local' : o.origin, o.coalesce, final).result
   }
 
   // ---- undo and redo (T6) ----
@@ -1002,6 +1033,13 @@ export function createStore({ data, clock, now, rand, readonly = false, lasting 
           if (Date.parse(rec[rule.at]) < limit) t.remove(id)
         }
       }
+      // the moves of a card that is gone for good. (Of one that is deleted they stay: it may be restored.)
+      for (const { type, into } of TRACED) {
+        for (const id of byType.get(into) || NONE) {
+          const move = recs.get(id)
+          if (move.deleted !== true && typeof move[type] === 'string' && !recs.has(move[type])) t.remove(id)
+        }
+      }
       const limit = at - settings.purgeDays * DAY_MS
       for (const rec of recs.values()) {
         if (rec.deleted !== true || rec.id === 'ws') continue
@@ -1087,6 +1125,7 @@ export function createStore({ data, clock, now, rand, readonly = false, lasting 
         const placeId = place && place.type === on && place.deleted !== true ? place.id : firstPlace()
         t.move(rec.id, { parent: homeOn(placeId) })
       }
+      noteMoves()
     }, 'local')
     return lost.length
   }

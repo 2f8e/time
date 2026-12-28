@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.3
+
+Not released yet.
+
+- Time spent on a card says on which one: in lists, on the timer, in the entry and in the CSV file, which has a column for it.
+
 ## 2026.12.2
 
 Not released yet.
