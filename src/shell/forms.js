@@ -15,10 +15,12 @@ import { grow, keepGrown, recordField } from './pieces.js'
  *                       `follows`: the id of a field; when that changes, what was picked here no longer holds
  *                choice options: [{ id, label }], one of a few, all in sight
  *                check  a tick box; `amount`: words at the end of its row
+ *                own    something to look at between the fields: { el, paint(values) }. It holds no value
  *              `required`: the words that ask for it when it is missing. `more: true`: under "More"
  *              `when(values)`: only shown when that is so
  *   told(values)  optional: what will come of it, above the buttons, said anew whenever something is changed
- *   submit     the words of the button
+ *   submit     the words of the button; submit(values) when they depend on what was chosen
+ *   size       optional: 'wide', for a window that shows something beside its fields. The usual one is small
  *   run(values, close)  do it. What it returns is an address to go to, or nothing. When it throws, the window stays
  * → the sheet
  */
@@ -34,7 +36,10 @@ export function openForm(ctx, opts) {
     const one = { field, wrong, input: null, value: () => null, problem: () => '' }
     const frame = (control, extra) => h('label', { class: 'pf-field' }, h('span', { class: 'pf-field-label' }, field.label), control, extra, wrong)
     const kind = field.kind || 'text'
-    if (kind === 'pick') {
+    if (kind === 'own') {
+      one.el = field.el
+      one.paint = field.paint
+    } else if (kind === 'pick') {
       const picker = createPicker(ctx, { ...field, options: () => field.options(values()), test, onPick: () => refresh(one) })
       one.input = picker.input
       one.drop = () => picker.set(null)
@@ -95,10 +100,11 @@ export function openForm(ctx, opts) {
     made.push(one)
     return one
   }
-  const values = () => Object.fromEntries(made.map((one) => [one.field.id, one.value()]))
+  const values = () => Object.fromEntries(made.filter((one) => one.field.kind !== 'own').map((one) => [one.field.id, one.value()]))
   function tell(one, words) {
     one.wrong.hidden = !words
     one.wrong.textContent = words
+    if (!one.input) return
     if (words) one.input.setAttribute('aria-invalid', 'true')
     else one.input.removeAttribute('aria-invalid')
   }
@@ -109,6 +115,8 @@ export function openForm(ctx, opts) {
     if (one) for (const each of made) if (each.field.follows === one.field.id) each.drop()
     const now = values()
     for (const each of made) if (each.field.when) each.el.hidden = !each.field.when(now)
+    for (const each of made) if (each.paint) each.paint(now)
+    if (typeof opts.submit === 'function' && go.textContent !== opts.submit(now)) go.textContent = opts.submit(now)
     if (told) {
       const words = opts.told(now) || ''
       if (told.textContent !== words) told.textContent = words
@@ -125,7 +133,7 @@ export function openForm(ctx, opts) {
     if (focus) (later[0].focus || (() => later[0].input.focus()))()
   }
 
-  const go = h('button', { type: 'submit', class: 'pf-btn pf-primary', test: opts.test + '-go' }, opts.submit)
+  const go = h('button', { type: 'submit', class: 'pf-btn pf-primary', test: opts.test + '-go' }, typeof opts.submit === 'function' ? '' : opts.submit)
   async function submit(close) {
     if (busy) return
     const now = values()
@@ -166,7 +174,7 @@ export function openForm(ctx, opts) {
       fill(sheetFrame(body, close, opts.title), form)
       refresh(null)
     },
-    { test: opts.test, label: opts.title, size: 'small', focus: '.pf-form input, .pf-form textarea, .pf-form [role="radio"][tabindex="0"]' },
+    { test: opts.test, label: opts.title, size: opts.size || 'small', focus: '.pf-form input, .pf-form textarea, .pf-form [role="radio"][tabindex="0"]' },
   )
 }
 

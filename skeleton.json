@@ -1,5 +1,5 @@
 {
- "version": "2026.12.23",
+ "version": "2026.12.24",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -66,7 +66,7 @@
   "src/shell/filesheets.js": "2e2e03e0cbfe576d081a851b88340297a94e7beb054a635ceda8e02ad4881b83",
   "src/shell/filewords.js": "db583842bc74b37378d3221f6127517a8e68381d4b33e7a882a2581425106a35",
   "src/shell/finder.js": "9c6b2a95800d9d1673df115ba73c741a5ae13c6f5948e10497fddd8aa907c0b0",
-  "src/shell/forms.js": "d7a9b323bc701faf5f06b932fd8276f17cf8293b079e4eff69970de2a96ae85e",
+  "src/shell/forms.js": "74d41788cde0df06f7bc3254dac993fadff430623de65cfbf3dc6924f9624c0e",
   "src/shell/frame.js": "898ebce6637bb44c3b40d2340a9c739d571f0ccf95df4db84060843531f669e3",
   "src/shell/keys.js": "4caac6c57264ce2aa19f4ee15dd84eaa6e116bedd5bffc80e324d14c78b6ced1",
   "src/shell/listpage.js": "fc29cd58aedc03c7207e3c11548f6ea716e4b779f61aea2daa5da2fa21fb18f7",
