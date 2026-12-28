@@ -94,6 +94,23 @@ read('src/pages')
 const found = audit(files, CALLBACKS)
 for (const rule of Object.values(N)) t.eq(found[rule], [], 'src/pages: ' + rule)
 
+// ---- the styles ----
+{
+  // Two files that mean different things by one class draw both wrong. `.pf-app` has its colours in one and its layout in another.
+  const by = new Map()
+  const names = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? names(dir + '/' + entry.name) : entry.name.endsWith('.css') ? [dir + '/' + entry.name] : []))
+  for (const name of names('src/css')) {
+    let depth = 0
+    for (const [, before, mark] of readFileSync(join(ROOT, name), 'utf8').replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{};]*)([{};])/g)) {
+      const one = before.trim()
+      if (mark === '{' && depth === 0 && /^\.[\w-]+$/.test(one) && one !== '.pf-app') by.set(one, (by.get(one) || new Set()).add(name))
+      depth += mark === '{' ? 1 : mark === '}' ? -1 : 0
+    }
+  }
+  t.ok(by.size > 50, 'the styles were read', by.size)
+  t.eq([...by].filter(([, files]) => files.size > 1).map(([one, files]) => one + ': ' + [...files].join(', ')), [], 'no two files of styles declare the same class')
+}
+
 // ---- what the app must have written ----
 t.eq(['README.md', 'LICENSE', 'package.json'].filter((name) => !existsSync(join(ROOT, name))), [], 'the files a repository needs are there')
 

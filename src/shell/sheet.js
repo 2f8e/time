@@ -43,7 +43,7 @@ function words(op) {
 export function drawSheet(sheet, ops, label) {
   const el = document.createElementNS(SVG, 'svg')
   el.setAttribute('viewBox', '0 0 ' + sheet.width + ' ' + sheet.height)
-  el.setAttribute('class', 'pf-sheet')
+  el.setAttribute('class', 'pf-paper')
   el.setAttribute('role', 'group')
   el.setAttribute('aria-label', label)
   el.setAttribute('font-family', FONT)
