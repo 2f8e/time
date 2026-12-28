@@ -386,6 +386,7 @@ for (const [width, touch, dark] of [[320, true, false], [481, false, false], [76
     for (const path of [...PLACES, ...await records(page)]) {
       await page.evaluate((id) => window.__ctx.open(id), path)
       await settled(page)
+      if (!(await page.evaluate(() => !!window.__ctx.where().page))) t.ok(false, '"' + path + '" belongs to a page of the app')
       t.eq(await misfits(page, '.pf-screen', least), [], width + ' px: the page "' + path + '" fits the window and can be pressed')
     }
     await T(page, 'app-menu').click()

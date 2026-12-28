@@ -77,7 +77,7 @@ t.eq(Object.entries(COMMANDS).filter(([name, spec]) => !spec.usage.startsWith(na
 
 // ---- the pages ----
 t.ok(SCREEN.pages.length > 0 && SCREEN.pages.every((page) => /^[a-z][a-z-]*$/.test(page.id) && page.label && page.icon && (page.views ? page.views.length > 0 && page.views.every((view) => /^[a-z][a-z-]*$/.test(view.id) && view.label && typeof view.mount === 'function') : typeof page.mount === 'function')), 'every page has an id, a label, an icon, and mount() or views')
-t.eq(Object.keys(SCREEN.records || {}).filter((type) => !TYPES[type] || typeof SCREEN.records[type].mount !== 'function' || !SCREEN.pages.some((page) => page.id === SCREEN.records[type].page)), [], 'every record with a page of its own is of a type there is, and belongs to a page')
+t.eq(Object.keys(SCREEN.records || {}).filter((type) => !TYPES[type] || typeof SCREEN.records[type].mount !== 'function' || !(typeof SCREEN.records[type].page === 'function' || SCREEN.pages.some((page) => page.id === SCREEN.records[type].page))), [], 'every record with a page of its own is of a type there is, and belongs to a page')
 t.eq(Object.entries(SCREEN.find || {}).filter(([type, spec]) => !TYPES[type] || spec.fields.some((field) => !fieldDef(type, field)) || (!spec.path && !(SCREEN.records || {})[type])).map(([type]) => type), [], 'every type that is searched has the fields that are, and somewhere to go')
 t.eq((SCREEN.make || []).filter((one) => !one.id || !one.label || !one.icon || typeof one.run !== 'function'), [], 'everything New offers has a name, an icon and something it does')
 t.eq(new Set(SCREEN.pages.map((page) => page.id)).size, SCREEN.pages.length, 'no two pages have the same id')

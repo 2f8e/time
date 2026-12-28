@@ -34,11 +34,11 @@ export function checkPlaces(app) {
 
 /**
  * What the address `text` ('#/projects/leads', with or without '#/') leads to, or null when it leads nowhere.
- * `last(pageId)` says which view of a page was looked at last.
+ * `last(pageId)` says which view of a page was looked at last. `ctx` is handed to a `page` that depends on the record.
  * → { path, page, view, type, id, tab, rest }: `page` and `view` are the app's own entries; `path` is the address in
  *   full, without '#/'. A record has `type` and `id`, and the page it belongs to as `page`.
  */
-export function placeOf(app, text, last = () => null) {
+export function placeOf(app, text, last = () => null, ctx = null) {
   const parts = String(text || '').replace(/^#?\/?/, '').split('/').filter((part) => part !== '')
   if (parts.length === 0) return null
   const [head, second, ...more] = parts
@@ -47,7 +47,8 @@ export function placeOf(app, text, last = () => null) {
     if (!isId(second)) return null
     const [tab = null, ...rest] = more
     if (tab !== null && !WORD.test(tab)) return null
-    return { path: parts.join('/'), page: app.pages.find((page) => page.id === record.page) || null, view: null, type: head, id: second, tab, rest }
+    const home = typeof record.page === 'function' ? record.page(ctx, second) : record.page
+    return { path: parts.join('/'), page: app.pages.find((page) => page.id === home) || null, view: null, type: head, id: second, tab, rest }
   }
   const page = app.pages.find((one) => one.id === head)
   if (!page) return null

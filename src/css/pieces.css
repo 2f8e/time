@@ -39,7 +39,7 @@
 .pf-seg-btn:hover { background: var(--pf-hover); }
 .pf-seg-btn[aria-pressed="true"], .pf-seg-btn[aria-checked="true"] { background: var(--pf-surface); color: var(--pf-accent); font-weight: 600; box-shadow: var(--pf-shadow-card); }
 /* ---- a list ---- */
-.pf-page .pf-list { display: flex; flex-direction: column; gap: 16px; width: auto; min-width: 0; background: none; }
+.pf-page .pf-list { display: flex; flex-direction: column; gap: 16px; width: auto; min-width: 0; background: none; container-type: inline-size; } /* a row looks at the room its list has, which may stand beside something */
 .pf-groups { display: flex; flex-direction: column; gap: 20px; }
 .pf-groups:empty { display: none; }
 .pf-group-head { display: flex; align-items: baseline; gap: 12px; margin: 0 4px 8px; }
@@ -127,6 +127,13 @@
   .pf-page-head { flex-wrap: wrap; gap: 8px 16px; }
   .pf-page-names { flex: 1 0 min(140px, 100%); } /* the buttons go below a title they leave no room for */
   .pf-page-actions { justify-content: flex-start; }
+}
+@container (min-width: 616.1px) and (max-width: 760px) { /* with an action there is no room for the facts beside the name */
+  .pf-item:has(> .pf-item-act:not([hidden])) { flex-wrap: wrap; row-gap: 0; }
+  .pf-item:has(> .pf-item-act:not([hidden])) > .pf-item-main { flex-basis: 30%; }
+  .pf-item:has(> .pf-item-act:not([hidden])) > .pf-item-facts { order: 5; flex: 1 1 100%; max-width: none; padding-bottom: 4px; text-align: left; }
+}
+@container (max-width: 616px) {
   .pf-item { flex-wrap: wrap; gap: 4px 8px; padding: 10px 8px 10px 12px; }
   .pf-item-main { flex-basis: calc(100% - 128px); }
   .pf-item:has(> .pf-item-amount:not([hidden])):has(> .pf-icon-btn:not([hidden])) > .pf-item-main { flex-basis: 40%; } /* the menu stays beside the amount */

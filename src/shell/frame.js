@@ -41,7 +41,7 @@ const put = (el, text) => {
  *                then stand at the side with their views below them, and on a phone the views are a row above the page.
  *                `count(ctx)`, optional, of a page or a view: how much there needs somebody, a number beside its name
  *   records      optional: { <type>: { page, mount(ctx, at) } }: records with a page of their own, at the address
- *                `<type>/<id>`. `page` is the page they belong to. What mount() gives may have title(), for the tab of
+ *                `<type>/<id>`. `page` is the page they belong to, or (ctx, id) → its id. What mount() gives may have title(), for the tab of
  *                the browser. It is made anew for each record, and only while the record is there
  *   start        optional: the page a file opens on. Without it, the one that was on show last
  *   make, find   optional: what "New" offers and what "Search" looks through (finder.js)
@@ -356,7 +356,7 @@ export function mountFrame(planfile, root, app) {
   // Where somebody is stands in the address, after the "#", so Back, a reload and a bookmark lead there. The address is
   // left alone until somebody goes somewhere. A browser that refuses to change it loses Back and nothing else.
 
-  const read = (text) => placeOf(app, text, (id) => lastView.get(id))
+  const read = (text) => placeOf(app, text, (id) => lastView.get(id), ctx)
   const first = () => read(app.start) || read(state.get('page')) || read(app.pages[0].id)
 
   /** Put `state`, and an address with it, into the history: in place of the entry on show, or after it. */
