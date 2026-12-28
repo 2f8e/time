@@ -104,6 +104,9 @@
 .pf-form-others { flex-wrap: wrap; margin-top: 16px; }
 .pf-form-ends { justify-content: space-between; margin-top: 16px; }
 .pf-check > input { flex: none; }
+.pf-check-amount { margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-form-told { margin: 0; font: 600 14px/20px var(--pf-font); font-variant-numeric: tabular-nums; }
+.pf-form-told:empty { display: none; }
 .pf-form-failed { margin: 0; color: var(--pf-danger); }
 /* ---- choosing one ---- */
 .pf-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

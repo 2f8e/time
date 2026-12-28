@@ -14,9 +14,10 @@ import { grow, keepGrown, recordField } from './pieces.js'
  *                pick   the options of createPicker (picker.js). options(values) is told what the other fields hold;
  *                       `follows`: the id of a field; when that changes, what was picked here no longer holds
  *                choice options: [{ id, label }], one of a few, all in sight
- *                check  a tick box
+ *                check  a tick box; `amount`: words at the end of its row
  *              `required`: the words that ask for it when it is missing. `more: true`: under "More"
  *              `when(values)`: only shown when that is so
+ *   told(values)  optional: what will come of it, above the buttons, said anew whenever something is changed
  *   submit     the words of the button
  *   run(values, close)  do it. What it returns is an address to go to, or nothing. When it throws, the window stays
  * → the sheet
@@ -24,6 +25,7 @@ import { grow, keepGrown, recordField } from './pieces.js'
 export function openForm(ctx, opts) {
   const made = []
   let busy = false
+  const told = opts.told && h('p', { class: 'pf-form-told', test: opts.test + '-told', 'aria-live': 'polite' })
   const failed = h('p', { class: 'pf-form-failed', test: opts.test + '-failed', role: 'alert', hidden: true })
 
   function build(field) {
@@ -65,7 +67,7 @@ export function openForm(ctx, opts) {
       one.input = h('input', { type: 'checkbox', test, onchange: () => refresh(one) })
       one.input.checked = field.value === true
       one.value = () => one.input.checked
-      one.el = h('div', { class: 'pf-field' }, h('label', { class: 'pf-check' }, one.input, h('span', null, field.label)), wrong)
+      one.el = h('div', { class: 'pf-field' }, h('label', { class: 'pf-check' }, one.input, h('span', null, field.label), field.amount && h('span', { class: 'pf-check-amount', test: test + '-amount' }, field.amount)), wrong)
     } else {
       const say = h('span', { class: 'pf-field-say', test: test + '-say', 'aria-live': 'polite', hidden: true })
       const first = field.value === null || field.value === undefined ? '' : kind === 'smart' ? field.show(field.value) : String(field.value)
@@ -107,6 +109,10 @@ export function openForm(ctx, opts) {
     if (one) for (const each of made) if (each.field.follows === one.field.id) each.drop()
     const now = values()
     for (const each of made) if (each.field.when) each.el.hidden = !each.field.when(now)
+    if (told) {
+      const words = opts.told(now) || ''
+      if (told.textContent !== words) told.textContent = words
+    }
   }
 
   const usual = opts.fields.filter((field) => !field.more).map(build)
@@ -156,7 +162,7 @@ export function openForm(ctx, opts) {
       const form = h('form', { class: 'pf-form', test: opts.test + '-form', novalidate: true, onsubmit: (event) => {
         event.preventDefault()
         submit(close)
-      } }, opts.intro && h('p', { class: 'pf-form-intro' }, opts.intro), usual.map((one) => one.el), more, rest, failed, h('div', { class: 'pf-form-foot' }, go, button('Cancel', { class: 'pf-btn pf-quiet', test: opts.test + '-cancel', onclick: () => close() })))
+      } }, opts.intro && h('p', { class: 'pf-form-intro' }, opts.intro), usual.map((one) => one.el), more, rest, told, failed, h('div', { class: 'pf-form-foot' }, go, button('Cancel', { class: 'pf-btn pf-quiet', test: opts.test + '-cancel', onclick: () => close() })))
       fill(sheetFrame(body, close, opts.title), form)
       refresh(null)
     },
