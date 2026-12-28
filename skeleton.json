@@ -1,5 +1,5 @@
 {
- "version": "2026.12.17",
+ "version": "2026.12.18",
  "files": {
   "docs/API.md": "eba509bf86832b81f701eabfb113e7d466dee246d3c7e12662e91ecccef2e86f",
   "docs/DECISIONS.md": "a80a0014e390bf55a7a366f2657bdaf9ce41119cdca9bd315347087c8b109d08",
@@ -70,7 +70,7 @@
   "src/shell/keys.js": "db72cf7741394b9023f762d2f78523c1418dadbe287a197e4ead9901c214bf01",
   "src/shell/listpage.js": "0436399d9013f1c85903c99a4093939742366a7ba03e25f295a6ecf436c2ca16",
   "src/shell/markdown.js": "9ed73c98fa18970566546d740306fd41b6f286020eba7050cc2dcec226b11016",
-  "src/shell/picker.js": "bbee0312cf5566c7493b0636acad05a7ed36aa69a4f0fa75285ed92a586c7703",
+  "src/shell/picker.js": "c07e1f1dab38faf45674f3b23a0275a03fbc733e7937d351d9bf4f04b9e33ded",
   "src/shell/pieces.js": "b7cf34a1f93ca31f7ca2ba158b6170ea92d0e427eba7d6a34043ede0111f25fc",
   "src/shell/places.js": "12c00833afa3474f29bb7326a642ae0cfa1b00f58928b18bebc56b56896b42d7",
   "src/shell/popover.js": "980fe604dd68aff27ecdb81a3fc192accfcfee7fddbf2cf72fb5fa2581633a79",

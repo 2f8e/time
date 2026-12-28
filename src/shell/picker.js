@@ -94,19 +94,22 @@ export function createPicker(ctx, opts) {
     typed = true
     show()
   })
+  /** Words that were left standing mean the one that is called that, or a new one of that name. */
+  function take() {
+    if (!typed || opts.open) return
+    const text = input.value.trim()
+    const same = opts.options().find((one) => plain(one.label) === plain(text))
+    const next = !text ? null : same ? { id: same.id, label: same.label } : opts.create ? { create: text } : value
+    set(next)
+    if (opts.onPick) opts.onPick(value)
+  }
   input.addEventListener('blur', () => {
-    // Words that were left standing mean the one that is called that, or a new one of that name.
-    if (typed && !opts.open) {
-      const text = input.value.trim()
-      const same = opts.options().find((one) => plain(one.label) === plain(text))
-      const next = !text ? null : same ? { id: same.id, label: same.label } : opts.create ? { create: text } : value
-      set(next)
-      if (opts.onPick) opts.onPick(value)
-    }
+    take()
     hide()
   })
   input.addEventListener('keydown', (event) => {
     if (event.isComposing) return
+    if (event.key === 'Tab') take() // before the browser looks for the next field: this may bring one along
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       event.stopPropagation() // a menu would walk through its own rows
