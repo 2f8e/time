@@ -1,5 +1,5 @@
 {
- "version": "2026.12.33",
+ "version": "2026.12.34",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "8447b36ac5fd16cadbddc370d4008e2113fca52c633e61279f8821574518f396",
+  "src/css/pieces.css": "477813c7348597ace0f5e56b870cb68993495d9c137b2fa6316887cf7224416a",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",

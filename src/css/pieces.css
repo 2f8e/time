@@ -177,11 +177,12 @@
 .pf-record-body { display: flex; align-items: flex-start; gap: 24px; }
 .pf-record-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .pf-aside { flex: 0 0 320px; min-width: 0; }
-.pf-steps-bar { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); }
-.pf-step { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--pf-text); font: 600 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
+.pf-steps-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); }
+.pf-step { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--pf-text); font: 600 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
 .pf-step > .pf-i, .pf-step-name > .pf-i { display: none; }
 .pf-step[data-done="true"] > .pf-step-name > .pf-i { display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -2.5px; color: var(--pf-ok); }
 .pf-step { position: relative; }
+.pf-step-name { white-space: nowrap; }
 .pf-step-part { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--pf-slot); overflow: hidden; }
 .pf-step-part[hidden] { display: none; }
 .pf-step-part > i { display: block; height: 100%; border-radius: 2px; background: var(--pf-ink, var(--pf-accent)); }
@@ -293,6 +294,15 @@
   .pf-item > .pf-icon-btn { order: 3; }
   .pf-item > .pf-state { order: 6; }
   .pf-item-act { order: 7; margin-left: auto; }
+  /* with a mark: mark, name, amount and menu in one line, and the rest lined up below the name */
+  .pf-list:not([data-cols]) .pf-item:has(> .pf-tile:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0; align-items: center; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) { grid-area: 1 / 1; margin-right: 10px; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-item-main { grid-area: 1 / 2; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-item-amount { grid-area: 1 / 3; padding-left: 10px; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-icon-btn { grid-area: 1 / 4; margin-left: 4px; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-item-facts { grid-area: 2 / 2 / 3 / 5; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-state { grid-area: 3 / 2 / 4 / 5; justify-self: start; margin-top: 4px; }
+  .pf-list:not([data-cols]) .pf-tile:not([hidden]) ~ .pf-item-act { grid-area: 4 / 2 / 5 / 5; justify-self: end; margin-top: 6px; }
 }
 /* A printed page (src/shell/sheet.js): paper is white in the dark as well */
 .pf-paper { display: block; width: 100%; height: auto; border-radius: 2px; background: var(--pf-paper); box-shadow: var(--pf-shadow-card); outline: 1px solid var(--pf-line); }
@@ -301,7 +311,7 @@
 @media (max-width: 760px) {
   .pf-page-in { padding: 16px 12px 112px; gap: 12px; } /* the last button can be scrolled clear of a message with Undo */
   .pf-page-title, .pf-app .pf-name .pf-input { font-size: 25px; line-height: 30px; }
-  .pf-steps-bar { flex-direction: column; gap: 0; padding: 0; }
+  .pf-steps-bar { flex-flow: column nowrap; gap: 0; padding: 0; }
   .pf-step { flex: none; flex-direction: row; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 16px; border-radius: 0; justify-content: flex-start; }
   .pf-step:first-child { border-radius: 16px 16px 0 0; }
   .pf-step:last-child { border-radius: 0 0 16px 16px; }
