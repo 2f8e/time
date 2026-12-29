@@ -1,5 +1,5 @@
 {
- "version": "2026.12.36",
+ "version": "2026.12.37",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "f2f597daef3c12ac0f885524b874ba33d4381dfb4b7ed796ca4eeb1560ae7527",
+  "src/css/pieces.css": "ca238bcb384eb71a1513dad5e1ec68168a38f06476acf0656cea6b293b7568f1",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
@@ -86,7 +86,7 @@
   "src/shell/places.js": "92eae046e1fae4fdcbbff7044ac0ded2a5f8b5eecbaa2e796b5a93e273e426e2",
   "src/shell/popover.js": "980fe604dd68aff27ecdb81a3fc192accfcfee7fddbf2cf72fb5fa2581633a79",
   "src/shell/queue.js": "d35b12e52cc4a242d72721288c37142db5fd7daf3943e7c4e4a779aa02da1d30",
-  "src/shell/recordpage.js": "4257bbc17f312c3538d3e27359e346f4759d0d8a7d48ec3497570666573a6b99",
+  "src/shell/recordpage.js": "b811de8c4d61d7b9ab1ce3c549a037704bc2a29c00dbdc75e183685a4ed19cd8",
   "src/shell/rows.js": "a07c0c2a6d84c2816513e6806986f2a880169a4eb2cfd58e512b690598f2f300",
   "src/shell/serviceform.js": "bdf1bbfab4960a8308e5be33ab6f776eeec3fd656e98744bcff14e34c44119a3",
   "src/shell/settings.js": "70f6e58301aea589766c32ed3b368780e631c8e71058dad89457b584cde89640",

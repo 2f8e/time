@@ -119,6 +119,8 @@ export function recordPage(ctx, at, spec) {
       if (entry.tab === tab) entry.el.setAttribute('aria-current', 'true')
       else entry.el.removeAttribute('aria-current')
     }
+    const shown = tabs.filter((entry) => entry.tab !== aside).length // the rows of tabs are filled evenly (pieces.css)
+    steps.setAttribute('data-count', String(shown))
     side.hidden = !aside
     if (aside) {
       const part = partOf(aside)

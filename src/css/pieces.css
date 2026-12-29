@@ -194,15 +194,25 @@
   .pf-record-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 20px 16px; border-radius: var(--pf-r-panel); background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); }
   .pf-record-top > .pf-notice { gap: 8px 12px; padding: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; line-height: 22px; }
   .pf-record-top > .pf-notice::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 4px; background: var(--pf-tone, var(--pf-accent)); }
-  .pf-record-top > .pf-steps-bar { gap: 6px; padding: 0; background: none; box-shadow: none; }
-  .pf-record-top > .pf-steps-bar > .pf-step { flex: 1 1 128px; min-height: 60px; background: var(--pf-slot); }
+  .pf-record-top > .pf-steps-bar { --pf-steps-gap: 6px; padding: 0; background: none; box-shadow: none; }
+  .pf-record-top > .pf-steps-bar > .pf-step { min-height: 60px; background: var(--pf-slot); }
   .pf-record-top > .pf-steps-bar > .pf-step:hover { background: var(--pf-hover); }
   .pf-record-top > .pf-steps-bar > .pf-step[aria-current] { background: var(--pf-surface); }
 }
 .pf-record-body { display: flex; align-items: flex-start; gap: 24px; }
 .pf-record-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .pf-aside { flex: 0 0 320px; min-width: 0; }
-.pf-steps-bar { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); }
+/* Tabs that do not all fit beside each other stand in rows that are filled evenly, half of them in each, and never one alone.
+   --pf-steps is how many there are, --pf-steps-half the half of it, rounded up. The last value of min() is far below nothing
+   while all fit at 128px, and far above otherwise. More than eight stand as many in a row as there is room for. */
+.pf-steps-bar { --pf-steps: 1; --pf-steps-gap: 4px; --pf-steps-half: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(128px, min((100% - (var(--pf-steps-half) - 1) * var(--pf-steps-gap)) / var(--pf-steps-half) - 1px, (var(--pf-steps) * 128px + (var(--pf-steps) - 1) * var(--pf-steps-gap) - 100%) * 9999)), 1fr)); gap: var(--pf-steps-gap); padding: 4px; border-radius: 16px; background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); }
+.pf-steps-bar[data-count="2"] { --pf-steps: 2; --pf-steps-half: 1; }
+.pf-steps-bar[data-count="3"] { --pf-steps: 3; --pf-steps-half: 2; }
+.pf-steps-bar[data-count="4"] { --pf-steps: 4; --pf-steps-half: 2; }
+.pf-steps-bar[data-count="5"] { --pf-steps: 5; --pf-steps-half: 3; }
+.pf-steps-bar[data-count="6"] { --pf-steps: 6; --pf-steps-half: 3; }
+.pf-steps-bar[data-count="7"] { --pf-steps: 7; --pf-steps-half: 4; }
+.pf-steps-bar[data-count="8"] { --pf-steps: 8; --pf-steps-half: 4; }
 .pf-step { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--pf-text); font: 600 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
 .pf-step > .pf-i, .pf-step-name > .pf-i { display: none; }
 .pf-step[data-done="true"] > .pf-step-name > .pf-i { display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -2.5px; color: var(--pf-ok); }
@@ -339,7 +349,7 @@
   .pf-record-top { display: contents; }
   .pf-page-in { padding: 16px 12px 112px; gap: 12px; } /* the last button can be scrolled clear of a message with Undo */
   .pf-page-title, .pf-app .pf-name .pf-input { font-size: 25px; line-height: 30px; }
-  .pf-steps-bar { flex-flow: column nowrap; gap: 0; padding: 0; }
+  .pf-steps-bar { display: flex; flex-flow: column nowrap; gap: 0; padding: 0; }
   .pf-step { flex: none; flex-direction: row; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 16px; border-radius: 0; justify-content: flex-start; }
   .pf-step:first-child { border-radius: 16px 16px 0 0; }
   .pf-step:last-child { border-radius: 0 0 16px 16px; }
