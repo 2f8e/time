@@ -118,7 +118,7 @@ What pages are put together from, so that a list is a list in every app. Each fi
 | `src/shell/forms.js` | `openForm`: a window for something new, with what is needed in sight and the rest under "More". `openFields`: one for a record that has no page of its own. `openMessage`: one that says something at length. The top of the file says what a field can be |
 | `src/shell/pieces.js` | `recordField`, `recordCheck`: change a record where it stands, without "Save". `stateMark`, `notice`, `emptyBox`. `tile`: the letters of something on its colour |
 | `src/shell/queue.js` | `createQueue`: what waits for somebody, one thing at a time, with the button that does it, and the others below |
-| `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole |
+| `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole. `ageChart`: how long each of several things has waited |
 | `src/shell/dom.js` | `drawing`: lines and shapes behind or between other things, given as numbers. What they mean stands in words beside them |
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
 | `src/shell/calendar.js` | `dayPick`: the calendar behind the button in a field for a day, given to the field as `pick`. No field for a day or a time is without one |

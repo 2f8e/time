@@ -82,7 +82,7 @@ export function figureRow(test = 'figures') {
  * Columns side by side for each month, or whatever the marks are. Above them stands what the one at the pointer or the
  * keyboard says, else the last. `spec`: { test, label (what it shows, read out), tick(value) → words at the side }.
  * → { el, paint({ sets: [{ name, colour }], marks: [{ id, short, name, values, words, run }] }) }: a mark has a value and its words
- * for each set. The arrows go from one to the next.
+ * for each set; `late` when it is what should have been before. The arrows go from one to the next.
  */
 export function columnChart(spec) {
   const said = h('div', { class: 'pf-chart-said', test: spec.test + '-said', 'aria-hidden': 'true' })
@@ -128,6 +128,7 @@ export function columnChart(spec) {
       while (cols.children.length < now.sets.length) cols.append(h('i'))
       now.sets.forEach((set, i) => {
         tint(cols.children[i], 'ink', set.colour)
+        cols.children[i].setAttribute('data-late', one.late ? 'true' : 'false')
         cols.children[i].style.height = share(one.values[i], now.most) + '%'
       })
     } }
@@ -137,6 +138,112 @@ export function columnChart(spec) {
     fill(ticks, [now.most, now.most / 2, 0].map((value) => h('span', null, spec.tick(value))))
     arrange(marks, now.marks)
     say(null)
+  } }
+}
+
+const ROWS = 3 // so many dots stand above each other in a lane where they would lie on one another
+/**
+ * How long something has waited, as dots: the further right, the longer. A lane for each kind of thing, a dot for each of them,
+ * the greater the more it is about. `spec`: { test, label (what it shows, read out) }.
+ * → { el, paint({ lanes: [{ id, label, dots: [{ id, text, name, words, at, share, colour, run }], more }], most, from, zone, ticks }) }.
+ * `at`: how long, `most`: the end of the line, and what is longer stands there too; `share`: 0 to 1, how great it is drawn; beyond
+ * `from` it has waited too long, `zone` says so in a word; `ticks`: [{ at, label }]; `more`: leads to those there is no room for.
+ */
+export function ageChart(spec) {
+  const said = h('div', { class: 'pf-chart-said', test: spec.test + '-said', 'aria-hidden': 'true' })
+  const zone = h('span', { class: 'pf-age-zone', 'aria-hidden': 'true' }, h('span'))
+  const lanes = h('div', { class: 'pf-age-lanes' })
+  const ticks = h('div', { class: 'pf-age-ticks', 'aria-hidden': 'true' })
+  const plot = h('div', { class: 'pf-age-plot', role: 'group', 'aria-label': spec.label, onpointerleave: () => say(null), onfocusout: () => say(null), onkeydown: (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+    const all = Array.from(plot.querySelectorAll('.pf-age-dot'))
+    const next = step && all[all.indexOf(document.activeElement) + step]
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  } }, zone, lanes, ticks)
+  const el = h('div', { class: 'pf-age', test: spec.test }, said, plot)
+  let now = { lanes: [], most: 1, from: 1, zone: '', ticks: [] }
+  let drawn = ''
+
+  /** Say what a dot is about, or the one with the keyboard, or the one that has waited longest. */
+  function say(id) {
+    const all = now.lanes.flatMap((lane) => lane.dots)
+    const held = plot.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null
+    const one = all.find((dot) => dot.id === (id || held)) || all.reduce((most, dot) => (most && most.at >= dot.at ? most : dot), null)
+    const key = one ? JSON.stringify([one.name, one.words]) : ''
+    if (key === drawn) return
+    drawn = key
+    fill(said, one && [h('b', null, one.name), h('span', null, one.words)])
+  }
+  const makeDot = () => {
+    let one = null
+    const dot = h('button', { type: 'button', class: 'pf-tile pf-age-dot', test: 'age-dot', onpointerenter: () => say(one.id), onfocus: () => say(one.id), onclick: () => one.run() })
+    return { el: dot, paint(next) {
+      one = next
+      dot.setAttribute('data-id', one.id)
+      dot.setAttribute('aria-label', one.name + ': ' + one.words)
+      put(dot, one.text)
+      tint(dot, 'ink', one.colour)
+    } }
+  }
+  const arrange = keyed(() => {
+    let lane = null
+    const label = h('span', { class: 'pf-age-label' })
+    const more = h('button', { type: 'button', class: 'pf-age-more', test: 'age-more', onclick: () => lane.more() })
+    const line = h('div', { class: 'pf-age-line' })
+    const dots = keyed(makeDot)
+    return { el: h('div', { class: 'pf-age-lane', test: 'age-lane' }, h('div', { class: 'pf-age-head' }, label, more), line), paint(next) {
+      lane = next
+      put(label, lane.label)
+      // Those that waited longest find their place first: they are the ones it is about.
+      const width = line.clientWidth
+      const wide = width > 520 ? 20 : 10
+      const row = 44 + wide
+      const taken = Array.from({ length: ROWS }, () => [])
+      const placed = lane.dots.slice().sort((a, b) => b.at - a.at).flatMap((dot) => {
+        const size = Math.round(40 + wide * Math.max(0, Math.min(1, dot.share || 0)))
+        const x = 30 + (Math.max(0, Math.min(now.most, dot.at)) / now.most) * Math.max(0, width - 60)
+        const at = taken.findIndex((all) => all.every((other) => Math.abs(other.x - x) >= (other.size + size) / 2 + 2))
+        if (at < 0) return []
+        taken[at].push({ x, size })
+        return [{ dot, size, x, at }]
+      })
+      const rows = Math.max(1, ...placed.map((each) => each.at + 1))
+      line.style.height = rows * row + 'px'
+      line.setAttribute('data-wide', String(wide === 20))
+      dots(line, placed.map((each) => each.dot).reverse())
+      placed.slice().reverse().forEach((each, i) => {
+        const { style } = line.children[i]
+        style.width = each.size + 'px'
+        style.height = each.size + 'px'
+        style.left = Math.round(each.x - each.size / 2) + 'px'
+        style.top = Math.round((each.at + 0.5) * row - each.size / 2) + 'px'
+      })
+      const left = lane.dots.length - placed.length
+      more.hidden = !left
+      put(more, left ? '+' + left + ' more' : '')
+    } }
+  })
+  function draw() {
+    if (!plot.clientWidth) return
+    const at = (value) => 'calc(30px + (100% - 60px) * ' + Math.max(0, Math.min(1, value / now.most)) + ')'
+    arrange(lanes, now.lanes)
+    zone.hidden = !(now.from < now.most)
+    zone.style.left = at(now.from)
+    put(zone.firstChild, now.zone || '')
+    while (ticks.children.length > now.ticks.length) ticks.lastChild.remove()
+    while (ticks.children.length < now.ticks.length) ticks.append(h('span'))
+    now.ticks.forEach((tick, i) => {
+      put(ticks.children[i], tick.label)
+      ticks.children[i].style.left = at(tick.at)
+    })
+    say(null)
+  }
+  new ResizeObserver(draw).observe(plot)
+  return { el, paint(next) {
+    now = next
+    draw()
   } }
 }
 

@@ -42,11 +42,11 @@ export function openMenu(ctx, anchor, items) {
 const OWN = ['title', 'state', 'amount']
 
 /** What a table says about a row under one heading. A cell is words, or { text, tone, part, late }; `part`: 0 to 1, drawn as a bar. */
-function makeCell(column) {
+function makeCell(column, at) {
   const words = h('span', { class: 'pf-cell-words' })
   const bar = column.bar && h('i')
   const track = bar && h('span', { class: 'pf-bar', 'aria-hidden': 'true' }, bar)
-  const el = h('span', { class: 'pf-cell', test: 'row-cell', 'data-col': column.id, 'data-end': column.end ? 'true' : null }, h('span', { class: 'pf-cell-name', 'data-kept': column.before ? 'true' : null }, (column.before || column.label) + ' '), words, track)
+  const el = h('span', { class: 'pf-cell', test: 'row-cell', 'data-col': column.id, 'data-at': at, 'data-wide': column.wide ? 'true' : null, 'data-end': column.end ? 'true' : null }, h('span', { class: 'pf-cell-name', 'data-kept': column.before ? 'true' : null }, (column.before || column.label) + ' '), words, track)
   return { el, paint(cell) {
     const now = cell && typeof cell === 'object' ? cell : { text: cell || '' }
     put(words, now.text || '')
@@ -65,14 +65,15 @@ function makeCell(column) {
 function makeRow(ctx, columns) {
   let now = null
   const mark = tile('small')
-  const cells = columns.filter((column) => !OWN.includes(column.id)).map((column) => ({ column, made: makeCell(column) }))
+  const cells = columns.filter((column) => !OWN.includes(column.id)).map((column, i) => ({ column, made: makeCell(column, i + 1) }))
   const title = h('span', { class: 'pf-item-title', test: 'row-title' })
   const line = h('span', { class: 'pf-item-line', test: 'row-line' })
   const main = h('button', { type: 'button', class: 'pf-item-main', test: 'row-open', onclick: () => {
     if (now.open) now.open()
     else ctx.go(now.path)
   } }, title, line)
-  const facts = h('span', { class: 'pf-item-facts', test: 'row-facts' }, cells.map((one) => one.made.el))
+  const below = cells.length > 0 && h('span', { class: 'pf-cell pf-cell-line', 'data-col': 'line' }) // on a small screen the line stands among the cells
+  const facts = h('span', { class: 'pf-item-facts', test: 'row-facts' }, below, cells.map((one) => one.made.el))
   const state = stateMark('row-state')
   const amount = h('span', { class: 'pf-item-amount', test: 'row-amount' })
   const act = button('', { class: 'pf-btn pf-item-act', test: 'row-act', onclick: () => now.act.run() })
@@ -90,6 +91,8 @@ function makeRow(ctx, columns) {
       line.hidden = !row.line
       mark.paint(row.mark || null)
       if (cells.length) {
+        put(below, row.line || '')
+        below.setAttribute('data-empty', String(!row.line))
         for (const { column, made } of cells) made.paint((row.cells || {})[column.id])
         facts.hidden = false
       } else {
@@ -116,12 +119,13 @@ function makeRow(ctx, columns) {
  *   test       names the list, also for what is remembered of its filters
  *   filters    optional: [{ id, label, usual, options: [{ id, label }] }], all in sight
  *   search     optional: the words of a field that finds rows, "Search invoices". It is there once there are a few of them
- *   columns    optional: the list is a table, [{ id, label, end, down, bar, before }], six beside its own at most. 'title',
+ *   columns    optional: the list is a table, [{ id, label, end, down, bar, before, wide }], six beside its own at most. 'title',
  *              'state' and 'amount' are those of every row; what is under another stands in `cells` of a row, as { <column id>:
  *              words, or { text, tone, part, late, colour } }. `end`: it is a number, to the right. `bar`: `part` (0 to 1) is
  *              drawn below it. A press on a heading sorts by it: by `by[<column id>]` of a row (a number or a text; what has none
  *              stands last), else by its words; `down`: the greatest first. `before`: a word that goes with it on a small screen,
- *              where there are no headings, "due". `sorts: false`: it is no heading to press
+ *              where there are no headings, "due". `wide`: it is only there where there is much room. `sorts: false`: it is no
+ *              heading to press. While the list is sorted its groups are one: what is greatest of all stands first
  *   read(picked)  → { groups: [{ id, title, sum, rows }], foot, counts: { <filter id>: { <option id>: number } } }. `picked` is { <filter id>: <option id> }. A row is
  *              { id, title, mark: { text, colour } (tile of pieces.js), line, facts: [words] or cells, by, words (also found), state: { word, tone }, amount, done, path or open(), act: { label, run },
  *              menu() → rows of a menu }. A group without a title has none; one without rows is left out
@@ -154,7 +158,7 @@ export function createList(ctx, spec) {
   const heads = columns.map((column) => {
     const at = columns.filter((one) => !OWN.includes(one.id)).indexOf(column) + 1
     const does = column.sorts !== false
-    const el = h('button', { type: 'button', class: 'pf-table-name', test: spec.test + '-by-' + column.id, 'data-col': column.id, 'data-at': at || null, 'data-end': column.end || column.id === 'amount' ? 'true' : null, 'data-still': does ? null : 'true', tabindex: does ? null : '-1', 'aria-disabled': does ? null : 'true', onclick: () => {
+    const el = h('button', { type: 'button', class: 'pf-table-name', test: spec.test + '-by-' + column.id, 'data-col': column.id, 'data-at': at || null, 'data-wide': column.wide ? 'true' : null, 'data-end': column.end || column.id === 'amount' ? 'true' : null, 'data-still': does ? null : 'true', tabindex: does ? null : '-1', 'aria-disabled': does ? null : 'true', onclick: () => {
       if (does) sortBy(column)
     } }, h('span', null, column.label), icon('down'))
     return { column, el }
@@ -188,7 +192,7 @@ export function createList(ctx, spec) {
     find.focus()
   }
   const bar = h('div', { class: 'pf-filters' }, filters.map((filter) =>
-    h('div', { class: 'pf-seg', role: 'group', 'aria-label': filter.label, test: spec.test + '-' + filter.id }, filter.options.map((one) => h('button', { type: 'button', class: 'pf-seg-btn', test: spec.test + '-' + filter.id + '-' + one.id, 'data-filter': filter.id, 'data-option': one.id, onclick: () => state.set({ [key(filter)]: one.id }) }, one.label, h('span', { class: 'pf-seg-count', 'data-count': '', hidden: true }))))), h('div', { class: 'pf-list-tools' }, find && finder, columns.length > 0 && sorter))
+    h('div', { class: 'pf-seg', role: 'group', 'aria-label': filter.label, test: spec.test + '-' + filter.id }, filter.options.map((one) => h('button', { type: 'button', class: 'pf-seg-btn', test: spec.test + '-' + filter.id + '-' + one.id, 'data-filter': filter.id, 'data-option': one.id, onclick: () => state.set({ [key(filter)]: one.id }) }, one.label, h('span', { class: 'pf-seg-count', 'data-count': '', hidden: true }))))), h('div', { class: 'pf-list-ways' }, find && finder, columns.length > 0 && sorter))
   const groups = h('div', { class: 'pf-groups' })
   const none = h('div')
   const foot = h('div', { class: 'pf-list-foot', test: spec.test + '-foot', hidden: true })
@@ -279,7 +283,8 @@ export function createList(ctx, spec) {
       el.setAttribute('data-sorted', on ? (now.down ? 'down' : 'up') : 'no')
       if (column.sorts !== false) el.setAttribute('aria-label', column.label + (on ? (now.down ? ', sorted downwards' : ', sorted upwards') : ''))
     }
-    const full = got.groups.map((group) => ({ ...group, rows: chosen(group.rows) })).filter((group) => group.rows.length > 0)
+    const parts = now ? [{ id: 'sorted', rows: got.groups.flatMap((group) => group.rows) }] : got.groups
+    const full = parts.map((group) => ({ ...group, rows: chosen(group.rows) })).filter((group) => group.rows.length > 0)
     shown = full.flatMap((group) => group.rows)
     arrange(groups, [...(columns.length && full.length ? [head] : []), ...full.map((group) => {
       const box = boxOf(group)
