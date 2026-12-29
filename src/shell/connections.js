@@ -111,7 +111,7 @@ export function connectionsPage(ctx, tools) {
   const groups = Array.from(new Set(services.list.map((one) => one.group))).map((name) => {
     const own = services.list.filter((one) => one.group === name)
     const rows = h('ul', { class: 'pf-fs-list' })
-    return { own, rows, el: h('section', { test: 'set-group' }, h('h3', { class: 'pf-set-head' }, name), h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, own[0].purpose), rows) }
+    return { own, rows, el: h('section', { test: 'set-group', 'data-group': name }, h('h3', { class: 'pf-set-head' }, name), h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, own[0].purpose), rows) }
   })
   const all = h('div', null, h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, 'Where this page can save its file, so that your other devices see the same work.'), list, note, groups.map((one) => one.el))
   const box = h('div', { test: 'connections-page' }, all)
@@ -178,12 +178,22 @@ export function connectionsPage(ctx, tools) {
     },
   }
 
-  /** Put the form for one storage in the place of the list. */
+  /** Only the services of one group, to choose among them. A page that needs one leads here. */
+  function groupStep(name) {
+    const { own } = groups.find((one) => one.el.dataset.group === name)
+    const rows = h('ul', { class: 'pf-fs-list' })
+    const el = form.frame('group', name, [h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note' }, own[0].purpose), rows])
+    return { el, refresh: () => fill(rows, own.map(serviceRow)), get focus() {
+      return rows.querySelector('[data-test="set-connect"]')
+    }, allowed: () => true }
+  }
+
+  /** Put the form for one storage or service, or the choice among a group (by its name), in the place of the list. */
   function enter(id, second) {
     drop()
     forgetting = ''
     stepId = id
-    step = services.list.some((one) => one.id === id) ? serviceStep(ctx, form, id) : id === 'webdav' ? serverStep(ctx, form) : cloudStep(ctx, form, id, second === true)
+    step = groups.some((one) => one.el.dataset.group === id) ? groupStep(id) : services.list.some((one) => one.id === id) ? serviceStep(ctx, form, id) : id === 'webdav' ? serverStep(ctx, form) : cloudStep(ctx, form, id, second === true)
     offEscape = ctx.layers.onEscape(() => leave()) // Escape leaves the form; the next one closes the window
     all.hidden = true
     box.append(step.el)

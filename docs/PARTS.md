@@ -162,7 +162,7 @@ export const POST = {
 
 `check`, `finish` and the actions may ask only what is `harmless` before the one thing they do, such as renewing a token. An action gets `keep(more)` as its fourth argument and calls it with every new token at once. When the sign-in is over it returns `{ again: true, why }` before anything went out: that is `down`, with `again` for the page.
 
-Several services of one group can be connected: `ctx.services.of('Email')` is the one in use.
+Several services of one group can be connected: `ctx.services.of('Email')` is the one in use. `ctx.hooks.openSettings('connections', 'Email')` leads to the choice among them, and with the id of one to its form.
 
 `ctx.services.run('Email', 'send', letter, { before })` gives exactly one of `ok`, `refused` (with `why`), `down` (nothing went out), `unknown` (it went out, and no answer settles it), `stopped` (`before()` gave false) and `none` (nothing is connected). **What is `unknown` is never done again without asking somebody.** `before()` is called right before the request that does it: what has to be known if the page is closed in the next moment is kept there.
 
