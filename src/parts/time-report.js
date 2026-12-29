@@ -13,7 +13,7 @@ export function entryView(store, entry, now) {
   const card = value('card') === null ? undefined : store.get(value('card'))
   const customer = project && store.value(project, 'customer') !== null ? store.get(store.value(project, 'customer')) : undefined
   return {
-    id: entry.id, day: dayOfEntry(entry), start: value('start'), end: value('end'), running: isRunning(entry), seconds: secondsOf(entry, now),
+    id: entry.id, day: dayOfEntry(entry), start: value('start'), end: value('end'), running: isRunning(entry), seconds: secondsOf(entry, now), made: entry.c || '',
     project: value('project'), projectName: (project ? store.value(project, 'name') : value('projectName')) || '', gone: value('project') !== null && !project,
     task: value('task'), taskName: (task ? store.value(task, 'name') : value('taskName')) || '',
     card: card ? card.id : null, cardTitle: (card ? store.value(card, 'title') : value('cardTitle')) || '',
@@ -25,14 +25,14 @@ export function entryView(store, entry, now) {
 /** What was done: what somebody wrote, or else the card they worked on. */
 export const doneWords = (one) => one.note || one.cardTitle
 
-/** The entries that fit, oldest first. `first`, `last`: days, both included. An entry without any day fits no limit. */
+/** The entries that fit, oldest first; those of one day without a time of day as they were written in. `first`, `last`: days, both included. An entry without any day fits no limit. */
 export function entriesOf(store, { first = null, last = null, project = null, customer = null, billable = null } = {}, now) {
   return store
     .list('time')
     .map((entry) => entryView(store, entry, now))
     .filter((one) => (first === null || (one.day !== null && one.day >= first)) && (last === null || (one.day !== null && one.day <= last)))
     .filter((one) => (project === null || one.project === project) && (customer === null || one.customer === customer) && (billable === null || one.billable === billable))
-    .sort((a, b) => byText(a.day || '', b.day || '') || byText(a.start || '', b.start || '') || byText(a.id, b.id))
+    .sort((a, b) => byText(a.day || '', b.day || '') || byText(a.start || '', b.start || '') || byText(a.made, b.made) || byText(a.id, b.id))
 }
 
 const GROUPS = {

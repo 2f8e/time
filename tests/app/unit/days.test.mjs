@@ -88,4 +88,10 @@ t.eq([readAmount('about 5').value, readAmount('$1,250.50').value], [undefined, 1
   t.eq(odd, [], 'a stretch of the day under twelve hours is that stretch, over midnight too')
 }
 
+{ // one after the other, as somebody writes down a day in the evening
+  const evening = storeAt({ now })
+  const notes = Array.from({ length: 9 }, (_, i) => 'Thing ' + i)
+  notes.forEach((note) => logTime(evening, { day: '2027-01-12', minutes: 15, note }))
+  t.eq(entriesOf(evening, {}, now).map((one) => one.note), notes, 'entries of one day without a time of day stand in the order they were written in')
+}
 t.done()

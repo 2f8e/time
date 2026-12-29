@@ -540,7 +540,7 @@ export function mountSheets(ctx, bar) {
           picked && h('dt', null, '\u201c' + closedName(picked.name) + '\u201d carries'),
           picked && h('dd', { test: 'upd-picked' }, buildWords(picked.build)),
         ),
-        h('p', { class: 'pf-fs-text', test: 'upd-latest', role: 'status' }, busy ? 'One moment\u2026' : written ? 'The app in ' + fileWords(now.fileName) + ' is now ' + buildWords(other) + '. Reload this page to start using it.' : info.newer ? APP.name + ' ' + info.version + ' is available.' : !info.at ? APP.name + ' has not looked for a new version yet.' : info.version === null ? 'No version has been released yet.' : 'This page runs the newest version (looked ' + ago(new Date(info.at).toISOString(), ctx.now()) + ').'),
+        h('p', { class: 'pf-fs-text', test: 'upd-latest', role: 'status' }, busy ? 'One moment\u2026' : info.none && !written ? 'New versions of ' + APP.name + ' come as a file.' : written ? 'The app in ' + fileWords(now.fileName) + ' is now ' + buildWords(other) + '. Reload this page to start using it.' : info.newer ? APP.name + ' ' + info.version + ' is available.' : !info.at ? APP.name + ' has not looked for a new version yet.' : info.version === null ? 'No version has been released yet.' : 'This page runs the newest version (looked ' + ago(new Date(info.at).toISOString(), ctx.now()) + ').'),
         picked && h('p', { class: 'pf-fs-verdict', test: 'upd-verdict', 'data-verdict': verdict, role: 'status' }, words[verdict]),
         failed && h('p', { class: 'pf-fs-alert', test: 'upd-error', role: 'alert' }, failed),
         h(
@@ -551,14 +551,14 @@ export function mountSheets(ctx, bar) {
           picked && needs && button(needs === 'allow' ? 'Allow saving and update the app' : 'Choose your file and update the app in it', { class: best, test: 'upd-home', disabled: busy || verdict === 'older', onclick: () => goHome(needs) }),
           picked && why && button('Download a copy with this app', { class: needs ? 'pf-btn' : best, test: 'upd-copy', icon: 'download', disabled: busy || shut || verdict === 'older', onclick: copy }),
           picked && !why && button('Update the app in ' + closedName(now.fileName || 'the file'), { class: best, test: 'upd-go', disabled: busy, onclick: go }),
-          button('Check now', { class: 'pf-btn', test: 'upd-check', icon: 'sync', disabled: busy, onclick: ask }),
+          !info.none && button('Check now', { class: 'pf-btn', test: 'upd-check', icon: 'sync', disabled: busy, onclick: ask }),
         ),
         (why || picked) && h('p', { class: 'pf-fs-text pf-fs-dim pf-set-note', test: 'upd-after' }, !why ? 'Afterwards this page asks to be reloaded: the new app starts with the reload.' : needs && (picked || now.state === 'linked') ? updateNeedsWords(now) : shut ? why : why + ' A downloaded copy can carry the newer app and this workspace: use it in place of the old file.'),
       )
       fill(choose, filePick(picked ? 'Choose another file\u2026' : 'Choose a ' + APP.name + ' file\u2026', { test: 'upd-file', accept: '.html,.htm,text/html', icon: 'folder', quiet: true, onFile }))
     }
 
-    return { kids: [state, h('label', { class: 'pf-check pf-set-check' }, auto, h('span', null, 'Look for a new version twice a day. This asks github.com and sends nothing about your work.')), from], draw }
+    return { kids: [state, !updates.info.none && h('label', { class: 'pf-check pf-set-check' }, auto, h('span', null, 'Look for a new version twice a day. This asks github.com and sends nothing about your work.')), from], draw }
   }
 
   return { merge, updater, historyPage }

@@ -1,5 +1,5 @@
 {
- "version": "2026.12.38",
+ "version": "2026.12.39",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -58,7 +58,7 @@
   "src/platform/services.js": "92943538d9aeee37d31d1b25e22c81d04b05239a5ef313868f97d1bb9e4c2991",
   "src/platform/snapshots.js": "328a590381f819adcbf58d9a9a4a82918bbc63f861b21d76c581b01c6e32d324",
   "src/platform/stores.js": "3ac555b4a6f2e77c8b3b47299a0746b5718286ea47a1dccc82025b295769997d",
-  "src/platform/updates.js": "b6a921201aef2ed7977a9cc1b1ee3f6ce3fd4ee012e7d0bfec004f1b92df382a",
+  "src/platform/updates.js": "3d3679efe3cced6299337fc471e44aa365f9ccbfa823317bf2e1be31643f77c6",
   "src/shell/accents.js": "ad2e7c83f3de847d90bf683120732daee031bb22f5fe434030a9a4cad586bee2",
   "src/shell/actions-file.js": "86debb3649f9d2d09fab6fc44cdbd704ac61cc9f8cc94552aeb45fffff00fe6c",
   "src/shell/calendar.js": "b07591be80c8575ab3ac735e97bf10ce3bb0d845c3d60350eeae6576c31f527f",
@@ -72,7 +72,7 @@
   "src/shell/filebar.js": "ded1e25a1f4c43ff6be6bbc8971c9c5d12508ac45e4f558d49a08fe44598031e",
   "src/shell/filecloud.js": "90a172c950b21814d3406f1b06e0fc090990d6d3fe708f5d80fd2cbddbd307b9",
   "src/shell/filemenu.js": "6d7b2c523bf1e8b80dafe3fb92eee4a37c8c40592ed8fd52d740015efb92401a",
-  "src/shell/filesheets.js": "2e2e03e0cbfe576d081a851b88340297a94e7beb054a635ceda8e02ad4881b83",
+  "src/shell/filesheets.js": "e37d9d1d51ea86002003a899694aeeff34b052f8e45acf71f7b5655ba9cc6bcb",
   "src/shell/filewords.js": "db583842bc74b37378d3221f6127517a8e68381d4b33e7a882a2581425106a35",
   "src/shell/finder.js": "6c597aa779d70b75a6bcd5ed141f6d482a62670f6cb1edc3cc3606b8c23f7546",
   "src/shell/forms.js": "f6ecd9d6ccf1d37b7fa10e47d3f356c8f51886085758c0abbcc56e01d54e9016",
@@ -105,7 +105,7 @@
   "tests/lib/server.mjs": "02c518b2a8e56ca4ad662f66440fa76d63fb92d74c7a26017ab464d58dc35b92",
   "tests/lib/source-audit.mjs": "9c584ed976d5ae856386ec031e3f291f7863bfede21519d8fb03f2ed93ac70c4",
   "tests/lib/stores.mjs": "1cb5632eaa16569b445725f2aa078800c1bbaa4b732caa07ce8773c686c7421f",
-  "tests/skeleton/browser/file.test.mjs": "a62d2be8bc3ec61a3a36b73121367ef69f4512ff3a128c2690dbdd388b65f47f",
+  "tests/skeleton/browser/file.test.mjs": "cd42af94624d4580f85c79719f4d9f088a6cb83bde5f7a8df5d32c66853c346e",
   "tests/skeleton/browser/frame.test.mjs": "2d2a600d13fca918b9f9852f08167763329830e3e682e67dcfc3737a92c6d191",
   "tests/skeleton/unit/app.test.mjs": "1860e8cc3e591d81a8cdda3c020bd417458835a2fae8902b431ba549141a7753",
   "tools/build.mjs": "3a8b8e5a0644e8a9814f4f9a820fb14758ed5ff5e34b9935b1f479cedb651628",

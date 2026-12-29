@@ -52,7 +52,9 @@ export function createUpdates({ current, changed }) {
       // asked again next time
     }
   }
+  /** What was found out last. Every file of this app shares that memory, so an app without a place for releases must not use it. */
   function parse(text) {
+    if (UPDATE_REPO === null) return { at: 0, version: null }
     try {
       const value = JSON.parse(text)
       return { at: Number(value.at) || 0, version: versionOf('v' + value.version) }

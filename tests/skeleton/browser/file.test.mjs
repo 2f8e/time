@@ -94,6 +94,21 @@ const updates = async () => {
   page.errors.length = 0
 }
 
-await Promise.all([saves, refuses, updates].map((run) => run().catch((err) => t.ok(false, run.name + ': ran to the end', String(err.stack || err)))))
+/** What another file of this app found out about its releases is in the storage they share. An app that names no place for its own has no use for it. */
+const releases = async () => {
+  const page = await b.open({ name: 'releases.html' })
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ at: Date.now(), version: '9999.1.1' })), APP.family + ':' + (APP.app === null ? '' : APP.app + ':') + 'update')
+  await page.reload()
+  await page.evaluate(() => window.planfile.whenReady)
+  await toSettings(page, 'about')
+  const there = (name) => page.locator('[data-test="' + name + '"]:visible').count()
+  await page.locator('[data-test="upd-latest"]').waitFor()
+  const has = APP.repo === null ? 0 : 1
+  t.eq([await page.evaluate(() => window.planfile.updates.info.newer), await there('upd-get'), await there('upd-check'), await there('upd-auto')], [has === 1, has, has, has], has ? 'a version that was found is offered' : 'without a place for releases none is offered, and nothing asks for one')
+  t.eq(await there('upd-file'), 1, 'and a newer app can be taken out of a file')
+  page.errors.length = 0
+}
+
+await Promise.all([saves, refuses, updates, releases].map((run) => run().catch((err) => t.ok(false, run.name + ': ran to the end', String(err.stack || err)))))
 await b.close()
 t.done()

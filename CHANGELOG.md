@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.9
+
+Not released yet.
+
+- **Entries of one day without a time of day** stand in the order you wrote them in.
+- "About and updates" no longer offers a version it cannot fetch.
+
 ## 2026.12.8
 
 Not released yet.
