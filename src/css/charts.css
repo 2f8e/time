@@ -14,7 +14,7 @@
 }
 button.pf-figure { cursor: pointer; transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
 button.pf-figure:hover { background: linear-gradient(var(--pf-hover), var(--pf-hover)), var(--pf-panel); transform: translateY(-2px); }
-.pf-figure-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pf-figure-words { flex: 1; align-self: flex-start; min-width: 0; display: flex; flex-direction: column; }
 .pf-figure-label { color: var(--pf-muted); font-size: 13px; }
 .pf-figure-value { font: 620 27px/36px var(--pf-font); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pf-figure-line { color: var(--pf-muted); font-size: 13px; }

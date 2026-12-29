@@ -160,6 +160,7 @@
 .pf-record-head[data-mark] > .pf-up { grid-column: 1 / -1; justify-self: start; }
 .pf-record-head[data-mark] > .pf-page-title:not(.pf-quiet-title) { grid-column: 1 / -1; }
 .pf-record-head[data-mark] > :is(.pf-record-name, .pf-record-line) { grid-column: 2; }
+.pf-record-head[data-mark]:has(> .pf-record-mark[hidden]) { display: block; }
 .pf-record-mark { grid-column: 1; grid-row: 2 / span 2; align-self: start; padding: 0; border: 0; border-radius: 17px; background: none; cursor: pointer; transition: transform 0.16s; }
 .pf-record-mark:disabled { cursor: default; }
 .pf-record-mark:hover:not(:disabled) { transform: scale(1.05); }

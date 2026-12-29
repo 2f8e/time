@@ -1,5 +1,5 @@
 {
- "version": "2026.12.32",
+ "version": "2026.12.33",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -32,13 +32,13 @@
   "src/core/store.js": "86085cf6b97c67a6fdac14e383456c2e9af0137f3a025d8ed6a5aeea7a93c060",
   "src/core/upgrade.js": "fa65b058fbd0ab6738568830ce54e1c13875385916797c40f0eef7eef0a764aa",
   "src/css/base.css": "a0b6ecf5c6d78e087082b91c40f02c177e440cb15cc23eb0502d4b8460f46adc",
-  "src/css/charts.css": "0669288ff8780e5d9b90af7eed695d30f5987acc9b0329ca6d8d9ff9923c8a7b",
+  "src/css/charts.css": "6cee4803bec2cdf87e916f1b87726a85aea681ca3b20c1158e5f9a67e8247d1d",
   "src/css/filemenu.css": "d8aee8b36ff1577676be4767c92dd3c59b64d1476ec66e4ee1daf9f76880ab93",
   "src/css/font.css": "632e8d933db2ec75163b6823107a9f62048c93af1875156d2f81cd151972992f",
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "cf2440d420c685928232939acebbc80fe704ad16c272cdf1ddaf01fc2a32f69b",
+  "src/css/pieces.css": "8447b36ac5fd16cadbddc370d4008e2113fca52c633e61279f8821574518f396",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
