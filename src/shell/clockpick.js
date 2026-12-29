@@ -6,8 +6,9 @@ import { button, h } from './dom.js'
 
 const DAY = 1440
 const two = (n) => String(n).padStart(2, '0')
-/** Minutes after midnight as "9:05". */
-export const clockWords = (minute) => Math.floor(minute / 60) + ':' + two(minute % 60)
+/** Minutes after midnight as "09:05", and a length as "1:30". */
+export const clockWords = (minute) => two(Math.floor(minute / 60)) + ':' + two(minute % 60)
+const lengthWords = (minutes) => Math.floor(minutes / 60) + ':' + two(minutes % 60)
 /** The time of day at `ms` on this device, in minutes after midnight. */
 const minuteAt = (ms) => new Date(ms).getHours() * 60 + new Date(ms).getMinutes()
 /** When a clock on the wall shows `minute` on `day`. */
@@ -151,7 +152,7 @@ export function stretchPick(ctx, { read, show, stretch, lengths = [15, 30, 45, 6
       } })
       const wrong = h('p', { class: 'pf-field-wrong pf-clock-wrong', test: test + '-wrong', role: 'alert' })
       const go = button('', { class: 'pf-btn pf-primary', test: test + '-set', onclick: () => choose(text()) })
-      const chips = lengths.map((n) => button(n < 60 ? n + ' min' : clockWords(n) + ' h', { class: 'pf-btn', test: test + '-quick', 'aria-pressed': String(had.minutes === n), onclick: () => choose(clockWords(n)) }))
+      const chips = lengths.map((n) => button(n < 60 ? n + ' min' : lengthWords(n) + ' h', { class: 'pf-btn', test: test + '-quick', 'aria-pressed': String(had.minutes === n), onclick: () => choose(lengthWords(n)) }))
       function paint() {
         for (const id of ['from', 'till']) {
           tabs[id].textContent = (id === 'from' ? 'From ' : 'To ') + clockWords(ends[id])

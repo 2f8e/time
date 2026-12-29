@@ -244,7 +244,7 @@ const stories = {
     await cell('time-day-pick-day', days[2]).tap()
     await settled(page)
     await T('time-length-pick').tap()
-    t.eq(await T('time-length-pick-from').textContent(), 'From 9:00', 'and its clock when it began')
+    t.eq(await T('time-length-pick-from').textContent(), 'From 09:00', 'and its clock when it began')
     await quick('time-length', '45 min').tap()
     await settled(page)
     const [then] = await entries(page)

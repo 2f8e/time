@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.6
+
+Not released yet.
+
+- The clock to choose from marks the length that stands in the field, and writes times as the rest of the app does.
+
 ## 2026.12.5
 
 Not released yet.

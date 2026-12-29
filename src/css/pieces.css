@@ -164,6 +164,7 @@
 .pf-clock-label { padding: 0 2px 2px; color: var(--pf-muted); font: 600 11px/16px var(--pf-font); }
 .pf-clock-lengths { display: grid; grid-template-columns: repeat(4, 1fr); }
 .pf-clock-lengths > .pf-btn { padding: 0 4px; font-size: 13px; }
+.pf-clock-lengths > .pf-btn[aria-pressed="true"] { background: var(--pf-primary); color: var(--pf-on-primary); }
 .pf-clock-likely { display: grid; grid-template-columns: 1fr 1fr; }
 .pf-clock-ends { display: grid; grid-template-columns: 1fr 1fr; }
 .pf-clock-wrong { margin: 0; }
@@ -218,5 +219,5 @@
 }
 @media (forced-colors: active) {
   .pf-app .pf-items, .pf-app .pf-card, .pf-app .pf-notice, .pf-app .pf-steps-bar, .pf-app .pf-state, .pf-app .pf-pick-list { border: 1px solid CanvasText; }
-  .pf-app .pf-seg-btn[aria-pressed="true"], .pf-app .pf-seg-btn[aria-checked="true"], .pf-app .pf-step[aria-current], .pf-app .pf-pick-row[aria-selected="true"], .pf-app .pf-cal-day[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pf-app .pf-seg-btn[aria-pressed="true"], .pf-app .pf-seg-btn[aria-checked="true"], .pf-app .pf-step[aria-current], .pf-app .pf-pick-row[aria-selected="true"], .pf-app .pf-cal-day[aria-pressed="true"], .pf-app .pf-clock-lengths > .pf-btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
