@@ -70,6 +70,15 @@ export function spanWords(first, last, today) {
   const from = shortDay(first) + (first.slice(0, 4) === last.slice(0, 4) ? '' : ', ' + first.slice(0, 4))
   return from + ' \u2013 ' + (first.slice(0, 7) === last.slice(0, 7) ? String(parse(last)[2]) : shortDay(last)) + year
 }
+/** A piece of time as overTime() of time-report.js cuts it, in words: `short` below a drawing, `name` where there is room. */
+export function pieceWords(unit, first, last, today) {
+  const [y, m] = parse(first)
+  if (unit === 'day') return { short: weekdayWords(first), name: pastWords(first, today) }
+  if (unit === 'week') return { short: shortDay(first), name: spanWords(first, last, today) }
+  if (unit === 'month') return { short: cap(MONTHS[m - 1]), name: cap(MONTHS[m - 1]) + ' ' + y }
+  if (unit === 'quarter') return { short: 'Q' + Math.ceil(m / 3), name: 'Q' + Math.ceil(m / 3) + ' ' + y }
+  return { short: String(y), name: String(y) }
+}
 
 const cleaned = (text) => String(text).trim().toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ')
 const named = (list, part) => (part.length < 3 ? -1 : list.findIndex((one) => one.startsWith(part)))

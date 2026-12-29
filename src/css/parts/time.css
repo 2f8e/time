@@ -53,6 +53,8 @@
 }
 /* ---- what is looked at ---- */
 .tm-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; }
+/* ---- figures and a drawing above a table ---- */
+.tm-above { display: contents; }
 /* ---- the week ---- */
 .tm-week-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tm-week-span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; font-size: 16px; line-height: 24px; }
@@ -74,25 +76,35 @@
 .tm-table .tm-day { align-items: flex-end; height: 40px; padding: 0 8px; }
 .tm-day[data-today] { color: var(--pf-accent); }
 .tm-day[aria-current] { background: var(--pf-accent-soft); color: var(--pf-accent); }
-.tm-row-name { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 14px/18px var(--pf-font); text-align: left; }
+.tm-row-name { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 14px/18px var(--pf-font); text-align: left; }
 button.tm-row-name { cursor: pointer; }
 button.tm-row-name:hover { background: var(--pf-hover); }
-.tm-row-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-row-name > .tm-dim { font-weight: 400; font-size: 12px; line-height: 16px; }
+.tm-row-words { display: flex; flex-direction: column; min-width: 0; }
+.tm-row-words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-row-words > .tm-dim { font-weight: 400; font-size: 12px; line-height: 16px; }
 .tm-cell { width: 100%; height: 40px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 14px/20px var(--pf-font); font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; }
 .tm-cell:hover:not(:disabled) { background: var(--pf-hover); }
 .tm-cell[data-empty] { color: var(--pf-muted); font-weight: 400; }
 .tm-cell:disabled { visibility: hidden; }
-.tm-table td[data-on] > .tm-cell:not([data-empty]) { background: var(--pf-accent-soft); color: var(--pf-accent); font-weight: 600; }
+.tm-cell:not([data-empty]) { background: color-mix(in oklab, var(--pf-ink, var(--pf-draw-gray)) 14%, transparent); font-weight: 600; }
+.tm-cell:hover:not(:disabled, [data-empty]) { background: color-mix(in oklab, var(--pf-ink, var(--pf-draw-gray)) 24%, transparent); }
+.tm-table td[data-on] > .tm-cell:not([data-empty]) { box-shadow: inset 0 0 0 1.5px var(--pf-ink, var(--pf-draw-gray)); }
 @container (max-width: 640px) {
   .tm-filter { grid-template-columns: 1fr 1fr; }
   .tm-week-span { flex: 1; flex-direction: column; justify-content: center; }
   .tm-table-box { display: none; }
+  .tm-week-figures, .tm-drawn { order: 1; } /* on a small screen the days and the table come first */
   .tm-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 12px; background: var(--pf-surface); box-shadow: var(--pf-shadow-card); }
   .tm-strip > .tm-day { min-height: 64px; padding: 4px 0; font-weight: 500; }
   .tm-strip .tm-day-date { font-size: 16px; line-height: 20px; font-weight: 600; }
   .tm-strip .tm-day-sum { color: var(--pf-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
   .tm-strip > .tm-day[aria-current] > .tm-day-sum { color: inherit; }
+}
+@container (min-width: 641px) {
+  .tm-week-bar:has(+ .tm-week-figures:not([hidden])) .tm-week-span > .tm-dim { display: none; } /* it stands right below */
+}
+@container (max-width: 420px) {
+  .pf-list[data-test="report"] .pf-tcell[data-col="share"] { display: none; } /* there is no bar here, and little room */
 }
 @media (pointer: coarse) {
   .tm-timer-open { height: 40px; }

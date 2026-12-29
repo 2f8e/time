@@ -2,13 +2,13 @@
    without anything that is pressed. The page is drawn in the light theme, and lists are whole. */
 @media print {
   .pf-app { position: static; display: block; overflow: visible; background: none; }
-  .pf-app .pf-screen, .pf-app .pf-body, .pf-app .pf-column, .pf-app .pf-main, .pf-app .pf-page { display: block; height: auto; padding: 0; overflow: visible; background: none; mask-image: none; }
+  .pf-app .pf-screen, .pf-app .pf-body, .pf-app .pf-column, .pf-app .pf-main, .pf-app .pf-page { display: block; height: auto; margin: 0; padding: 0; overflow: visible; background: none; mask-image: none; }
   .pf-app .pf-page-in > * { animation: none; }
   .pf-app .pf-sided::before { display: none; }
   .pf-app .pf-top, .pf-app .pf-side, .pf-app .pf-views, .pf-app .pf-banners, .pf-app .pf-layers { display: none; }
   .pf-app .pf-page-in { max-width: none; padding: 0; gap: 12px; }
   .pf-app .pf-page-actions, .pf-app .pf-filters, .pf-app .pf-item-act, .pf-app .pf-item > .pf-icon-btn, .pf-app .pf-none-actions, .pf-app .pf-notice, .pf-app .pf-no-print { display: none; }
-  .pf-app .pf-items, .pf-app .pf-card, .pf-app .pf-item { border-radius: 0; background: none; box-shadow: none; }
+  .pf-app .pf-items, .pf-app .pf-card, .pf-app .pf-figure, .pf-app .pf-item { border-radius: 0; background: none; box-shadow: none; }
   .pf-app .pf-item { min-height: 0; padding: 4px 0; break-inside: avoid; }
   .pf-app .pf-group-head { margin: 0 0 4px; break-after: avoid; }
   .pf-app .pf-list-foot { padding: 4px 0; font-weight: 600; }

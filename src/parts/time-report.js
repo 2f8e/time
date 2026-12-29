@@ -1,5 +1,6 @@
 // Time added up, and as a CSV file (time-app-spec, sections 5, 8 and 9). Pure.
 import { dayOf, dayOfEntry, isRunning, oddities, secondsOf, worthOf } from './time-count.js'
+import { addDays, daysBetween, monthOf, weekOf } from './time-days.js'
 import { clock, hours, plainMoney } from './time-words.js'
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
@@ -64,6 +65,44 @@ export function addUp(entries, by) {
   }
   const order = by === 'day' ? (a, b) => byText(a.key, b.key) : (a, b) => byText(a.name.toLowerCase(), b.name.toLowerCase()) || byText(a.key, b.key)
   return { groups: Array.from(groups.values()).sort(order), total, running: entries.filter((one) => one.running).length }
+}
+
+const MOST = 30 // years: a day that was typed wrong is no reason to draw a thousand of them
+const monthNo = (day) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1
+/**
+ * How it went from the day `first` to `last`, both included (null: from the first entry, to the last), cut into pieces few
+ * enough to be drawn: { unit: 'day', 'week', 'month', 'quarter' or 'year', marks: [{ first, last, seconds, billable }] }.
+ * `week`: the weekday a week begins with. What still runs is left out.
+ */
+export function overTime(entries, first, last, week = 0) {
+  const done = entries.filter((one) => !one.running && one.day)
+  const days = done.map((one) => one.day).sort()
+  const from = first || days[0]
+  const until = last || days[days.length - 1]
+  if (!done.length || from > until) return { unit: 'day', marks: [] }
+  const months = monthNo(until) - monthNo(from) + 1
+  const many = daysBetween(from, until) + 1
+  const unit = many <= 14 ? 'day' : many <= 42 ? 'week' : months <= 13 ? 'month' : months <= 39 ? 'quarter' : 'year'
+  if (months > MOST * 12) return { unit, marks: [] }
+  const ends = {
+    day: (day) => day,
+    week: (day) => weekOf(day, week)[6],
+    month: (day) => monthOf(day)[1],
+    quarter: (day) => monthOf(day, 2 - (monthNo(day) % 3))[1],
+    year: (day) => day.slice(0, 4) + '-12-31',
+  }
+  const marks = []
+  for (let at = from; at <= until; at = addDays(marks[marks.length - 1].last, 1)) {
+    const end = ends[unit](at)
+    marks.push({ first: at, last: end < until ? end : until, seconds: 0, billable: 0 })
+  }
+  for (const one of done) {
+    const mark = marks.find((each) => one.day >= each.first && one.day <= each.last)
+    if (!mark) continue
+    mark.seconds += one.seconds
+    if (one.billable) mark.billable += one.seconds
+  }
+  return { unit, marks }
 }
 
 const counts = new WeakMap() // store → { version, of }: counted once for each state of the workspace, since lists ask for every project

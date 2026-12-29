@@ -97,7 +97,7 @@ What an app with more than a page or two is laid out with. All of it is optional
 - **`moved: { '<old>': '<new>' }`**, optional, for an app that is laid out anew: addresses that were kept somewhere still lead there.
 - **`start`** is the address the app opens with. Without it, it is the page that was looked at last.
 - **New:** `make: [{ id, label, icon, can, run(ctx, about) }]` puts a button "New" into the bar, on every page, and the key `n`. `about` is the record on show: what is new belongs to it where it can.
-- **Search:** `find: { <type>: { fields, title, line, path, more, all, icon } }` puts the field into the bar, and the key `/`. It finds the pages of the app as well.
+- **Search:** `find: { <type>: { fields, title, line, path, more, all, icon, mark } }` puts the field into the bar, and the key `/`. `mark(ctx, record)` is the mark of what it is about, `{ text, colour }`, in the place of the icon. It finds the pages of the app as well, and those of Settings: a tab can have `words` for it, as a view has.
 
 ### Colours
 

@@ -4,13 +4,15 @@
 //   make: [{ id, label, icon, can(ctx), run(ctx, about) }]
 //       what "New" offers. `about` is the record whose page is on show, { type, id }, or null: a new thing that can belong
 //       to it does. can(), optional: whether it is offered
-//   find: { <type>: { fields: ['name', …], title(ctx, rec), line(ctx, rec), path(ctx, rec), open(ctx, rec), all(ctx) } }
+//   find: { <type>: { fields: ['name', …], title(ctx, rec), line(ctx, rec), path(ctx, rec), open(ctx, rec), all(ctx), mark(ctx, rec) } }
 //       which records are searched, by which fields. title() (default: the first field) and line() are what is shown,
 //       path() is where it leads (default: the page of the record), open(), optional, is done when it
 //       is there (a record without a page has a window), and more(ctx, rec), optional, is more text to look
-//       in. Pages and views are found by their names, and by the words in their `words`
+//       in. mark(), optional, is { text, colour } as tile() of pieces.js takes it, or null. Pages, views and the pages of
+//       Settings are found by their names, and by the words in their `words`
 import { TYPE_WORDS } from '../core/registry.js'
 import { button, fill, h, icon } from './dom.js'
+import { tile } from './pieces.js'
 import { menuItem } from './popover.js'
 
 const EACH = 8 // so many of a kind are shown until somebody asks for more
@@ -67,6 +69,15 @@ export function mountFinder(ctx, app) {
     }
     return out.sort((a, b) => b.rank - a.rank)
   }
+  /** The pages of Settings that answer to `words`. They open over the page that is on show. */
+  function settingsFor(words) {
+    const out = []
+    for (const tab of ctx.tabs || []) {
+      const got = Math.max(rank(words, tab.label), rank(words, tab.words) && 1)
+      if (got) out.push({ rank: got, id: tab.id, title: tab.label, line: tab.group, icon: tab.icon, open: () => ctx.hooks.openSettings(tab.id) })
+    }
+    return out.sort((a, b) => b.rank - a.rank)
+  }
   function recordsFor(type, words) {
     const spec = find[type]
     const out = []
@@ -74,7 +85,7 @@ export function mountFinder(ctx, app) {
       const title = spec.title ? spec.title(ctx, rec) : store.value(rec, spec.fields[0])
       const text = [title, ...spec.fields.map((field) => store.value(rec, field)), spec.more ? spec.more(ctx, rec) : ''].filter(Boolean).join(' ')
       const got = Math.max(rank(words, title), rank(words, text) && 1)
-      if (got) out.push({ rank: got, id: rec.id, title: title || 'No name', line: spec.line ? spec.line(ctx, rec) : '', path: spec.path ? spec.path(ctx, rec) : type + '/' + rec.id, open: spec.open && (() => spec.open(ctx, rec)) })
+      if (got) out.push({ rank: got, id: rec.id, title: title || 'No name', line: spec.line ? spec.line(ctx, rec) : '', path: spec.path ? spec.path(ctx, rec) : type + '/' + rec.id, open: spec.open && (() => spec.open(ctx, rec)), mark: spec.mark ? spec.mark(ctx, rec) : null })
     }
     return out.sort((a, b) => b.rank - a.rank)
   }
@@ -94,10 +105,15 @@ export function mountFinder(ctx, app) {
       else top.focus()
     } })
     let shut = () => {}
+    const markOf = (one) => {
+      const made = tile('small')
+      made.paint(one.mark)
+      return made.el
+    }
     const row = (one, glyph) =>
       h('button', { type: 'button', class: 'pf-find-row', test: 'find-row', id: one.id, onclick: () => {
         shut()
-        ctx.go(one.path)
+        if (one.path) ctx.go(one.path)
         if (one.open) one.open()
       }, onkeydown: (event) => {
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -105,7 +121,7 @@ export function mountFinder(ctx, app) {
         const all = Array.from(list.querySelectorAll('[data-test="find-row"]'))
         const next = all.indexOf(event.currentTarget) + (event.key === 'ArrowDown' ? 1 : -1)
         ;(next < 0 ? input : all[Math.min(next, all.length - 1)]).focus()
-      } }, glyph && icon(glyph), h('span', { class: 'pf-find-title' }, one.title), h('span', { class: 'pf-find-line' }, one.line))
+      } }, one.mark ? markOf(one) : glyph && icon(glyph), h('span', { class: 'pf-find-title' }, one.title), h('span', { class: 'pf-find-line' }, one.line))
     const group = (id, name, all, glyph) => {
       if (!all.length) return null
       const some = more.has(id) ? all : all.slice(0, EACH)
@@ -118,8 +134,8 @@ export function mountFinder(ctx, app) {
     }
     function draw() {
       const words = wordsOf(input.value)
-      if (!words.length) return void fill(list, h('p', { class: 'pf-find-hint', test: 'find-hint' }, 'Searches ' + Object.keys(find).map((type) => TYPE_WORDS[type].many).join(', ') + ', and the pages of the app.'))
-      const groups = [...Object.keys(find).map((type) => group(type, TYPE_WORDS[type].many, recordsFor(type, words), find[type].icon)), group('pages', 'pages', placesFor(words))].filter(Boolean)
+      if (!words.length) return void fill(list, h('p', { class: 'pf-find-hint', test: 'find-hint' }, 'Searches ' + Object.keys(find).map((type) => TYPE_WORDS[type].many).join(', ') + ', the pages of the app and its settings.'))
+      const groups = [...Object.keys(find).map((type) => group(type, TYPE_WORDS[type].many, recordsFor(type, words), find[type].icon)), group('pages', 'pages', placesFor(words)), group('settings', 'settings', settingsFor(words))].filter(Boolean)
       fill(list, groups.length ? groups : h('p', { class: 'pf-find-hint', test: 'find-none', role: 'status' }, 'Nothing has \u201c' + input.value.trim() + '\u201d in it.'))
     }
     layers.sheet(

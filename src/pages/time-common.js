@@ -12,11 +12,13 @@
 //   timeOpenCard(id)      show the card an entry was spent on. Without it, only the name of the card is there
 import { TYPE_WORDS } from '../core/registry.js'
 import { dayOf, FORGOTTEN, overlaps, twins } from '../parts/time-count.js'
+import { colourOf } from '../parts/time-colour.js'
 import { beenWords, readPast } from '../parts/time-days.js'
 import { entryView } from '../parts/time-report.js'
 import { amount, clock, hours, readAmount, readLength, readMoment } from '../parts/time-words.js'
 import { dayPick } from '../shell/calendar.js'
 import { momentPick, stretchPick } from '../shell/clockpick.js'
+import { initials } from '../shell/pieces.js'
 
 const ws = (ctx, field) => {
   const rec = ctx.store.get('ws')
@@ -154,6 +156,11 @@ export function bookedAt(ctx, { project, customer, task }) {
 
 // ---- entries ----
 
+/** The letters of a project on its colour, as tile() of pieces.js takes it. One that is gone, or none, has no colour. */
+export function projectMark(ctx, id, name) {
+  const rec = id && ctx.store.get(id)
+  return { text: initials(name) || '\u2013', colour: rec ? colourOf(ctx.store, rec) : null }
+}
 export const projectWords = (one) => (one.projectName || 'No project') + (one.gone ? ' (deleted)' : '')
 /** "Website \u00b7 Writing" */
 export const placeWords = (one) => [projectWords(one), one.taskName || one.cardTitle].filter(Boolean).join(' \u00b7 ')
@@ -173,6 +180,15 @@ export function oddOnes(ctx, list) {
     else if (one.day === null) out.set(one.id, { word: 'Has no day', tone: 'warn' })
   }
   return out
+}
+/** What `list` of entries comes to, for figureRow: `worked` is the line below the first. What still runs is not in it. */
+export function sumFigures(ctx, { seconds, billable, worth }, worked, values) {
+  const part = seconds ? Math.round((billable / seconds) * 100) : 0
+  return [
+    { id: 'worked', label: 'Worked', value: hours(seconds) + ' h', line: worked, values },
+    { id: 'billable', label: 'Billable', value: hours(billable) + ' h', line: !seconds ? 'nothing yet' : billable === seconds ? 'all of it' : billable === 0 ? 'none of it' : Math.min(99, Math.max(1, part)) + '% of it' },
+    ...(worth > 0 ? [{ id: 'worth', label: 'Worth', value: amount(worth, currencyOf(ctx)), line: 'where an hour has a price' }] : []),
+  ]
 }
 export const heldAt = (ctx, id) => (ctx.hooks.timeHeld && ctx.hooks.timeHeld(id)) || null
 export const viewOf = (ctx, id) => (ctx.store.get(id) ? entryView(ctx.store, ctx.store.get(id), ctx.now()) : null)

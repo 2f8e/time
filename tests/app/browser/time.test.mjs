@@ -21,6 +21,7 @@ const go = async (page, path) => {
 }
 const where = (page) => page.evaluate(() => window.__ctx.where().path)
 const texts = (page, name) => page.locator(q(name) + ':visible').allTextContents()
+const figures = (page) => page.locator(q('figure')).evaluateAll((all) => all.map((el) => ['label', 'value', 'line'].map((name) => el.querySelector('[data-test="figure-' + name + '"]').textContent)))
 const focus = (page) => page.evaluate(() => { const el = document.activeElement; return [el.getAttribute('data-test'), el.getAttribute('data-id')] })
 /** Records made in the page. `make(t, day, at)`: day(-1) is yesterday, at(-2) the instant two hours ago. → what it returns */
 const seed = async (page, make, arg) => {
@@ -100,7 +101,7 @@ const stories = {
         const main = document.querySelector('.pf-page')
         main.scrollTop = main.scrollHeight
         await new Promise((done) => setTimeout(done, 100))
-        const el = Array.from(main.querySelectorAll('button, label.pf-btn')).filter((one) => one.getClientRects().length).pop()
+        const el = Array.from(main.querySelectorAll('button, label.pf-btn')).filter((one) => one.getClientRects().length).sort((a, b) => a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom).pop() // the lowest: on a phone a drawing stands below the table
         const box = el.getBoundingClientRect()
         return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) && document.scrollingElement.scrollWidth <= innerWidth && main.scrollWidth <= main.clientWidth + 1
       })
@@ -162,6 +163,7 @@ const stories = {
     t.eq([await where(page), await T('week-row').count(), await T('week-total').textContent()], ['time/week', 2, '1:30'], 'the table has the projects of these weeks')
     await T('cell').nth(7).focus() // Website, today
     t.eq(await T('cell').nth(7).textContent(), '1:30', 'with the time of each day')
+    t.eq([await T('week-lead').textContent(), await figures(page), await T('week-project').locator('.pf-tile').allTextContents()], ['All of it on Website.', [['Worked', '1:30 h', '0:10 h the week before'], ['Billable', '1:30 h', 'all of it'], ['Worth', '$135', 'where an hour has a price']], ['BO', 'WE']], 'above it stands what it comes to, and each project has its mark')
     await press(page, 'ArrowRight')
     const [name, id] = await focus(page)
     t.eq([name, id === await T('cell').nth(8).getAttribute('data-id')], ['cell', true], 'the arrows go from field to field')
@@ -362,7 +364,14 @@ const stories = {
     await T('view-time-report').click()
     await settled(page)
     t.eq([await texts(page, 'row-title'), await texts(page, 'row-amount'), await T('report-foot').textContent()], [['Relaunch', 'Website'], ['2:00', '2:00'], 'Total 4:00 h \u00b7 3:30 h billable \u00b7 $135'], 'this month is added up by project')
-    t.eq([(await texts(page, 'row-facts'))[0], (await T('report-lead').textContent()).endsWith('1 timer that still runs is left out.')], ['$200 fixed, $100 an hour so far', true], 'a fixed price says what an hour comes to, and what runs is left out, and said')
+    t.eq([(await texts(page, 'row-line'))[0], (await T('report-lead').textContent()).endsWith('1 timer that still runs is left out.')], ['$200 fixed, $100 an hour so far', true], 'a fixed price says what an hour comes to, and what runs is left out, and said')
+    const cell = (row, name) => T('row').nth(row).locator('[data-col="' + name + '"] .pf-tcell-words').textContent()
+    t.eq([await figures(page), await cell(1, 'share'), await cell(1, 'billable'), await cell(1, 'worth'), await T('row').nth(1).locator('.pf-tile').textContent()], [[['Worked', '4:00 h', 'on one day'], ['Billable', '3:30 h', '88% of it'], ['Worth', '$135', 'where an hour has a price']], '50%', '1:30', '$135', 'WE'], 'the sums stand above, and each row says its part of them')
+    await T('report-by-amount').click()
+    await settled(page)
+    t.eq(await T('report-by-amount').getAttribute('aria-label'), 'Time, sorted downwards', 'a press on a heading sorts by it')
+    await T('report-by-amount').click()
+    await T('report-by-amount').click()
     await T('report-period').click()
     await page.keyboard.type('All')
     await press(page, 'Enter')
@@ -397,6 +406,52 @@ const stories = {
     await settled(page)
     t.eq(await T('report-foot').textContent().then((words) => words.startsWith('Total 5:00 h')), true, 'and leads back to everything')
     t.eq(page.errors, [], 'no error in the console')
+  },
+
+  'the report by day, and the entries as a table': async () => {
+    const page = await open()
+    const T = on(page)
+    const today = await seed(page, (tx, day) => {
+      const web = tx.create('project', { name: 'Website', customer: tx.create('customer', { name: 'Smith' }), rate: 9000 })
+      for (const [n, minutes, note] of [[0, 60, 'Start page'], [-1, 30, 'Fixes'], [-2, 120, 'Photos'], [-2, 15, 'Call']]) tx.create('time', { project: web, projectName: 'Website', day: day(n), minutes, billable: note !== 'Call', rate: 9000, note })
+      return day(0)
+    })
+    await page.evaluate(([first, last]) => window.__ctx.state.set({ 'time:report': { period: 'days', first, last }, 'time:entries': { period: 'days', first, last } }), await page.evaluate(() => [-2, 0].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })))
+    await go(page, 'time/report')
+    t.eq(await T('chart-mark').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label').replace(/^.*?: /, ''))), ['Billable 2:00 h, Not billable 0:15 h', 'Billable 0:30 h, Not billable 0:00 h', 'Billable 1:00 h, Not billable 0:00 h'], 'a drawing shows how it went, and each part of it says its numbers')
+    await T('chart-mark').last().focus()
+    await press(page, 'Enter')
+    t.eq(await where(page), 'time/week/' + today, 'a day leads to its week')
+    await go(page, 'time/entries')
+    const whats = () => page.locator('[data-test="row-cell"][data-col="what"] .pf-tcell-words').allTextContents()
+    t.eq([await whats(), await texts(page, 'row-line'), await T('group-title').count()], [['Start page', 'Fixes', 'Call', 'Photos'], Array(4).fill('Smith'), 3], 'the entries stand below their days, with what was done')
+    t.eq(await T('row').nth(2).locator('[data-col="worth"] .pf-tcell-words').textContent(), 'not billable', 'and what each is worth')
+    await T('entries-by-amount').click()
+    await settled(page)
+    const when = await page.locator('[data-test="row-cell"][data-col="when"] .pf-tcell-words').allTextContents()
+    t.eq([await whats(), when.every((words) => /^\w{3}, \w{3} \d+/.test(words))], [['Photos', 'Start page', 'Fixes', 'Call'], true], 'sorted, the longest stands first, and each row says its day itself')
+    await T('entries-by-amount').click()
+    await T('entries-by-amount').click()
+    await seed(page, (tx, day) => Array.from({ length: 8 }, (_, i) => tx.create('time', { projectName: 'Books', day: day(0), minutes: 5 + i, note: 'Page ' + i })) && null)
+    await T('entries-search').fill('phot')
+    await settled(page)
+    t.eq([await whats(), await T('entries-foot').textContent()], [['Photos'], '1 of 12'], 'a field finds them by what was done')
+    t.eq(page.errors, [], 'no error in the console')
+    await page.close()
+  },
+
+  'before there is any time': async () => {
+    const page = await open(phoneSize)
+    const T = on(page)
+    for (const [path, name] of [['time/week', 'week'], ['time/entries', 'entries'], ['time/report', 'report']]) {
+      await go(page, path)
+      t.eq([await T('none').textContent().then((words) => words.startsWith('No time yet')), await T('none-start').isVisible(), await T('none-add').isVisible(), await T(name + '-filter').isVisible(), await T('figure').count(), await page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)], [true, true, true, false, 0, true], name + ' says how to begin, and asks nothing')
+    }
+    t.eq([await T('report-print').isVisible(), await T('report-csv').isVisible()], [false, false], 'and there is nothing to print')
+    await T('none-start').tap()
+    await T('start-timer').waitFor()
+    t.eq(page.errors, [], 'no error in the console')
+    await page.close()
   },
 
   'the work on a project': async () => {

@@ -133,7 +133,8 @@ function makeRow(ctx, columns) {
  *              stands last), else by its words; `down`: the greatest first. `before`: a word that goes with it on a small screen,
  *              where there are no headings, "due". `wide`: it is only there where there is much room. `sorts: false`: it is no
  *              heading to press. While the list is sorted its groups are one: what is greatest of all stands first
- *   read(picked)  → { groups: [{ id, title, sum, rows }], foot, counts: { <filter id>: { <option id>: number } } }. `picked` is { <filter id>: <option id> }. A row is
+ *   read(picked, sorted)  → { groups: [{ id, title, sum, rows }], foot, counts: { <filter id>: { <option id>: number } } }. `picked` is { <filter id>: <option id> }, `sorted` the id
+ *              of the column it is sorted by, or null: what the title of a group said has to stand in the row then. A row is
  *              { id, title, mark: { text, colour } (tile of pieces.js), line, facts: [words] or cells, by, words (also found), state: { word, tone }, amount, done, path or open(), act: { label, run },
  *              tick: { on, label, run } (ticked off where it stands, in the place of the mark),
  *              menu() → rows of a menu }. A group without a title has none; one without rows is left out
@@ -272,7 +273,8 @@ export function createList(ctx, spec) {
   function paint() {
     const picked = Object.fromEntries(filters.map((filter) => [filter.id, valueOf(filter)]))
     for (const btn of bar.querySelectorAll('[data-filter]')) btn.setAttribute('aria-pressed', String(picked[btn.getAttribute('data-filter')] === btn.getAttribute('data-option')))
-    const got = spec.read(picked)
+    const by = sortNow()
+    const got = spec.read(picked, by && by.column.id)
     const many = got.groups.reduce((sum, group) => sum + group.rows.length, 0)
     const looks = !!find && find.value.trim() !== ''
     for (const at of bar.querySelectorAll('[data-count]')) {

@@ -1,26 +1,37 @@
 // The views "Entries" and "Report" of Time: the same time, once line by line and once added up, for the days, the customer
-// and the project that are chosen above the list. (A part that other apps use unchanged: time-common.js says what that
+// and the project that are chosen above the table. (A part that other apps use unchanged: time-common.js says what that
 // means.)
-import { addDays, beenWords, monthOf, pastWords, spanWords, weekOf } from '../parts/time-days.js'
-import { addUp, csvOf, doneWords, entriesOf, standing } from '../parts/time-report.js'
+import { colourOf } from '../parts/time-colour.js'
+import { addDays, beenWords, monthOf, pastWords, pieceWords, spanWords, weekOf } from '../parts/time-days.js'
+import { addUp, csvOf, doneWords, entriesOf, overTime, standing } from '../parts/time-report.js'
 import { amount, hours } from '../parts/time-words.js'
+import { columnChart, figureRow } from '../shell/charts.js'
 import { h } from '../shell/dom.js'
 import { openForm } from '../shell/forms.js'
 import { listPage } from '../shell/listpage.js'
 import { pickButton } from '../shell/picker.js'
-import { cap, count, currencyOf, customerOf, customerOptions, customerWord, heldAt, longerThan, oddOnes, pastSmart, projectWords, todayOf, weekStartOf, whenWords } from './time-common.js'
+import { cap, count, currencyOf, customerOf, customerOptions, customerWord, heldAt, longerThan, oddOnes, pastSmart, projectMark, projectWords, sumFigures, todayOf, weekStartOf, whenWords } from './time-common.js'
 import { deleteTime, goOn, newTime, newTimer, onceMore, openTime, stopIt } from './time-make.js'
 
-/** The row of an entry, the same wherever entries are listed. `odd`: what oddOnes() found. `place`: say which project. `dated`: say which day. */
-export function entryRow(ctx, one, odd, { place = true, dated = false } = {}) {
+/**
+ * The row of an entry, the same wherever entries are listed. `odd`: what oddOnes() found. `place`: say which project.
+ * `dated`: say which day. `table`: the list has the columns of ENTRY_COLUMNS.
+ */
+export function entryRow(ctx, one, odd, { place = true, dated = false, table = false } = {}) {
   const what = [one.taskName, doneWords(one)].filter(Boolean).join(' \u2013 ')
   const held = heldAt(ctx, one.id)
   const firm = !!held && held.firm
+  const day = dated && !one.running && one.day && beenWords(one.day, todayOf(ctx))
   return {
     id: one.id,
     title: place ? projectWords(one) : what || 'Time',
-    line: place ? what : '',
-    facts: [dated && !one.running && one.day && beenWords(one.day, todayOf(ctx)), whenWords(ctx, one), !one.billable && 'not billable', held && held.mark],
+    mark: place ? projectMark(ctx, one.project, one.projectName) : null,
+    line: table ? one.customerName : place ? what : '',
+    ...(table ? {
+      cells: { what, when: [day, whenWords(ctx, one)].filter(Boolean).join(', '), worth: [one.worth > 0 && amount(one.worth, currencyOf(ctx)), !one.billable && 'not billable', held && held.mark].filter(Boolean).join(' \u00b7 ') },
+      by: { when: one.start || one.day, worth: one.worth || null, amount: one.running ? null : one.seconds },
+    } : {}),
+    facts: [day, whenWords(ctx, one), !one.billable && 'not billable', held && held.mark],
     amount: one.running ? '' : hours(one.seconds),
     state: odd.get(one.id) || (one.running ? { word: 'Running', tone: 'good' } : null),
     open: () => openTime(ctx, one.id),
@@ -33,6 +44,7 @@ export function entryRow(ctx, one, odd, { place = true, dated = false } = {}) {
     ],
   }
 }
+const ENTRY_COLUMNS = [{ id: 'title', label: 'Project' }, { id: 'what', label: 'What' }, { id: 'when', label: 'When', down: true }, { id: 'worth', label: 'Worth', end: true, down: true }, { id: 'state', label: 'Look at' }, { id: 'amount', label: 'Time', down: true }]
 /** Those that run, as a group of a list. Two at once can only come from two devices. */
 export const runningGroup = (ctx, list, odd, how) => ({ id: 'running', title: list.length > 1 ? list.length + ' timers run at the same time' : 'Running', rows: list.map((one) => entryRow(ctx, one, odd, how)) })
 export const sumOf = (list) => list.reduce((sum, one) => sum + (one.running ? 0 : one.seconds), 0)
@@ -84,7 +96,10 @@ function timeFilter(ctx, name, usual) {
   ]
   return {
     el: h('div', { class: 'tm-filter pf-no-print', test: name + '-filter' }, all.map((one) => one.el)),
-    paint: () => all.forEach((one) => one.paint()),
+    paint() {
+      this.el.hidden = isNone(ctx)
+      all.forEach((one) => one.paint())
+    },
     range,
     entries() {
       const [first, last] = range()
@@ -96,21 +111,25 @@ function timeFilter(ctx, name, usual) {
     showAll: () => set({ period: 'all', customer: null, project: null, billable: null }),
   }
 }
+/** Whether there is no time at all, and what a page says then. */
+export const isNone = (ctx) => ctx.store.list('time').length === 0
+export const noTime = (ctx) => ({ title: 'No time yet', text: 'Start the timer when you begin to work, or add time afterwards.', actions: [{ label: 'Start timer', icon: 'play', test: 'none-start', run: () => newTimer(ctx) }, { label: 'Add time', test: 'none-add', run: () => newTime(ctx) }] })
 /** What an empty list says: that there is no time at all, or none of the kind that is chosen. */
-const nothing = (ctx, filter) => (ctx.store.list('time').length === 0
-  ? { title: 'No time yet', text: 'Start the timer when you begin to work, or add time afterwards.', actions: [{ label: 'Start timer', icon: 'play', test: 'none-start', run: () => newTimer(ctx) }, { label: 'Add time', test: 'none-add', run: () => newTime(ctx) }] }
+const nothing = (ctx, filter) => (isNone(ctx)
+  ? noTime(ctx)
   : { title: 'No time here', text: 'There is none for ' + filter.words() + '.', actions: [{ label: 'Show all time', test: 'none-all', run: filter.showAll }] })
 
 export function mountEntries(ctx) {
   const filter = timeFilter(ctx, 'entries', 'month')
   let list = []
   return listPage(ctx, {
-    test: 'entries', title: 'Entries',
-    lead: () => filter.words(),
+    test: 'entries', title: 'Entries', columns: ENTRY_COLUMNS, search: 'Search entries',
+    lead: () => (isNone(ctx) ? '' : filter.words()),
     action: { label: 'Add time', key: 'a', test: 'entries-add', run: () => newTime(ctx) },
     others: [{ label: 'Start timer', key: 's', icon: 'play', test: 'entries-start', run: () => newTimer(ctx) }],
-    above: filter.el, paintAbove: filter.paint,
-    read() {
+    above: filter.el, paintAbove: () => filter.paint(),
+    read(picked, sorted) {
+      const how = { table: true, dated: !!sorted } // sorted, no day stands above them any more
       list = filter.entries()
       const live = entriesOf(ctx.store, {}, ctx.now()).filter((one) => one.running).reverse() // whatever is chosen: "+1" leads here
       const done = list.filter((one) => !one.running).reverse()
@@ -122,7 +141,7 @@ export function mountEntries(ctx) {
         days.get(day).push(one)
       }
       return {
-        groups: [runningGroup(ctx, live, odd), ...Array.from(days, ([day, all]) => ({ id: day || 'none', title: day ? pastWords(day, todayOf(ctx)) : 'Without a day', sum: hours(sumOf(all)) + ' h', rows: all.map((one) => entryRow(ctx, one, odd)) }))],
+        groups: [runningGroup(ctx, live, odd, how), ...Array.from(days, ([day, all]) => ({ id: day || 'none', title: day ? pastWords(day, todayOf(ctx)) : 'Without a day', sum: hours(sumOf(all)) + ' h', rows: all.map((one) => entryRow(ctx, one, odd, how)) }))],
         foot: done.length ? 'Total ' + hours(sumOf(done)) + ' h' : live.length ? 'Nothing else for ' + filter.words() : '',
       }
     },
@@ -143,7 +162,33 @@ export function mountReport(ctx) {
   const { store, planfile } = ctx
   const filter = timeFilter(ctx, 'report', 'month')
   const cash = (cents) => amount(cents, currencyOf(ctx))
+  const figures = figureRow('report-figures')
+  const chart = columnChart({ test: 'report-chart', label: 'Hours, piece by piece', tick: (value) => Math.round(value * 10) / 10 + ' h' })
+  const drawing = h('section', { class: 'pf-card tm-drawn pf-no-print', test: 'report-drawn' }, h('header', { class: 'tm-card-head' }, h('h2', null, 'How it went')), chart.el)
+  const above = h('div', { class: 'tm-above' }, filter.el, figures.el, drawing)
   let left = 0
+  /** What is chosen, as figures and as a drawing. The table below has the same numbers. */
+  function paintAbove() {
+    filter.paint()
+    const entries = filter.entries()
+    const { total } = addUp(entries, 'project')
+    const days = new Set(entries.filter((one) => !one.running && one.day).map((one) => one.day)).size
+    figures.el.hidden = total.count === 0
+    figures.paint(total.count ? sumFigures(ctx, total, days === 1 ? 'on one day' : 'on ' + days + ' days') : [])
+    const { unit, marks } = overTime(entries, ...filter.range(), weekStartOf(ctx))
+    drawing.hidden = marks.length < 2 || total.count === 0
+    if (drawing.hidden) return
+    const both = total.billable < total.seconds
+    chart.paint({
+      sets: [{ name: 'Billable', colour: 0 }, ...(both ? [{ name: 'Not billable', colour: 'gray' }] : [])],
+      marks: marks.map((mark) => {
+        const words = pieceWords(unit, mark.first, mark.last, todayOf(ctx))
+        const parts = [mark.billable, ...(both ? [mark.seconds - mark.billable] : [])]
+        return { id: mark.first, name: words.name, short: marks.length <= 7 || unit === 'quarter' || unit === 'year' ? words.short : unit === 'day' ? String(Number(mark.first.slice(8))) : words.short.slice(0, 1), values: parts.map((seconds) => seconds / 3600), words: parts.map((seconds) => hours(seconds) + ' h'), ...(unit === 'day' || unit === 'week' ? { run: () => ctx.go('time/week/' + mark.first) } : {}) }
+      }),
+      rest: (marks.filter((mark) => mark.seconds > 0).pop() || marks[0]).first,
+    })
+  }
   function save() {
     const [first, last] = filter.range()
     const name = planfile.file.downloadText('Time ' + [first, last].filter(Boolean).join(' to ') + '.csv', csvOf(filter.entries(), currencyOf(ctx)), 'text/csv')
@@ -151,30 +196,36 @@ export function mountReport(ctx) {
   }
   const page = listPage(ctx, {
     test: 'report', title: 'Report',
-    lead: () => filter.words() + (left ? '. ' + cap(count(left, 'timer that still runs is', 'timers that still run are')) + ' left out.' : ''),
+    lead: () => (isNone(ctx) ? '' : filter.words()) + (left ? '. ' + cap(count(left, 'timer that still runs is', 'timers that still run are')) + ' left out.' : ''),
     others: [
-      { label: 'Print', icon: 'print', test: 'report-print', always: true, run: () => ctx.print() },
-      { label: 'Spreadsheet (CSV)', icon: 'download', test: 'report-csv', always: true, run: () => ctx.act('Download the time', save) },
+      { label: 'Print', icon: 'print', test: 'report-print', always: true, when: (rows) => rows.length > 0, run: () => ctx.print() },
+      { label: 'Spreadsheet (CSV)', icon: 'download', test: 'report-csv', always: true, when: (rows) => rows.length > 0, run: () => ctx.act('Download the time', save) },
     ],
-    above: filter.el, paintAbove: filter.paint,
+    above, paintAbove,
+    columns: [{ id: 'title', label: 'What' }, { id: 'share', label: 'Part', bar: true, down: true }, { id: 'billable', label: 'Billable', end: true, down: true, before: 'billable:' }, { id: 'worth', label: 'Worth', end: true, down: true }, { id: 'amount', label: 'Time', down: true }],
     filters: [{ id: 'by', label: 'Added up by', usual: 'project', options: [{ id: 'project', label: 'By project' }, { id: 'task', label: 'By task' }, { id: 'day', label: 'By day' }] }],
     read({ by }) {
       const entries = filter.entries()
       const sum = addUp(entries, by)
       left = sum.running
+      const { total } = sum
       const rows = sum.groups.map((one) => {
         const project = one.project ? store.get(one.project) : undefined
         const customer = project ? customerOf(store, project) : null
         return {
           id: 'sum ' + one.key,
           title: by === 'day' ? (one.key ? pastWords(one.key, todayOf(ctx)) : 'Without a day') : (one.name || 'No project') + (one.gone ? ' (deleted)' : ''),
-          line: customer ? store.value(customer, 'name') || '' : '',
-          facts: [one.worth > 0 && cash(one.worth), by === 'project' && fixedWords(ctx, one.project), one.billable < one.seconds && one.billable > 0 && hours(one.billable) + ' h billable', one.billable === 0 && 'not billable'],
+          mark: by === 'day' ? null : projectMark(ctx, one.project, one.name),
+          line: [customer && store.value(customer, 'name'), by === 'project' && fixedWords(ctx, one.project)].filter(Boolean).join(' \u00b7 '),
+          cells: {
+            share: { text: total.seconds ? Math.round((one.seconds / total.seconds) * 100) + '%' : '', part: total.seconds ? one.seconds / total.seconds : undefined, colour: project ? colourOf(store, project) : by === 'day' ? 0 : 'gray' },
+            billable: one.billable ? hours(one.billable) : 'none', worth: one.worth > 0 ? cash(one.worth) : '',
+          },
+          by: { title: by === 'day' ? one.key : one.name.toLowerCase(), share: one.seconds, billable: one.billable, worth: one.worth || null, amount: one.seconds },
           amount: hours(one.seconds),
           path: by === 'day' ? (one.key ? 'time/week/' + one.key : 'time/entries') : project ? 'project/' + project.id : 'time/entries',
         }
       })
-      const { total } = sum
       return { groups: [{ id: 'all', rows }], foot: total.count ? ['Total ' + hours(total.seconds) + ' h', total.billable < total.seconds && hours(total.billable) + ' h billable', total.worth > 0 && cash(total.worth)].filter(Boolean).join(' \u00b7 ') : '' }
     },
     empty: () => nothing(ctx, filter),

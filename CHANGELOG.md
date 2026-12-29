@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.8
+
+Not released yet.
+
+- **The week says what it comes to:** hours, how much of them is billable and what they are worth, beside the weeks before. Every project has its mark, and its hours stand in its colour.
+- **Entries are a table:** press a heading to sort by it, and type to find an entry by what was done.
+- **The report has a drawing** of how it went, by day, week, month or year, whatever fits the days you look at. A press on a day or a week leads there. Each project shows its part of the whole.
+- **Without any time yet,** the three pages say how to begin and ask nothing.
+- **Search finds the pages of Settings:** "currency" leads to where it is set.
+- A printed report is no longer cut off at the right edge.
+
 ## 2026.12.7
 
 Not released yet.

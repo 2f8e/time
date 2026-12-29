@@ -106,14 +106,14 @@ function trouble(ctx, tools) {
 
 /** The tabs of this browser come first, */
 export const FIRST_TABS = [
-  { id: 'general', group: BROWSER, label: 'General', icon: 'screen', note: 'Kept in this browser only.', page: general },
-  { id: 'connections', group: BROWSER, label: 'Connections', icon: 'cloud', note: 'What this page reaches over the network. The keys for it stay in this browser.', page: connectionsPage },
+  { id: 'general', group: BROWSER, label: 'General', icon: 'screen', words: 'theme dark light colours colors accent shortcuts keys', note: 'Kept in this browser only.', page: general },
+  { id: 'connections', group: BROWSER, label: 'Connections', icon: 'cloud', words: 'cloud storage sync dropbox google drive nextcloud s3 webdav keys sign in', note: 'What this page reaches over the network. The keys for it stay in this browser.', page: connectionsPage },
 ]
-/** then those of the workspace: its name with the rows the app adds, whatever else the app has, its history, */
-export const workspaceTab = (more) => ({ id: 'workspace', group: WORKSPACE, label: 'Workspace', icon: 'board', note: IN_FILE, page: workspace(more) })
-export const HISTORY_TAB = { id: 'history', group: WORKSPACE, label: 'History', icon: 'history', note: 'Earlier copies of this workspace, and what was replaced when two copies were joined.', badge: (env) => (env.journal ? String(env.journal) : ''), page: (ctx, tools) => ctx.hooks.historyPage(tools) }
+/** then those of the workspace: its name with the rows the app adds (`words`: what else Search finds it by), whatever else the app has, its history, */
+export const workspaceTab = (more, words = '') => ({ id: 'workspace', group: WORKSPACE, label: 'Workspace', icon: 'board', words: ('name rename ' + words).trim(), note: IN_FILE, page: workspace(more) })
+export const HISTORY_TAB = { id: 'history', group: WORKSPACE, label: 'History', icon: 'history', words: 'snapshots backup restore earlier copies conflicts journal', note: 'Earlier copies of this workspace, and what was replaced when two copies were joined.', badge: (env) => (env.journal ? String(env.journal) : ''), page: (ctx, tools) => ctx.hooks.historyPage(tools) }
 /** and those about the app. */
 export const LAST_TABS = [
-  { id: 'about', group: APP.name, label: 'About and updates', icon: 'info', note: APP.name + ' is one HTML file that holds the app and your work.', badge: (env) => (env.update && env.update.newer ? env.update.version : ''), page: about },
-  { id: 'trouble', group: APP.name, label: 'Troubleshooting', icon: 'pulse', note: 'For when something looks wrong.', badge: (env) => (misfits(env) ? String(misfits(env)) : ''), page: trouble },
+  { id: 'about', group: APP.name, label: 'About and updates', icon: 'info', words: 'version new release license font', note: APP.name + ' is one HTML file that holds the app and your work.', badge: (env) => (env.update && env.update.newer ? env.update.version : ''), page: about },
+  { id: 'trouble', group: APP.name, label: 'Troubleshooting', icon: 'pulse', words: 'diagnostics problems help broken repair', note: 'For when something looks wrong.', badge: (env) => (misfits(env) ? String(misfits(env)) : ''), page: trouble },
 ]

@@ -2,8 +2,8 @@
 import { at, storeAt } from '../lib.mjs'
 import { suite } from '../../lib/assert.mjs'
 import { addProject, logTime, startTimer } from '../../../src/parts/time-actions.js'
-import { addDays, agoWords, beenWords, dayWords, daysBetween, dueWords, monthOf, pastWords, readDue, readPast, spanWords, weekOf } from '../../../src/parts/time-days.js'
-import { entriesOf, spent, weekTable } from '../../../src/parts/time-report.js'
+import { addDays, agoWords, beenWords, dayWords, daysBetween, dueWords, monthOf, pastWords, pieceWords, readDue, readPast, spanWords, weekOf } from '../../../src/parts/time-days.js'
+import { entriesOf, overTime, spent, weekTable } from '../../../src/parts/time-report.js'
 import { amount, readAmount } from '../../../src/parts/time-words.js'
 import { momentSmart, pastSmart, spentSmart } from '../../../src/pages/time-common.js'
 
@@ -52,6 +52,23 @@ t.eq([table.days, table.total], [[0, 7200, 900, 0, 0, 0, 0], 8100], 'and the sum
 t.eq([spent(s).get(shop), spent(s).get(design), spent(s).get(idle)], [43200, 5400, undefined], 'what was spent on a project and on a task')
 logTime(s, { project: idle, day: '2027-01-12', minutes: 1 })
 t.eq(spent(s).get(idle), 60, 'follows every change')
+
+// ---- how it went, piece by piece ----
+{
+  const one = (day, seconds = 3600, more = {}) => ({ day, seconds, billable: true, running: false, ...more })
+  const shape = (entries, first, last, week) => {
+    const got = overTime(entries, first, last, week)
+    return [got.unit, got.marks.map((mark) => [mark.first, mark.last, mark.seconds, mark.billable])]
+  }
+  t.eq(shape([one('2027-01-11'), one('2027-01-11', 1800, { billable: false }), one('2027-01-12', 60, { running: true })], '2027-01-10', '2027-01-12'), ['day', [['2027-01-10', '2027-01-10', 0, 0], ['2027-01-11', '2027-01-11', 5400, 3600], ['2027-01-12', '2027-01-12', 0, 0]]], 'a few days day by day, those without time as well; what runs is left out')
+  t.eq(shape([one('2027-01-31')], '2027-01-01', '2027-01-31', 1), ['week', [['2027-01-01', '2027-01-03', 0, 0], ['2027-01-04', '2027-01-10', 0, 0], ['2027-01-11', '2027-01-17', 0, 0], ['2027-01-18', '2027-01-24', 0, 0], ['2027-01-25', '2027-01-31', 3600, 3600]]], 'a month by weeks, cut where the month begins and ends')
+  t.eq([overTime([one('2027-02-28')], '2027-01-01', '2027-12-31')].map(({ unit, marks }) => [unit, marks.length, marks[1].last, marks[1].seconds]), [['month', 12, '2027-02-28', 3600]], 'a year by months')
+  t.eq([overTime([one('2025-02-28'), one('2027-01-02')], null, null)].map(({ unit, marks }) => [unit, marks.length, marks[0].first, marks[0].last, marks[8].seconds]), [['quarter', 9, '2025-02-28', '2025-03-31', 3600]], 'without limits, from the first entry to the last')
+  t.eq([overTime([one('2020-02-28'), one('2027-01-02')], null, null)].map(({ unit, marks }) => [unit, marks.length]), [['year', 8]], 'many years by years')
+  t.eq([overTime([], null, null), overTime([one('0001-01-01'), one('2027-01-02')], null, null), overTime([one(null)], null, null)].map(({ marks }) => marks), [[], [], []], 'nothing to draw without a day, or when a day in the file is absurd')
+  t.eq(['2027-01-01', '2026-12-24', '2028-02-29'].map((day) => ['week', 'month', 'quarter', 'year'].map((unit) => pieceWords(unit, day, day, TODAY).short)), [['Jan 1', 'Jan', 'Q1', '2027'], ['Dec 24', 'Dec', 'Q4', '2026'], ['Feb 29', 'Feb', 'Q1', '2028']], 'each has a short name')
+  t.eq([pieceWords('day', '2027-01-11', '2027-01-11', TODAY), pieceWords('week', '2027-01-04', '2027-01-10', TODAY).name, pieceWords('month', '2026-12-01', '2026-12-31', TODAY).name, pieceWords('quarter', '2027-01-01', '2027-03-31', TODAY).name], [{ short: 'Mon', name: 'Mon, Jan 11' }, 'Jan 4 \u2013 10', 'Dec 2026', 'Q1 2027'], 'and a long one')
+}
 
 // ---- amounts ----
 t.eq([amount(480000), amount(9050), amount(480000, 'EUR'), amount(1200, 'CAD')], ['$4,800', '$90.50', '\u20ac4,800', 'CA$12'], 'amounts are short')

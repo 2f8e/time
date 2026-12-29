@@ -1,12 +1,13 @@
 // The screen of Time (docs/PARTS.md). The files time-*.js are its screens as other apps have them too.
 import { entryView } from '../parts/time-report.js'
+import { beenWords } from '../parts/time-days.js'
 import { hours } from '../parts/time-words.js'
 import { mountDiagnostics } from '../shell/diagnostics.js'
 import { FIRST_TABS, HISTORY_TAB, LAST_TABS, workspaceTab } from '../shell/settingspages.js'
 import { newCustomer, newProject, openCustomer } from './make.js'
 import { mountProject } from './project.js'
 import { mountCustomers, mountDone, mountOpen } from './projects.js'
-import { customerOf, customerWord, placeWords } from './time-common.js'
+import { customerOf, customerWord, placeWords, projectMark, todayOf } from './time-common.js'
 import { mountEntries, mountReport } from './time-lists.js'
 import { newTime, newTimer, openTime } from './time-make.js'
 import { timeSettings } from './time-settings.js'
@@ -38,12 +39,12 @@ export const SCREEN = {
     { id: 'customer', label: customerWord(), icon: 'user', run: newCustomer },
   ],
   find: {
-    project: { icon: 'folder', fields: ['name'], line: (ctx, rec) => (customerOf(ctx.store, rec) ? ctx.store.value(customerOf(ctx.store, rec), 'name') || '' : '') },
+    project: { icon: 'folder', fields: ['name'], mark: (ctx, rec) => projectMark(ctx, rec.id, ctx.store.value(rec, 'name')), line: (ctx, rec) => (customerOf(ctx.store, rec) ? ctx.store.value(customerOf(ctx.store, rec), 'name') || '' : '') },
     customer: { icon: 'user', fields: ['name'], path: () => 'projects/customers', open: (ctx, rec) => openCustomer(ctx, rec.id) },
     task: { icon: 'check', fields: ['name'], line: (ctx, rec) => ctx.store.value(ctx.store.get(rec.project), 'name') || '', path: (ctx, rec) => 'project/' + rec.project },
-    time: { icon: 'clock', fields: ['note', 'projectName', 'taskName'], title: (ctx, rec) => ctx.store.value(rec, 'note') || placeWords(entryView(ctx.store, rec, ctx.now())), line: (ctx, rec) => [rec.day, hours(entryView(ctx.store, rec, ctx.now()).seconds) + ' h', placeWords(entryView(ctx.store, rec, ctx.now()))].filter(Boolean).join(' \u00b7 '), path: () => 'time/entries', open: (ctx, rec) => openTime(ctx, rec.id) },
+    time: { icon: 'clock', fields: ['note', 'projectName', 'taskName'], mark: (ctx, rec) => projectMark(ctx, rec.project, entryView(ctx.store, rec, ctx.now()).projectName), title: (ctx, rec) => ctx.store.value(rec, 'note') || placeWords(entryView(ctx.store, rec, ctx.now())), line: (ctx, rec) => [rec.day && beenWords(rec.day, todayOf(ctx)), hours(entryView(ctx.store, rec, ctx.now()).seconds) + ' h', placeWords(entryView(ctx.store, rec, ctx.now()))].filter(Boolean).join(' \u00b7 '), path: () => 'time/entries', open: (ctx, rec) => openTime(ctx, rec.id) },
   },
   features: [mountTimer],
-  tabs: [...FIRST_TABS, workspaceTab(timeSettings), HISTORY_TAB, ...LAST_TABS],
+  tabs: [...FIRST_TABS, workspaceTab(timeSettings, 'currency money week monday sunday timer forgotten'), HISTORY_TAB, ...LAST_TABS],
   diagnostics: mountDiagnostics,
 }
