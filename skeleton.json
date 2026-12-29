@@ -1,5 +1,5 @@
 {
- "version": "2026.12.30",
+ "version": "2026.12.31",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "b5b8f457117cb0589b9ab8a8b8bb8b91ef726b63ed832dae157f16aad2332666",
+  "src/css/pieces.css": "d3bb5dc20d170313832ca64fd07fd9d6fa59ebfaf18ab9767ae976ad767434cc",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
@@ -77,7 +77,7 @@
   "src/shell/forms.js": "f6ecd9d6ccf1d37b7fa10e47d3f356c8f51886085758c0abbcc56e01d54e9016",
   "src/shell/frame.js": "2c9621167a23782356ac6c84172276af2b28443bfae512acd77149a302853f0f",
   "src/shell/keys.js": "4caac6c57264ce2aa19f4ee15dd84eaa6e116bedd5bffc80e324d14c78b6ced1",
-  "src/shell/listpage.js": "275f0d1f8720b1eb082d3f1ebf54795726cc357be42a1b24c4e42f485736bace",
+  "src/shell/listpage.js": "8a2ef7205ab62ec52aae0279eaec75bb299beb33c14a10efc9b271184e2d6a5a",
   "src/shell/looks.js": "21e79cf007666bac5c15da543b7a160fac5536e87ceb6f15296239be779a0549",
   "src/shell/markdown.js": "9ed73c98fa18970566546d740306fd41b6f286020eba7050cc2dcec226b11016",
   "src/shell/picker.js": "c07e1f1dab38faf45674f3b23a0275a03fbc733e7937d351d9bf4f04b9e33ded",
@@ -106,7 +106,7 @@
   "tests/lib/stores.mjs": "1cb5632eaa16569b445725f2aa078800c1bbaa4b732caa07ce8773c686c7421f",
   "tests/skeleton/browser/file.test.mjs": "a62d2be8bc3ec61a3a36b73121367ef69f4512ff3a128c2690dbdd388b65f47f",
   "tests/skeleton/browser/frame.test.mjs": "2d2a600d13fca918b9f9852f08167763329830e3e682e67dcfc3737a92c6d191",
-  "tests/skeleton/unit/app.test.mjs": "36974b1f407f0d2acdcb8ca992cdc8b26c621fbe63d5200e88c5363ba54564df",
+  "tests/skeleton/unit/app.test.mjs": "1860e8cc3e591d81a8cdda3c020bd417458835a2fae8902b431ba549141a7753",
   "tools/build.mjs": "3a8b8e5a0644e8a9814f4f9a820fb14758ed5ff5e34b9935b1f479cedb651628",
   "tools/native/.gitignore": "b53ee26e6ff1da219b0563333a76d2c9ec19eec713d6ee54e11a1edacb0e9f3d",
   "tools/native/Cargo.lock": "aa68ccd25308a425aa81640bdf75132ff323086ae50fd6f69a571fbbd9b30031",

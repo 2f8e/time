@@ -117,6 +117,21 @@ t.eq((SCREEN.services || []).filter((one) => ['dropbox', 'drive', 'nextcloud', '
     }
   }
   t.ok(by.size > 50, 'the styles were read', by.size)
+  // Nor may a class that a part of the app has as its own get looks from the skeleton, with an attribute or on a small screen: it is another thing.
+  const looks = (part) => {
+    const all = new Map()
+    for (const name of names('src/css').filter((one) => one.startsWith('src/css/parts/') === part && one !== 'src/css/app.css')) {
+      for (const [, heads] of readFileSync(join(ROOT, name), 'utf8').replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{};]*)\{/g)) {
+        for (const head of heads.split(',')) {
+          const found = head.trim().match(part ? /^\.([\w-]+)$/ : /^\.([\w-]+)(?:\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?)*$/)
+          if (found) all.set(found[1], name)
+        }
+      }
+    }
+    return all
+  }
+  const [theirs, own] = [looks(false), looks(true)]
+  t.eq([...own].filter(([one]) => one !== 'pf-app' && theirs.has(one)).map(([one, name]) => one + ': ' + name + ', ' + theirs.get(one)), [], 'and none of the skeleton gives looks to a class of a part')
   t.eq([...by].filter(([, files]) => files.size > 1).map(([one, files]) => one + ': ' + [...files].join(', ')), [], 'no two files of styles declare the same class')
 }
 

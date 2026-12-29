@@ -43,10 +43,10 @@ const OWN = ['title', 'state', 'amount']
 
 /** What a table says about a row under one heading. A cell is words, or { text, tone, part, late }; `part`: 0 to 1, drawn as a bar. */
 function makeCell(column, at) {
-  const words = h('span', { class: 'pf-cell-words' })
+  const words = h('span', { class: 'pf-tcell-words' })
   const bar = column.bar && h('i')
   const track = bar && h('span', { class: 'pf-bar', 'aria-hidden': 'true' }, bar)
-  const el = h('span', { class: 'pf-cell', test: 'row-cell', 'data-col': column.id, 'data-at': at, 'data-wide': column.wide ? 'true' : null, 'data-end': column.end ? 'true' : null }, h('span', { class: 'pf-cell-name', 'data-kept': column.before ? 'true' : null }, (column.before || column.label) + ' '), words, track)
+  const el = h('span', { class: 'pf-tcell', test: 'row-cell', 'data-col': column.id, 'data-at': at, 'data-wide': column.wide ? 'true' : null, 'data-end': column.end ? 'true' : null }, h('span', { class: 'pf-tcell-name', 'data-kept': column.before ? 'true' : null }, (column.before || column.label) + ' '), words, track)
   return { el, paint(cell) {
     const now = cell && typeof cell === 'object' ? cell : { text: cell || '' }
     put(words, now.text || '')
@@ -72,7 +72,7 @@ function makeRow(ctx, columns) {
     if (now.open) now.open()
     else ctx.go(now.path)
   } }, title, line)
-  const below = cells.length > 0 && h('span', { class: 'pf-cell pf-cell-line', 'data-col': 'line' }) // on a small screen the line stands among the cells
+  const below = cells.length > 0 && h('span', { class: 'pf-tcell pf-tcell-line', 'data-col': 'line' }) // on a small screen the line stands among the cells
   const facts = h('span', { class: 'pf-item-facts', test: 'row-facts' }, below, cells.map((one) => one.made.el))
   const state = stateMark('row-state')
   const amount = h('span', { class: 'pf-item-amount', test: 'row-amount' })
