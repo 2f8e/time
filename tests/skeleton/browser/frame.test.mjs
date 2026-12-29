@@ -184,6 +184,17 @@ const scenarios = {
     await T(phone, 'viewtab-' + entry.id + '-' + view.id).tap()
     await settled(phone)
     t.eq(await where(phone), entry.id + '/' + view.id, 'with the views above the page')
+    const cut = () => phone.locator(q('views-' + entry.id) + ' .pf-view-btn > span:not(.pf-count)').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 0.5).map((el) => el.textContent))
+    const own = await cut()
+    await phone.evaluate((sel) => {
+      const nav = document.querySelector(sel)
+      for (const name of ['Overview', 'Invoices', 'Repeating', 'Expenses']) {
+        const more = nav.firstElementChild.cloneNode(true)
+        more.querySelector('span:not(.pf-count)').textContent = name
+        nav.append(more)
+      }
+    }, q('views-' + entry.id))
+    t.eq([own, await cut(), await phone.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth)], [[], [], true], 'no view has its name cut off, however many there are: they take a second row')
   },
 
   'New and Search': async () => {

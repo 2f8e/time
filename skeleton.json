@@ -1,5 +1,5 @@
 {
- "version": "2026.12.39",
+ "version": "2026.12.40",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -39,7 +39,7 @@
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
   "src/css/pieces.css": "ca238bcb384eb71a1513dad5e1ec68168a38f06476acf0656cea6b293b7568f1",
-  "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
+  "src/css/places.css": "90df708fc185ac2565f8689ec7bba42232c3d2abc89da89d04b3815ac65f714f",
   "src/css/print.css": "1ac3d443909dbcf99982792b2cb247287999e54d157cc809e7c078449929dec6",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
   "src/css/shell.css": "1ee4f035baeef298b48f0dab6aeff7247ef94f96f74e276217f54e3efa373e7a",
@@ -106,7 +106,7 @@
   "tests/lib/source-audit.mjs": "9c584ed976d5ae856386ec031e3f291f7863bfede21519d8fb03f2ed93ac70c4",
   "tests/lib/stores.mjs": "1cb5632eaa16569b445725f2aa078800c1bbaa4b732caa07ce8773c686c7421f",
   "tests/skeleton/browser/file.test.mjs": "cd42af94624d4580f85c79719f4d9f088a6cb83bde5f7a8df5d32c66853c346e",
-  "tests/skeleton/browser/frame.test.mjs": "2d2a600d13fca918b9f9852f08167763329830e3e682e67dcfc3737a92c6d191",
+  "tests/skeleton/browser/frame.test.mjs": "cb847054e5365edb574bc8287b9e40f2561b222fc10ea528d882706fa70889bd",
   "tests/skeleton/unit/app.test.mjs": "1860e8cc3e591d81a8cdda3c020bd417458835a2fae8902b431ba549141a7753",
   "tools/build.mjs": "3a8b8e5a0644e8a9814f4f9a820fb14758ed5ff5e34b9935b1f479cedb651628",
   "tools/native/.gitignore": "b53ee26e6ff1da219b0563333a76d2c9ec19eec713d6ee54e11a1edacb0e9f3d",

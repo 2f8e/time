@@ -85,8 +85,8 @@
   .pf-side .pf-page-btn:focus-visible { outline-color: var(--pf-focus); outline-offset: -2px; }
   .pf-body { padding-bottom: var(--pf-pages-h); }
   .pf-app:has(.pf-side) .pf-layers > .pf-toasts { bottom: calc(var(--pf-pages-h) + 8px); }
-  .pf-views { flex: none; display: flex; margin: 8px 8px 0; padding: 3px; border-radius: 13px; background: var(--pf-slot); }
-  .pf-views .pf-view-btn { flex: 1 1 auto; justify-content: center; gap: 5px; min-width: 0; height: 40px; padding: 0 6px; border-radius: 10px; }
+  .pf-views { flex: none; display: flex; flex-wrap: wrap; margin: 8px 8px 0; padding: 3px; border-radius: 13px; background: var(--pf-slot); }
+  .pf-views .pf-view-btn { flex: 1 0 auto; justify-content: center; gap: 5px; min-width: 0; max-width: 100%; height: 40px; padding: 0 6px; border-radius: 10px; }
   .pf-views .pf-view-btn > span:not(.pf-count) { flex: 0 1 auto; }
   .pf-views .pf-view-btn[aria-current] { background: var(--pf-surface); color: var(--pf-text); font-weight: 600; box-shadow: var(--pf-shadow-card); }
   /* What an app puts into the bar (a timer that runs) has a strip of its own here, above the pages. */
