@@ -98,7 +98,7 @@
 .pf-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pf-field-label { color: var(--pf-muted); font: 600 12px/16px var(--pf-font); }
 .pf-field-say { color: var(--pf-muted); font: 12px/16px var(--pf-font); }
-.pf-field-wrong, .pf-field:has(> [aria-invalid="true"]) > .pf-field-say { color: var(--pf-danger); font: 600 12px/16px var(--pf-font); }
+.pf-field-wrong, .pf-field:has(> [aria-invalid="true"], > .pf-field-with > [aria-invalid="true"]) > .pf-field-say { color: var(--pf-danger); font: 600 12px/16px var(--pf-font); }
 .pf-app .pf-input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--pf-danger); }
 .pf-form { display: flex; flex-direction: column; gap: 14px; }
 .pf-form-rest { display: flex; flex-direction: column; gap: 14px; }
@@ -126,6 +126,51 @@
 .pf-pick-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: 14px/20px var(--pf-font); text-align: left; cursor: pointer; }
 .pf-pick-btn > span:last-child { width: 100%; min-height: 36px; padding: 8px 10px; border-radius: var(--pf-r-ctl); background: var(--pf-field); box-shadow: inset 0 0 0 1px var(--pf-line-strong); overflow-wrap: anywhere; }
 .pf-pick-btn:disabled { cursor: default; }
+/* ---- a day or a time to choose (src/shell/calendar.js, clockpick.js) ---- */
+.pf-field-with { position: relative; display: block; min-width: 0; }
+.pf-field-with > .pf-input { padding-right: 38px; }
+.pf-app .pf-field-pick { position: absolute; top: 2px; right: 2px; color: var(--pf-muted); }
+.pf-app .pf-field-pick:hover:not(:disabled), .pf-app .pf-field-pick[aria-expanded="true"] { color: var(--pf-text); }
+.pf-pop.pf-cal { display: grid; gap: 8px; width: min(304px, calc(100vw - 16px)); padding: 10px; }
+.pf-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.pf-cal-title { flex: 1; min-width: 0; justify-content: center; font: 620 14px/20px var(--pf-font); text-align: center; }
+.pf-btn.pf-quiet.pf-cal-title { color: var(--pf-text); }
+.pf-cal-title > .pf-i { width: 16px; height: 16px; color: var(--pf-muted); }
+.pf-cal-title[aria-expanded="true"] > .pf-i { transform: rotate(180deg); }
+.pf-cal-page { overflow: hidden; margin: -2px; padding: 2px; }
+.pf-cal-week, .pf-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.pf-cal-week { padding: 2px 0 4px; color: var(--pf-muted); font: 600 11px/16px var(--pf-font); text-align: center; }
+.pf-cal-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.pf-cal-months > .pf-cal-day { height: 52px; }
+.pf-cal-day { position: relative; width: 100%; height: 36px; margin: 0; padding: 0; border: 0; border-radius: var(--pf-r-ctl); background: none; color: inherit; font: 500 14px/20px var(--pf-font); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.12s ease; }
+.pf-cal-day:hover:not(:disabled) { background: var(--pf-hover); }
+.pf-cal-day[data-other] { color: var(--pf-muted); font-weight: 400; }
+.pf-cal-day[aria-current] { font-weight: 700; }
+.pf-cal-day[aria-current]::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--pf-accent); }
+.pf-cal-day[aria-pressed="true"], .pf-cal-day[aria-pressed="true"]:hover:not(:disabled) { background: var(--pf-primary); color: var(--pf-on-primary); }
+.pf-cal-day[aria-pressed="true"]::after { background: currentColor; }
+.pf-cal-day:disabled { color: var(--pf-muted); opacity: 0.4; cursor: default; }
+.pf-app .pf-cal-day:focus-visible { outline-offset: -2px; }
+.pf-app .pf-cal-day[aria-pressed="true"]:focus-visible { outline-color: var(--pf-text); outline-offset: 1px; }
+.pf-cal-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-cal-foot > .pf-btn { flex: 1 0 auto; padding: 0 10px; }
+.pf-cal-end { display: flex; justify-content: flex-end; gap: 8px; }
+.pf-cal-end > .pf-primary { flex: 1; font-variant-numeric: tabular-nums; }
+.pf-clock { display: grid; gap: 6px; }
+.pf-clock-read { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pf-clock-time { min-width: 92px; font: 620 30px/36px var(--pf-font); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; }
+.pf-clock-grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+.pf-clock-grid > .pf-cal-day { height: 30px; }
+.pf-clock-label { padding: 0 2px 2px; color: var(--pf-muted); font: 600 11px/16px var(--pf-font); }
+.pf-clock-lengths { display: grid; grid-template-columns: repeat(4, 1fr); }
+.pf-clock-lengths > .pf-btn { padding: 0 4px; font-size: 13px; }
+.pf-clock-likely { display: grid; grid-template-columns: 1fr 1fr; }
+.pf-clock-ends { display: grid; grid-template-columns: 1fr 1fr; }
+.pf-clock-wrong { margin: 0; }
+.pf-cal-page[data-turn="1"] > .pf-cal-sheet { animation: pf-turn-on 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pf-cal-page[data-turn="-1"] > .pf-cal-sheet { animation: pf-turn-back 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes pf-turn-on { from { opacity: 0; transform: translateX(16px); } }
+@keyframes pf-turn-back { from { opacity: 0; transform: translateX(-16px); } }
 /* ---- small screens ---- */
 @container (max-width: 640px) {
   .pf-page-head { flex-wrap: wrap; gap: 8px 16px; }
@@ -168,8 +213,10 @@
 @media (pointer: coarse) {
   .pf-seg-btn, .pf-pick-row { min-height: 44px; }
   .pf-up { height: 40px; }
+  .pf-app .pf-field-pick { top: 0; right: 0; }
+  .pf-field-with > .pf-input { padding-right: 42px; }
 }
 @media (forced-colors: active) {
   .pf-app .pf-items, .pf-app .pf-card, .pf-app .pf-notice, .pf-app .pf-steps-bar, .pf-app .pf-state, .pf-app .pf-pick-list { border: 1px solid CanvasText; }
-  .pf-app .pf-seg-btn[aria-pressed="true"], .pf-app .pf-seg-btn[aria-checked="true"], .pf-app .pf-step[aria-current], .pf-app .pf-pick-row[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pf-app .pf-seg-btn[aria-pressed="true"], .pf-app .pf-seg-btn[aria-checked="true"], .pf-app .pf-step[aria-current], .pf-app .pf-pick-row[aria-selected="true"], .pf-app .pf-cal-day[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

@@ -1,5 +1,6 @@
 // The windows of an app (docs/PARTS.md, "Pieces"): openForm for something new, openFields for a record that has no page
 // of its own, openMessage to say something at length. What has a page is changed there (pieces.js). One field is enough to begin with: the rest is under "More" and can wait.
+import { withPick } from './calendar.js'
 import { button, fill, h } from './dom.js'
 import { sheetFrame } from './filesheets.js'
 import { createPicker } from './picker.js'
@@ -10,7 +11,9 @@ import { grow, keepGrown, recordField } from './pieces.js'
  *   test, title, intro
  *   fields     [{ id, label, kind, value, … }]. Kinds:
  *                text (the usual one) and long, with `placeholder`, `type`, `mode`
- *                smart  read(text) → { value } or { problem }, show(value): it says what it understood while somebody types
+ *                smart  read(text) → { value } or { problem }, show(value): it says what it understood while somebody types.
+ *                       `pick`: a button in it that opens something to choose from (dayPick of calendar.js, momentPick and
+ *                       stretchPick of clockpick.js). What is chosen is written into the field as show() writes it
  *                pick   the options of createPicker (picker.js). options(values) is told what the other fields hold;
  *                       `follows`: the id of a field; when that changes, what was picked here no longer holds
  *                choice options: [{ id, label }], one of a few, all in sight
@@ -84,7 +87,11 @@ export function openForm(ctx, opts) {
         : h('input', { class: 'pf-input', test, type: field.type || 'text', inputmode: field.mode, placeholder: field.placeholder, autocomplete: 'off', oninput: () => refresh(one) })
       one.input.value = first
       if (kind === 'long') keepGrown(one.input)
-      one.el = frame(one.input, say)
+      const chooser = field.pick && withPick(one.input, field.pick, { test, label: field.label, clear: !field.required, value: () => one.value(), put: (value) => {
+        one.input.value = value === null ? '' : field.show(value)
+        refresh(one)
+      } })
+      one.el = frame(chooser ? chooser.el : one.input, say)
       if (kind === 'smart') {
         const got = () => (one.input.value.trim() === '' ? { value: null } : field.read(one.input.value))
         one.value = () => (got().problem ? null : got().value)

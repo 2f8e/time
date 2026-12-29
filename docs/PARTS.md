@@ -121,6 +121,8 @@ What pages are put together from, so that a list is a list in every app. Each fi
 | `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole |
 | `src/shell/dom.js` | `drawing`: lines and shapes behind or between other things, given as numbers. What they mean stands in words beside them |
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
+| `src/shell/calendar.js` | `dayPick`: the calendar behind the button in a field for a day, given to the field as `pick`. No field for a day or a time is without one |
+| `src/shell/clockpick.js` | `momentPick`, `stretchPick`: the same for a moment that has passed, and for a length or from when to when |
 | `src/shell/sheet.js` | `drawSheet`, `pictureSheet`: a page to print, from a list of its texts and lines with their places in points. For a preview and for print, or as a JPEG |
 
 On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light, and without its buttons; `pf-no-print` leaves out what else has no use there. A text for another program is handed over with `planfile.file.downloadText()`. "Download a copy" holds everything there is; `copyNote` in `src/parts/app.js` can say where to find what is for somebody else.

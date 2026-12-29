@@ -14,7 +14,9 @@ import { TYPE_WORDS } from '../core/registry.js'
 import { dayOf, FORGOTTEN, overlaps, twins } from '../parts/time-count.js'
 import { beenWords, readPast } from '../parts/time-days.js'
 import { entryView } from '../parts/time-report.js'
-import { amount, clock, hours, readAmount, readLength } from '../parts/time-words.js'
+import { amount, clock, hours, readAmount, readLength, readMoment } from '../parts/time-words.js'
+import { dayPick } from '../shell/calendar.js'
+import { momentPick, stretchPick } from '../shell/clockpick.js'
 
 const ws = (ctx, field) => {
   const rec = ctx.store.get('ws')
@@ -33,8 +35,29 @@ export const customerWord = () => cap(TYPE_WORDS.customer.one)
 
 // ---- fields ----
 
-/** A day that has been, for openForm and recordField. */
-export const pastSmart = (ctx) => ({ placeholder: 'today, mon, jan 8\u2026', read: (text) => readPast(text, todayOf(ctx)), show: (day) => beenWords(day, todayOf(ctx)) })
+/** A day that has been, for openForm and recordField: typed, or chosen on a calendar. */
+export const pastSmart = (ctx) => ({
+  placeholder: 'today, mon, jan 8\u2026',
+  read: (text) => readPast(text, todayOf(ctx)),
+  show: (day) => beenWords(day, todayOf(ctx)),
+  pick: dayPick(ctx, { first: () => weekStartOf(ctx), quick: [{ label: 'Today', days: 0 }, { label: 'Yesterday', days: -1 }] }),
+})
+/** A moment that has passed. Its value is the instant. `since`: it lies after that. */
+export const momentSmart = (ctx, since = null) => {
+  const dayIn = (iso) => dayOf(Date.parse(iso))
+  // a time alone means the last time it was that late: where it could mean an earlier day as well, the day stands with it
+  const alone = (iso) => dayIn(iso) === todayOf(ctx) && (since === null || dayOf(since) === todayOf(ctx))
+  return {
+    placeholder: '9:00, 5:30pm\u2026',
+    read(text) {
+      const got = readMoment(text, ctx.now(), since)
+      return got.ok ? { value: new Date(got.at).toISOString() } : { problem: 'Not a time that fits: ' + got.reason + '.' }
+    },
+    show: (iso) => (alone(iso) ? '' : dayIn(iso) + ' ') + clock(iso),
+    said: (iso) => beenWords(dayIn(iso), todayOf(ctx)) + ', ' + clock(iso),
+    pick: momentPick(ctx, { since }),
+  }
+}
 export const moneySmart = (ctx) => ({ mode: 'decimal', read: readAmount, show: (cents) => amount(cents, currencyOf(ctx)) })
 /** A number of hours that something may take. */
 export const budgetSmart = (ctx) => ({
@@ -51,15 +74,20 @@ export function lengthOf(text, day) {
   return bare ? { ok: false, reason: 'is that minutes? Write \u201c' + String(text).trim() + 'm\u201d' } : readLength(text, day, 'h')
 }
 /** A length, or a stretch of the day. Its value is the text, since what it means depends on the day it is for. */
-export const spentSmart = (ctx) => ({
-  placeholder: '1:30, 45m, 9-10:30',
-  read(text) {
+export const spentSmart = (ctx) => {
+  const read = (text) => {
     const got = lengthOf(text, todayOf(ctx))
     if (got.ok) return { value: String(text).trim() }
     return { problem: /^is that|ends before/.test(got.reason) ? cap(got.reason) + '.' : 'Not a length. Try \u201c1:30\u201d, \u201c45m\u201d or \u201c9-10:30\u201d.' }
-  },
-  show: (text) => lengthWords(lengthOf(text, todayOf(ctx))),
-})
+  }
+  const show = (text) => lengthWords(lengthOf(text, todayOf(ctx)))
+  const minuteOf = (ms) => new Date(ms).getHours() * 60 + new Date(ms).getMinutes()
+  const stretch = (text) => {
+    const got = lengthOf(text, todayOf(ctx))
+    return !got.ok ? null : got.minutes ? { minutes: got.minutes } : { from: minuteOf(got.from), till: minuteOf(got.till) }
+  }
+  return { placeholder: '1:30, 45m, 9-10:30', read, show, pick: stretchPick(ctx, { read, show, stretch }) }
+}
 /** What was understood: "1:30 h", "9:00 to 10:30, 1:30 h". */
 export function lengthWords(got) {
   if (!got.ok) return ''

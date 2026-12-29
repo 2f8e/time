@@ -4,23 +4,13 @@
 import { changeDay, changeLength, changeStart, continueTime, logTime, rebook, removeTime, repeatTime, running, startTimer, stopTimers, useNewRate } from '../parts/time-actions.js'
 import { dayOf } from '../parts/time-count.js'
 import { beenWords } from '../parts/time-days.js'
-import { amount, clock, hours, readMoment } from '../parts/time-words.js'
+import { amount, clock, hours } from '../parts/time-words.js'
 import { h } from '../shell/dom.js'
 import { openFields, openForm, openMessage } from '../shell/forms.js'
 import { recordCheck, recordField } from '../shell/pieces.js'
 import { pickButton } from '../shell/picker.js'
-import { bookedAt, currencyOf, heldAt, lengthOf, lengthWords, longerThan, moneySmart, oddOnes, pastSmart, placeWords, projectOptions, projectWords, spentSmart, taskOptions, todayOf, viewOf, whereFields } from './time-common.js'
+import { bookedAt, currencyOf, heldAt, lengthOf, lengthWords, longerThan, momentSmart, moneySmart, oddOnes, pastSmart, placeWords, projectOptions, projectWords, spentSmart, taskOptions, todayOf, viewOf, whereFields } from './time-common.js'
 
-/** A moment that has passed. Its value is the instant. `since`: it lies after that. */
-const momentSmart = (ctx, since = null) => ({
-  placeholder: '9:00, 5:30pm\u2026',
-  read(text) {
-    const got = readMoment(text, ctx.now(), since)
-    return got.ok ? { value: new Date(got.at).toISOString() } : { problem: 'Not a time that fits: ' + got.reason + '.' }
-  },
-  show: (iso) => (dayOf(Date.parse(iso)) === todayOf(ctx) ? '' : dayOf(Date.parse(iso)) + ' ') + clock(iso),
-  said: (iso) => beenWords(dayOf(Date.parse(iso)), todayOf(ctx)) + ', ' + clock(iso),
-})
 /** What the timer that a new one ends had come to, for the toast. */
 const before = (ctx) => running(ctx.store, null).map((entry) => viewOf(ctx, entry.id))
 const stoppedWords = (all) => all.map((one) => '. ' + projectWords(one) + ' stopped after ' + hours(one.seconds) + ' h').join('')

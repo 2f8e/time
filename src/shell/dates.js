@@ -38,3 +38,40 @@ export function dueInfo(due, done, now) {
   const late = timed ? date.getTime() < now : days < 0
   return { state: done ? 'done' : late ? 'overdue' : days <= 1 ? 'soon' : 'later', date, timed, days }
 }
+
+// ---- days as YYYY-MM-DD, counted without a clock or a zone ----
+
+const parts = (day) => day.split('-').map(Number)
+const two = (n) => String(n).padStart(2, '0')
+/** The day with that year, month (from 1) and number; both may lie outside, and run on into the next or the last. */
+export function dayFrom(year, month, nth) {
+  const at = new Date(Date.UTC(year, month - 1, nth))
+  return String(at.getUTCFullYear()).padStart(4, '0') + '-' + two(at.getUTCMonth() + 1) + '-' + two(at.getUTCDate())
+}
+/** The day it is on this device at `ms`. */
+export function dayAt(ms) {
+  const at = new Date(ms)
+  return String(at.getFullYear()).padStart(4, '0') + '-' + two(at.getMonth() + 1) + '-' + two(at.getDate())
+}
+/** `n` days after `day`. */
+export function dayPlus(day, n) {
+  const [y, m, d] = parts(day)
+  return dayFrom(y, m, d + n)
+}
+/** `n` months after `day`: the same number, or the last day of a month that is shorter. */
+export function monthPlus(day, n) {
+  const [y, m, d] = parts(day)
+  const last = parts(dayFrom(y, m + n + 1, 0))[2]
+  return dayFrom(y, m + n, Math.min(d, last))
+}
+/** The weekday, 0 for Sunday. */
+export function weekdayOf(day) {
+  const [y, m, d] = parts(day)
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+}
+/** The 42 days a calendar shows for the month of `day`: six weeks that begin with the weekday `first`. */
+export function monthGrid(day, first = 0) {
+  const begin = day.slice(0, 8) + '01'
+  const from = dayPlus(begin, -((weekdayOf(begin) - first + 7) % 7))
+  return Array.from({ length: 42 }, (_, n) => dayPlus(from, n))
+}

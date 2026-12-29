@@ -1,5 +1,6 @@
 // What the pages of an app are put together from (docs/PARTS.md, "Pieces"): a state, an empty place, a notice, and
 // fields that change a record in place. Lists, record pages, windows with fields and the picker have files of their own.
+import { withPick } from './calendar.js'
 import { button, fill, h, icon, tint } from './dom.js'
 
 export const TONES = Object.freeze(['plain', 'info', 'good', 'warn', 'bad'])
@@ -109,6 +110,8 @@ export function keepGrown(el) {
  *   value, save  for what is worked out from several fields: value(rec) → what is shown, save(value) keeps it, as one
  *               step of undo with a label. `field` then only names it
  *   type, mode  the type and inputmode of the input
+ *   pick        with read: a button in the field that opens something to choose from, such as dayPick (calendar.js),
+ *               momentPick or stretchPick (clockpick.js). What is chosen is kept at once
  * → { el, input, paint() }
  */
 export function recordField(ctx, opts) {
@@ -118,7 +121,14 @@ export function recordField(ctx, opts) {
   const input = opts.long
     ? keepGrown(h('textarea', { class: 'pf-input', test: opts.test, rows: opts.oneLine ? '1' : '2', placeholder: opts.placeholder, 'aria-label': opts.quiet ? opts.label : null }))
     : h('input', { class: 'pf-input', test: opts.test, type: opts.type || 'text', inputmode: opts.mode, placeholder: opts.placeholder, autocomplete: 'off', 'aria-label': opts.quiet ? opts.label : null })
-  const el = opts.quiet ? h('div', { class: 'pf-field' }, input, say) : h('label', { class: 'pf-field' }, h('span', { class: 'pf-field-label' }, opts.label), input, say)
+  const chooser = opts.pick && withPick(input, opts.pick, { test: opts.test, label: opts.label, clear: !opts.keep, value: () => value(), put: (next) => {
+    typing = false // it takes the place of what was typed
+    if (!(opts.keep && next === null)) put(next)
+    tell('')
+    paint()
+  } })
+  const control = chooser ? chooser.el : input
+  const el = opts.quiet ? h('div', { class: 'pf-field' }, control, say) : h('label', { class: 'pf-field' }, h('span', { class: 'pf-field-label' }, opts.label), control, say)
   const label = 'Edit ' + (opts.what || opts.label.toLowerCase())
   let typing = false // what stands in it is somebody's and not the record's
 
@@ -184,6 +194,7 @@ export function recordField(ctx, opts) {
 
   function paint() {
     input.readOnly = ctx.frozen()
+    if (chooser) chooser.paint(ctx.frozen())
     if (typing) return // never under somebody's typing
     const now = text()
     if (input.value !== now) input.value = now

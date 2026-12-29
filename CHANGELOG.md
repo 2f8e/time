@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.5
+
+Not released yet.
+
+- **A calendar and a clock in every field for a day or a time.** Press the sign in the field, or the arrow down. A length can be chosen as well, or from when to when. Typing goes on working as before.
+
 ## 2026.12.4
 
 Not released yet.

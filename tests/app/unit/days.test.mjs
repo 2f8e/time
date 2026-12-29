@@ -5,6 +5,7 @@ import { addProject, logTime, startTimer } from '../../../src/parts/time-actions
 import { addDays, agoWords, beenWords, dayWords, daysBetween, dueWords, monthOf, pastWords, readDue, readPast, spanWords, weekOf } from '../../../src/parts/time-days.js'
 import { entriesOf, spent, weekTable } from '../../../src/parts/time-report.js'
 import { amount, readAmount } from '../../../src/parts/time-words.js'
+import { momentSmart, pastSmart, spentSmart } from '../../../src/pages/time-common.js'
 
 const t = suite('days')
 // ---- days, as they are typed and shown. 2027-01-15 is a Friday ----
@@ -56,4 +57,18 @@ t.eq(spent(s).get(idle), 60, 'follows every change')
 t.eq([amount(480000), amount(9050), amount(480000, 'EUR'), amount(1200, 'CAD')], ['$4,800', '$90.50', '\u20ac4,800', 'CA$12'], 'amounts are short')
 t.eq([0, 9050, 480000, 123456789].flatMap((cents) => ['USD', 'EUR', 'CAD', 'AUD', 'CHF'].filter((code) => readAmount(amount(cents, code)).value !== cents)), [], 'and can be read back in every currency')
 t.eq([readAmount('about 5').value, readAmount('$1,250.50').value], [undefined, 125050], 'what cannot be understood is refused')
+// ---- what is chosen on a calendar or a clock is written into the field, and read from there ----
+{
+  const ctx = { now: () => at('2027-01-15 16:20'), store: { get: () => null } }
+  t.eq(days.filter((day) => pastSmart(ctx).read(pastSmart(ctx).show(day)).value !== day), [], 'a day of the calendar is that day in the field')
+  const minutes = (from, till) => Array.from({ length: Math.round((at(till) - at(from)) / 60000) + 1 }, (_, n) => new Date(at(from) + n * 60000).toISOString())
+  const lost = (smart, all) => all.filter((iso) => smart.read(smart.show(iso)).value !== iso)
+  t.eq(lost(momentSmart(ctx), minutes('2027-01-12 00:00', '2027-01-15 16:20')), [], 'a moment is that moment')
+  t.eq(['2027-01-15 09:00', '2027-01-14 09:00', '2027-01-12 23:10'].map((since) => lost(momentSmart(ctx, at(since)), minutes(since, '2027-01-15 16:20')).length), [0, 0, 0], 'also after another one, when a time alone could mean two days')
+  const fives = Array.from({ length: 288 }, (_, n) => Math.floor(n / 12) + ':' + String((n % 12) * 5).padStart(2, '0'))
+  const { read, show } = spentSmart(ctx)
+  const odd = fives.flatMap((from, i) => fives.filter((_, n) => (n - i + 288) % 288 > 0 && (n - i + 288) % 288 < 144).map((till) => from + '-' + till)).filter((text) => read(text).problem || show(read(show(text)).value) !== show(text))
+  t.eq(odd, [], 'a stretch of the day under twelve hours is that stretch, over midnight too')
+}
+
 t.done()
