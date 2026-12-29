@@ -153,6 +153,10 @@ export const POST = {
 
 Keys are in the browser only. Ask for the narrowest key the service has, and say in `reach` what passes through it.
 
+### Files beside the workspace
+
+What is too large for the workspace, such as a photo of a receipt, goes into a folder the person chooses: `ctx.planfile.folder('Receipts')` (`docs/API.md`, 5.8). A record keeps the path. A page says what it can do in each state: choose a folder, let the page in again, or take a download where the browser knows no folders.
+
 ### Other tabs
 
 The same file may be open twice, and what one page keeps in the browser reaches the other late, or not at all when the file was opened from disk. What must happen only once is taken first: `await ctx.peers.hold('mail:' + id)` (`src/platform/peers.js`) gives a function that gives it back, or `null` when another tab has it. It is held until the page is closed. `ctx.peers.tell(topic, value)` tells the other tabs, and `ctx.peers.hear(topic, listener)` hears them.

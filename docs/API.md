@@ -767,6 +767,16 @@ All browser storage is best effort (K5). When `localStorage` or IndexedDB is una
 
 **`file.downloadText(name, text, type)`** hands the browser a text as a download, for a list or a report that another program reads: `downloadText('Hours.csv', text, 'text/csv')`. It is no copy of the workspace. It changes nothing, works in every state, a read-only one included, and returns the file name, without the characters a name cannot hold.
 
+**`planfile.folder(name)`** is a folder on this computer that an app fills with files that do not belong into the workspace, such as receipts. The person chooses where, and in it the app has a folder called `name` and writes nowhere else. The same name gives the same object. The browser remembers the choice for this workspace, under its `docId`, as it does with the file (P1). The workspace holds paths and never the place: on another computer the folder is somewhere else, or not there, and a page has to say so.
+
+- `state` is `'none'` (nobody has chosen one), `'ready'`, `'prompt'` (known, and the browser wants a click first, as after a new start), `'lost'` (not there now, such as a drive that is not connected) or `'unsupported'` (Firefox, Safari and phones). `ready()` settles with it once the remembered one was looked at, and `onChange(listener)` tells of changes and returns a function that ends it. `place` is the name of what was chosen, or `null`.
+- `choose()` opens the picker, beside the linked file when it is on this computer, and `allow()` asks the browser to let the page in again. Both need a click and resolve with whether it worked. `forget()` ends the use of it, and what is in it stays.
+- `save(path, blob)` writes a file. `path` is a list, the folders on the way and the name: `save(['2027', '2027-01-15 Fontshop.pdf'], blob)`. It resolves with where the file is, `'2027/2027-01-15 Fontshop.pdf'`: without the characters a name cannot hold, and with a number when the name is taken. **Nothing is ever overwritten or deleted.** The same bytes under the same name are the same file. It is read back in its length before the promise resolves, and a write that fails leaves nothing behind.
+- `file(path)` resolves with the `File`, or with `null` when there is none, also for a path that would lead out of the folder. `list()` resolves with the paths of all files in it.
+- `download(path, blob)` hands the file over as a download, for a browser without folders, and returns its name. `show(path, file)` opens a PDF or a picture in a tab, and returns `false` for any other kind: a web page from somebody else could run something. It needs a click.
+
+What needs the folder rejects with `E_STATE` while there is none or the browser asks, and with the browser's own error when the disk refuses.
+
 **`file.saveAs({ separate, handle })`** writes a complete file (the running app and the current data) into another file and links to that one. The file that was linked before is left as it is. Without `handle` it calls `showSaveFilePicker`.
 
 - Without `separate`, the new file is another copy of the same workspace: the same `docId`. The two can be merged later.

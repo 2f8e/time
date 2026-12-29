@@ -15,6 +15,7 @@ import { createDav } from '../platform/dav.js'
 import { createUpdates } from '../platform/updates.js'
 import { createDrafts } from '../platform/drafts.js'
 import { createFile } from '../platform/file.js'
+import { createFolders } from '../platform/folder.js'
 import { createHandleStore } from '../platform/handles.js'
 import { createPeers } from '../platform/peers.js'
 import { createServices } from '../platform/services.js'
@@ -138,14 +139,15 @@ function boot() {
   // interface exists, so that it is not said to an empty room.
   let held = []
   const emit = (event, payload) => (held === null ? events.emit(event, payload) : held.push([event, payload]))
-  const { file, start } = createFile({
+  const handles = createHandleStore()
+  const { file, start, near } = createFile({
     store,
     clock,
     page: { css: page.css, js: page.js, build: page.build, schema: page.schema },
     boot: { dataText: page.bootText, header: read.header, data, key: read.key, newer: read.newer, snapshot },
     emit,
     journal,
-    handleStore: createHandleStore(),
+    handleStore: handles,
     drafts: createDrafts(),
     snapshots,
     dav: createDav(),
@@ -153,7 +155,11 @@ function boot() {
     now: realNow,
     rand: realRand,
   })
-  store.subscribe((event) => events.emit('change', event))
+  const folders = createFolders({ docId: () => store.docId, handles, near })
+  store.subscribe((event) => {
+    folders.settle(event)
+    events.emit('change', event)
+  })
 
   let resolveReady = nothing
   const whenReady = new Promise((resolve) => {
@@ -168,6 +174,7 @@ function boot() {
     core: { mergeData, adoptExternal, diffData, keyBetween, parseDataText, serializeData, renderFile, extractDataText },
     journal,
     services: createServices(SCREEN.services || []),
+    folder: folders.folder,
     peers: createPeers(APP.family + ':' + APP.app),
     updates: createUpdates({ current: APP_VERSION, changed: () => events.emit('update') }),
     on: events.on,

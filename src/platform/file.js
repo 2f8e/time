@@ -25,6 +25,7 @@ import { replaceApp } from '../core/upgrade.js'
 import { SCHEMA } from '../core/version.js'
 import { describe, isMoved, isPermissionError, readFrom, replaceText, selfCheck, stampOf, unmoved } from './access.js'
 import { downloadName, fillData, fillFromBase, observeData, readDataText, sameShell } from './disk.js'
+import { startDownload } from './download.js'
 import { draftKey } from './drafts.js'
 import { handleKey } from './handles.js'
 import { createSecond } from './second.js'
@@ -61,23 +62,6 @@ async function isGranted(handle) {
   return (await handle.queryPermission({ mode: 'readwrite' })) === 'granted'
 }
 
-/** N1: hand a text to the browser as a download. */
-function startDownload(name, text, type = 'text/html') {
-  try {
-    const url = URL.createObjectURL(new Blob([text], { type }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    a.style.display = 'none'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch (err) {
-    // the caller still gets the text
-  }
-}
-
 async function pickOpen() {
   if (typeof window.showOpenFilePicker !== 'function') throw new PlanfileError('E_STATE', 'this browser has no file picker')
   const picked = (await window.showOpenFilePicker({ types: PICK_TYPES, multiple: false }))[0]
@@ -108,7 +92,7 @@ function pageFileName() {
 /**
  * `page`: `{ css, js, build, schema }` captured at boot. `boot`: `{ dataText, header, data, key, newer, snapshot }`,
  * what the page booted with (`data` is the filled data the store was built from). `emit(event, payload)` reaches
- * the listeners of `planfile.on`. `journal` is the live conflict journal. Returns `{ file, start }`: the public
+ * the listeners of `planfile.on`. `journal` is the live conflict journal. Returns `{ file, start, near }`: the public
  * `planfile.file` and boot step 6.
  */
 export function createFile({ store, clock, page, boot, emit, journal, handleStore, drafts, snapshots, dav, cloud, now, rand }) {
@@ -1895,5 +1879,7 @@ export function createFile({ store, clock, page, boot, emit, journal, handleStor
     restoreDraft,
     discardDraft,
   }
-  return { file, start }
+  /** The linked file, when it is one on this computer: a picker can open beside it (folder.js). */
+  const near = () => (typeof FileSystemFileHandle === 'function' && handle instanceof FileSystemFileHandle ? handle : null)
+  return { file, start, near }
 }
