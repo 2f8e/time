@@ -130,6 +130,21 @@ On paper (`ctx.print()`, or the browser's own menu) a page is drawn whole, light
 
 What exists is changed where it stands; only what is new has a window. A page that uses them has its `h1` with `tabindex="-1"`: that is where the keyboard goes when a page opens, and when what had the focus is gone.
 
+### Printed pages
+
+`node tools/skeleton.mjs take pdf --from <folder of the skeleton>` gives an app what it needs to make a PDF. The app writes one layout, a pure function that gives `{ width, height, pages: [{ ops, foreign }] }`, and all three come from it: `drawSheet()` for the preview and for print, `pdfOf()` for the file. So they cannot differ.
+
+| File | What it has |
+|---|---|
+| `src/parts/pdf-fonts.js` | `widthOf(text, size, { bold, italic, serif })`: Helvetica, or Times with `serif`. `clean(text)` before anything is measured or drawn |
+| `src/parts/pdf-text.js` | `wrap(text, width, size, style, plain)`: a paragraph as lines, with **bold**, *italic* and links in it |
+| `src/parts/pdf.js` | the ops a page is made of, at its top; `isForeign(ops)`, `pdfOf(sheet, info, pictures)`, `safeLink(link)` |
+
+- **Colour:** `color: '#1f4e79'` in an op. A filled block is a `rule` as `thick` as it is high, and its `y` is its middle.
+- **A link:** `link: 'https://…'` in a text, or in a block to press. Only https, http, mailto and tel are written, anything else is left out. It can be pressed in the PDF. On the screen it is drawn and no more: what is to be pressed there is a button of the page.
+- **Letters the fonts of a reader lack,** such as Polish or Japanese ones, make a page `foreign`: it goes into the PDF as a picture (`pictureSheet()`). With `words: true` in `info` its words lie behind it, unseen, and can still be found, copied and read by a program.
+- **What was written for a page once is written for ever,** byte for byte: papers that were sent are made again from what is kept of them. Something new has to be asked for by something new in an op or in `info`.
+
 ### Services
 
 What an app connects to, such as a service that sends its email, stands in `src/services/`, one file for each, and is given as `SCREEN.services`. A service says what is asked and what an answer means. `src/platform/services.js` does the rest, and is the only file that reaches the network for it:

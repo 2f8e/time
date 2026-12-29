@@ -1,5 +1,5 @@
 {
- "version": "2026.12.42",
+ "version": "2026.12.43",
  "files": {
   "docs/API.md": "0d7c941e85146aa9e56c19884acc4b9f19b2c54f7649c746923a16b3f5581325",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -7,7 +7,7 @@
   "docs/Geist-OFL.txt": "6a873c900f584109b13ae0aaf81d6e3cf0a68751a216b03f7b6c68d547057bb4",
   "docs/INTERNALS.md": "a5bd53c24576acf8f2c6b9a7d81dafc898b2182c9c2b55f39d53fe44bab42ef1",
   "docs/MANUAL-TEST.md": "fb77fb86ccdca53dce12291af3ac0b6b7f068ab577bdd87909a7b4b6ebea436a",
-  "docs/PARTS.md": "d2d007178e5f9154b29d2ecd7ce2c8e571bc0ae5530aef5fad4a061bba1e156d",
+  "docs/PARTS.md": "765d34c31fccdf2af863da5bb8aeeb3178ea6b635116b56dc391e501f3079f71",
   "docs/SPEC.md": "74fe9ebbc96acdd7a8e9ea3eaaa74356cd622f1fac12d4ce4ecc068d509f8be3",
   "src/app/main.js": "cfb7496cc5cec900d3e058ef25fc1bbec2885d9efd23fc6fe48e3ef24a2b29cd",
   "src/cli/files.js": "4a562bd6df0c49e66ce269197268aa3a313dda831452e6b01151da835d1cd354",
@@ -93,7 +93,7 @@
   "src/shell/serviceform.js": "5c50a7cbd149676fe87dcb23db91f340efc3708ec05b19b026c67203e1fb2e36",
   "src/shell/settings.js": "70f6e58301aea589766c32ed3b368780e631c8e71058dad89457b584cde89640",
   "src/shell/settingspages.js": "4d64cb8f8a29d319ed5906595011384d9265377eae00ffe2d58fb33272687d13",
-  "src/shell/sheet.js": "3a9572ac58c452d64dcaf40805b92e04ef502460a1cb1df07d920efc4c02937d",
+  "src/shell/sheet.js": "b6d8cc67c4f732453791881bb579d80a8f60b88d508f4666c8f4727fd82f752c",
   "src/shell/state.js": "8ddd95c94449aab10086b26dc18781ee24b2bab4d814cef631b34e1ccf331761",
   "src/shell/text.js": "b470a95cbdf4dcf945b70a19b1a40f2e3ceb13cf9fcc94eae5f17e30b5dd1aa5",
   "tests/lib/app.mjs": "245b17bc29454fd4ad1ed3b3edea64eae2211b727eb8b85fe4ed3d769e4fc84c",
