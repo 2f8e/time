@@ -2,7 +2,7 @@
 import { at, storeAt } from '../lib.mjs'
 import { suite } from '../../lib/assert.mjs'
 import { addProject, logTime, startTimer } from '../../../src/parts/time-actions.js'
-import { addDays, agoWords, beenWords, dayWords, daysBetween, dueWords, monthOf, pastWords, pieceWords, readDue, readPast, spanWords, weekOf } from '../../../src/parts/time-days.js'
+import { addDays, agoWords, beenWords, dayWords, daysBetween, dueWords, monthOf, pastWords, pieceWords, readDue, readMonth, readPast, roughOf, roughSpan, roughWords, spanWords, weekOf } from '../../../src/parts/time-days.js'
 import { entriesOf, overTime, spent, weekTable } from '../../../src/parts/time-report.js'
 import { amount, readAmount } from '../../../src/parts/time-words.js'
 import { momentSmart, pastSmart, spentSmart } from '../../../src/pages/time-common.js'
@@ -32,6 +32,17 @@ t.eq(days.filter((day) => been(beenWords(day, TODAY)) !== day), [], 'every day c
 
 // ---- weeks and months ----
 t.eq([weekOf(TODAY)[0], weekOf(TODAY)[6], weekOf(TODAY, 1)[0], weekOf('2027-01-17', 1)[0], weekOf('2027-01-17')[0]], ['2027-01-10', '2027-01-16', '2027-01-11', '2027-01-11', '2027-01-17'], 'a week begins on Sunday, or on the day that was chosen')
+// a month or a year, as somebody says it. TODAY is January 15, 2027
+const month = (text, ahead) => readMonth(text, TODAY, ahead).value || null
+t.eq(['march', 'Mar 2026', '2026 mar', '2026-03', '2026-3', '3/2026', 'March, 2026'].map((text) => month(text)), Array(7).fill('2026-03'), 'a month in many ways; without a year it is the last one there was')
+t.eq([month('january'), month('march', true), month('january', true), month('dec', true)], ['2027-01', '2027-03', '2027-01', '2027-12'], 'this month is that, and one to come is the next one')
+t.eq([month('this month'), month('last month'), month('next month'), month('this year'), month('last year'), month('next year'), month('2025')], ['2027-01', '2026-12', '2027-02', '2027', '2026', '2028', '2025'], 'and by what it is from today')
+t.eq([month('mar 8'), month('yesterday'), month('2026-03-08'), month('mar 8', true), month('tomorrow', true)], ['2026-03-08', '2027-01-14', '2026-03-08', '2027-03-08', '2027-01-16'], 'a day is one as well, when somebody knows it')
+t.eq(['', 'x', '13/2026', '2026-13', 'mar 99999', '12'].map((text) => !!readMonth(text, TODAY).problem), Array(6).fill(true), 'what is none is said')
+t.eq(['2026-02', '2026', '2026-03-08'].map(roughSpan), [['2026-02-01', '2026-02-28'], ['2026-01-01', '2026-12-31'], ['2026-03-08', '2026-03-08']], 'from its first day to its last')
+t.eq([roughOf('2026-02-01', '2026-02-28'), roughOf('2026-01-01', '2026-12-31'), roughOf('2026-02-01', '2026-02-27'), roughOf('2026-02-01', '2026-03-31'), roughOf(null, '2026-02-28')], ['2026-02', '2026', null, null, null], 'and back, when it is a whole one')
+t.eq(['2026-03', '2026', '2026-12-08', '2027-01-08'].map((one) => month(roughWords(one, TODAY))), ['2026-03', '2026', '2026-12-08', '2027-01-08'], 'what is shown can be read back')
+t.eq([roughWords('2026-03', TODAY), roughWords('2026', TODAY)], ['March 2026', '2026'], 'in words')
 t.eq([monthOf(TODAY), monthOf(TODAY, -1), monthOf('2028-02-10')], [['2027-01-01', '2027-01-31'], ['2026-12-01', '2026-12-31'], ['2028-02-01', '2028-02-29']], 'months')
 t.eq([['2027-01-10', '2027-01-16'], ['2027-01-31', '2027-02-06'], ['2026-12-27', '2027-01-02'], ['2026-12-01', '2026-12-31'], ['2027-01-15', '2027-01-15']].map(([a, b]) => spanWords(a, b, TODAY)), ['Jan 10 \u2013 16', 'Jan 31 \u2013 Feb 6', 'Dec 27, 2026 \u2013 Jan 2, 2027', 'Dec 1 \u2013 31, 2026', 'Jan 15'], 'and stretches of days in words')
 

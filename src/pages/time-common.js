@@ -13,10 +13,10 @@
 import { TYPE_WORDS } from '../core/registry.js'
 import { dayOf, FORGOTTEN, overlaps, twins } from '../parts/time-count.js'
 import { colourOf } from '../parts/time-colour.js'
-import { beenWords, readPast } from '../parts/time-days.js'
+import { beenWords, readMonth, readPast, roughWords } from '../parts/time-days.js'
 import { entryView } from '../parts/time-report.js'
 import { amount, clock, hours, readAmount, readLength, readMoment } from '../parts/time-words.js'
-import { dayPick } from '../shell/calendar.js'
+import { dayPick, monthPick } from '../shell/calendar.js'
 import { momentPick, stretchPick } from '../shell/clockpick.js'
 import { initials } from '../shell/pieces.js'
 
@@ -43,6 +43,13 @@ export const pastSmart = (ctx) => ({
   read: (text) => readPast(text, todayOf(ctx)),
   show: (day) => beenWords(day, todayOf(ctx)),
   pick: dayPick(ctx, { first: () => weekStartOf(ctx), quick: [{ label: 'Today', days: 0 }, { label: 'Yesterday', days: -1 }] }),
+})
+/** A month or a year that has been, or a day: '2026-03', '2026' or '2026-03-08' (roughSpan of time-days.js has its days). */
+export const monthSmart = (ctx) => ({
+  placeholder: 'march, mar 2026, 2026\u2026',
+  read: (text) => readMonth(text, todayOf(ctx)),
+  show: (value) => roughWords(value, todayOf(ctx)),
+  pick: monthPick(ctx, { first: () => weekStartOf(ctx) }),
 })
 /** A moment that has passed. Its value is the instant. `since`: it lies after that. */
 export const momentSmart = (ctx, since = null) => {

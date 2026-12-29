@@ -1,5 +1,5 @@
 {
- "version": "2026.12.43",
+ "version": "2026.12.44",
  "files": {
   "docs/API.md": "0d7c941e85146aa9e56c19884acc4b9f19b2c54f7649c746923a16b3f5581325",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -7,7 +7,7 @@
   "docs/Geist-OFL.txt": "6a873c900f584109b13ae0aaf81d6e3cf0a68751a216b03f7b6c68d547057bb4",
   "docs/INTERNALS.md": "a5bd53c24576acf8f2c6b9a7d81dafc898b2182c9c2b55f39d53fe44bab42ef1",
   "docs/MANUAL-TEST.md": "fb77fb86ccdca53dce12291af3ac0b6b7f068ab577bdd87909a7b4b6ebea436a",
-  "docs/PARTS.md": "765d34c31fccdf2af863da5bb8aeeb3178ea6b635116b56dc391e501f3079f71",
+  "docs/PARTS.md": "909321426e5ece67b159f5bf7b9c99f4340d5c4314d868b9c83cd1a7e26d740f",
   "docs/SPEC.md": "74fe9ebbc96acdd7a8e9ea3eaaa74356cd622f1fac12d4ce4ecc068d509f8be3",
   "src/app/main.js": "cfb7496cc5cec900d3e058ef25fc1bbec2885d9efd23fc6fe48e3ef24a2b29cd",
   "src/cli/files.js": "4a562bd6df0c49e66ce269197268aa3a313dda831452e6b01151da835d1cd354",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "ca238bcb384eb71a1513dad5e1ec68168a38f06476acf0656cea6b293b7568f1",
+  "src/css/pieces.css": "5cf536e3aad639e9ddbd839d16240eeee0bc26a98108bab2b4abdad40b970ef2",
   "src/css/places.css": "90df708fc185ac2565f8689ec7bba42232c3d2abc89da89d04b3815ac65f714f",
   "src/css/print.css": "1ac3d443909dbcf99982792b2cb247287999e54d157cc809e7c078449929dec6",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
@@ -63,7 +63,7 @@
   "src/platform/updates.js": "3d3679efe3cced6299337fc471e44aa365f9ccbfa823317bf2e1be31643f77c6",
   "src/shell/accents.js": "ad2e7c83f3de847d90bf683120732daee031bb22f5fe434030a9a4cad586bee2",
   "src/shell/actions-file.js": "86debb3649f9d2d09fab6fc44cdbd704ac61cc9f8cc94552aeb45fffff00fe6c",
-  "src/shell/calendar.js": "b07591be80c8575ab3ac735e97bf10ce3bb0d845c3d60350eeae6576c31f527f",
+  "src/shell/calendar.js": "8605fb2bb7405a8415d1714f78450d342f8eb44729a657d4788e5c2c95c4f721",
   "src/shell/charts.js": "a90c7213b25ebdd8356181ed896131a5f9348aed8c730ae487ef027abf263059",
   "src/shell/clockpick.js": "4102910511872ab690f1b20f037b8cb58284f1c1860a0da5d489e4614692ff79",
   "src/shell/colourpick.js": "761646bb621b9b6bb513cc373a8ba181c1cbe78269a4ef89748521e92467a6de",

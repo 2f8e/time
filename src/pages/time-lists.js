@@ -2,7 +2,7 @@
 // and the project that are chosen above the table. (A part that other apps use unchanged: time-common.js says what that
 // means.)
 import { colourOf } from '../parts/time-colour.js'
-import { addDays, beenWords, monthOf, pastWords, pieceWords, spanWords, weekOf } from '../parts/time-days.js'
+import { addDays, beenWords, monthOf, pastWords, pieceWords, roughOf, roughSpan, roughWords, spanWords, weekOf } from '../parts/time-days.js'
 import { addUp, csvOf, doneWords, entriesOf, overTime, standing } from '../parts/time-report.js'
 import { amount, hours } from '../parts/time-words.js'
 import { columnChart, figureRow } from '../shell/charts.js'
@@ -10,7 +10,7 @@ import { h } from '../shell/dom.js'
 import { openForm } from '../shell/forms.js'
 import { listPage } from '../shell/listpage.js'
 import { pickButton } from '../shell/picker.js'
-import { cap, count, currencyOf, customerOf, customerOptions, customerWord, heldAt, longerThan, oddOnes, pastSmart, projectMark, projectWords, sumFigures, todayOf, weekStartOf, whenWords } from './time-common.js'
+import { cap, count, currencyOf, customerOf, customerOptions, customerWord, heldAt, longerThan, monthSmart, oddOnes, pastSmart, projectMark, projectWords, sumFigures, todayOf, weekStartOf, whenWords } from './time-common.js'
 import { deleteTime, goOn, newTime, newTimer, onceMore, openTime, stopIt } from './time-make.js'
 
 /**
@@ -73,6 +73,8 @@ function timeFilter(ctx, name, usual) {
   }
   const span = () => {
     const [first, last] = range()
+    const whole = now().period === 'days' && roughOf(first, last)
+    if (whole) return roughWords(whole, todayOf(ctx))
     if (first && last) return spanWords(first, last, todayOf(ctx))
     return first ? 'since ' + pastWords(first, todayOf(ctx)) : last ? 'until ' + pastWords(last, todayOf(ctx)) : 'All time'
   }
@@ -88,8 +90,16 @@ function timeFilter(ctx, name, usual) {
       set({ period: 'days', first, last })
     },
   })
+  const month = () => openForm(ctx, {
+    test: 'month', title: 'Which month or year?', submit: 'Show it',
+    fields: [{ id: 'when', label: 'Month or year', kind: 'smart', value: roughOf(...range()), required: 'Say which month, or which year.', ...monthSmart(ctx) }],
+    run({ when }) {
+      const [first, last] = roughSpan(when)
+      set({ period: 'days', first, last })
+    },
+  })
   const all = [
-    pickButton(ctx, { always: true, test: name + '-period', label: 'Days', placeholder: 'Choose', text: () => (now().period === 'days' ? span() : (PERIODS.find(([id]) => id === now().period) || PERIODS[0])[1]), options: choose(() => [...PERIODS, ['days', 'Other days\u2026']]), onPick: (value) => value && (value.id === 'days' ? custom() : set({ period: value.id })) }),
+    pickButton(ctx, { always: true, test: name + '-period', label: 'Days', placeholder: 'Choose', text: () => (now().period === 'days' ? span() : (PERIODS.find(([id]) => id === now().period) || PERIODS[0])[1]), options: choose(() => [...PERIODS, ['whole', 'A month or a year\u2026'], ['days', 'Other days\u2026']]), onPick: (value) => value && (value.id === 'days' ? custom() : value.id === 'whole' ? month() : set({ period: value.id })) }),
     pickButton(ctx, { always: true, test: name + '-customer', label: customerWord(), placeholder: 'Search', none: 'All', text: () => (known(now().customer) ? nameOf(now().customer) : 'All'), options: () => customerOptions(ctx), onPick: (value) => set({ customer: value && value.id, project: null }) }),
     pickButton(ctx, { always: true, test: name + '-project', label: 'Project', placeholder: 'Search', none: 'All', text: () => (known(now().project) ? nameOf(now().project) : 'All'), options: () => store.list('project').filter((rec) => !known(now().customer) || store.value(rec, 'customer') === now().customer).map((rec) => ({ id: rec.id, label: store.value(rec, 'name') || 'No name', line: customerOf(store, rec) ? store.value(customerOf(store, rec), 'name') || '' : '' })), onPick: (value) => set({ project: value && value.id }) }),
     pickButton(ctx, { always: true, test: name + '-billable', label: 'Billable', placeholder: 'Choose', text: () => (now().billable === null ? 'All' : now().billable ? 'Only billable' : 'Not billable'), options: choose(() => [['all', 'All'], ['yes', 'Only billable'], ['no', 'Not billable']]), onPick: (value) => value && set({ billable: value.id === 'all' ? null : value.id === 'yes' }) }),

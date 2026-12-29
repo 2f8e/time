@@ -4,6 +4,7 @@
 
 Not released yet.
 
+- **A month or a year** to look at: in the entries and the report, beside "This month" and "Last month". Type "march" or "2026", or choose it on the calendar.
 - **Entries of one day without a time of day** stand in the order you wrote them in.
 - "About and updates" no longer offers a version it cannot fetch.
 

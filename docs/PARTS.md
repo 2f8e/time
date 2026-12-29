@@ -122,7 +122,7 @@ What pages are put together from, so that a list is a list in every app. Each fi
 | `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole. `ageChart`: how long each of several things has waited. `limitChart`: what adds up, against what it should not pass |
 | `src/shell/dom.js` | `drawing`: lines and shapes behind or between other things, given as numbers. What they mean stands in words beside them |
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
-| `src/shell/calendar.js` | `dayPick`: the calendar behind the button in a field for a day, given to the field as `pick`. No field for a day or a time is without one |
+| `src/shell/calendar.js` | `dayPick`: the calendar behind the button in a field for a day, given to the field as `pick`. `monthPick`: the same for a month, only a year, or a day when somebody knows it (YYYY-MM, YYYY, YYYY-MM-DD). No field for a day or a time is without one |
 | `src/shell/clockpick.js` | `momentPick`, `stretchPick`: the same for a moment that has passed, and for a length or from when to when |
 | `src/shell/sheet.js` | `drawSheet`, `pictureSheet`: a page to print, from a list of its texts and lines with their places in points. For a preview and for print, or as a JPEG |
 

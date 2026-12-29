@@ -124,5 +124,39 @@ export function readPast(text, today) {
   const day = readDate(word, (of) => first([y, y - 1].map(of).filter((one) => one !== null && one <= today)))
   return day === null ? { problem: 'Not a day. Try \u201cyesterday\u201d, \u201cfri\u201d, \u201cjan 8\u201d or \u201c2027-01-08\u201d.' } : { value: day }
 }
+/**
+ * A month or a year, for what is not said to the day: march, mar 2026, 2026-03, 3/2026, 2026, last month; and a day, when somebody knows
+ * it. Without a year it is the last one there was, or with `ahead` the next one. → { value: '2026-03', '2026' or '2026-03-08' } or { problem }
+ */
+export function readMonth(text, today, ahead = false) {
+  const word = cleaned(text)
+  const [y, m] = parse(today)
+  const step = { last: -1, this: 0, next: 1 }
+  let got = /^(last|this|next) (month|year)$/.exec(word)
+  if (got) return { value: got[2] === 'year' ? String(y + step[got[1]]) : monthOf(today, step[got[1]])[0].slice(0, 7) }
+  const asMonth = (year, n) => (n >= 1 && n <= 12 && Number(year) >= 1000 ? { value: year + '-' + two(n) } : null)
+  if (/^[12]\d{3}$/.test(word)) return { value: word }
+  got = /^(\d{4})-(\d{1,2})$/.exec(word) || /^()(\d{1,2})\/(\d{4})$/.exec(word)
+  if (got) return asMonth(got[1] || got[3], Number(got[2])) || { problem: NO_MONTH }
+  const parts = word.split(' ')
+  const at = parts.findIndex((part) => named(MONTHS, part) >= 0)
+  if (at >= 0 && parts.length === 1) {
+    const n = named(MONTHS, word) + 1
+    return asMonth(String(y + (ahead ? (n < m ? 1 : 0) : n > m ? -1 : 0)), n)
+  }
+  if (at >= 0 && parts.length === 2 && /^[12]\d{3}$/.test(parts[1 - at])) return asMonth(parts[1 - at], named(MONTHS, parts[at]) + 1)
+  const day = ahead ? readDue(text, today) : readPast(text, today)
+  return day.problem ? { problem: NO_MONTH } : day
+}
+const NO_MONTH = 'Not a month. Try \u201cmarch\u201d, \u201cmar 2026\u201d or \u201c2026\u201d.'
+/** The first and the last day of such a month, year or day. */
+export const roughSpan = (value) => (value.length === 4 ? [value + '-01-01', value + '-12-31'] : value.length === 7 ? monthOf(value + '-01') : [value, value])
+/** The month or the year that goes from one day to another, or null. */
+export const roughOf = (first, last) => (first && last && [first.slice(0, 4), first.slice(0, 7)].find((one) => roughSpan(one)[0] === first && roughSpan(one)[1] === last)) || null
+/** In words that readMonth reads as the same: "March 2026", "2026", or a day as beenWords has it. */
+export function roughWords(value, today) {
+  const month = MONTHS[Number(value.slice(5, 7)) - 1]
+  return value.length === 4 ? value : value.length === 7 ? month[0].toUpperCase() + month.slice(1) + ' ' + value.slice(0, 4) : beenWords(value, today)
+}
 /** The words for a day that readPast reads as the same one: "Fri, Jan 8", with the year when it is another, or ahead. */
 export const beenWords = (day, today) => pastWords(day, today) + (day > today && day.slice(0, 4) === today.slice(0, 4) ? ', ' + day.slice(0, 4) : '')

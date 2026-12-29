@@ -1,5 +1,6 @@
 // Choosing a day on a calendar (docs/PARTS.md, "Pieces"). Typing stays the first way into a field: `dayPick` is what a field
-// takes as `pick` (pieces.js, forms.js), and it puts a button beside the words that opens the calendar.
+// takes as `pick` (pieces.js, forms.js), and it puts a button beside the words that opens the calendar. `monthPick` is the
+// same for what nobody knows to the day: when a job began, or until when a card is valid.
 import { dayAt, dayPlus, monthGrid, monthPlus, weekdayOf } from './dates.js'
 import { button, fill, h, icon } from './dom.js'
 
@@ -61,11 +62,29 @@ export function walk(box, wide) {
  *   first()  the weekday a week begins with, 0 for Sunday
  *   quick    the days that are chosen most, as [{ label, days }] counted from today
  */
-export function dayPick(ctx, { first = () => 0, quick = [] } = {}) {
-  const open = (anchor, { test, value, put, clear }) => {
+export const dayPick = (ctx, { first = () => 0, quick = [] } = {}) => calendar(ctx, { first, quick, rough: false, near: () => null, from: '1000', to: '9999', hint: 'Choose on a calendar' })
+/**
+ * When something was, as well as somebody knows it: a month as YYYY-MM, only a year as YYYY, or a day as YYYY-MM-DD. It opens
+ * on the months of a year, and one press on a month is enough. Behind the title are the years. `opts`:
+ *   first()   as for dayPick
+ *   near()    where an empty field opens: a value of one of the three kinds, such as when the thing began, or null for today
+ *   from, to  the first and the last year, as text
+ */
+export const monthPick = (ctx, { first = () => 0, near = () => null, from = '1900', to = '2199' } = {}) => calendar(ctx, { first, quick: [], rough: true, near, from, to, hint: 'Choose a month' })
+
+const ROUGH = /^\d{4}(-\d\d(-\d\d)?)?$/
+const YEARS = 12 // in sight at once
+/** `rough`: a month or a year will do. */
+function calendar(ctx, { first, quick, rough, near, from, to, hint }) {
+  const open = (anchor, { test, value: said, put, clear }) => {
     const today = dayAt(ctx.now())
-    let at = value || today // the day the keyboard is on, and with it the month in sight
-    let months = false // the months of the year are in sight in place of its days
+    const value = said && ROUGH.test(said) ? said : null // a field may hold something that is no day, such as "now"
+    const start = value || near()
+    // the day the keyboard is on, and with it the month in sight. Of a year alone it is the first month
+    let at = start && ROUGH.test(start) ? dayPlus(start + '-01-01'.slice(start.length - 4), 0) : today
+    let exact = !rough || (value !== null && value.length === 10) // a day is asked for, not a month
+    let view = exact ? 'days' : 'months'
+    let drawn = '' // the view in sight
     ctx.layers.open(anchor, (box, close) => {
       box.classList.add('pf-cal')
       const choose = (day) => {
@@ -74,17 +93,20 @@ export function dayPick(ctx, { first = () => 0, quick = [] } = {}) {
       }
       const name = h('span', { 'aria-live': 'polite' })
       const title = h('button', { type: 'button', class: 'pf-btn pf-quiet pf-cal-title', test: test + '-title', onclick: () => {
-        months = !months
+        view = view === 'days' ? 'months' : rough && view === 'months' ? 'years' : exact ? 'days' : 'months'
         paint(0, true)
       } }, name, icon('down'))
-      const turn = (by, word) => button('', { class: 'pf-icon-btn', test: test + (by < 0 ? '-before' : '-after'), icon: by < 0 ? 'left' : 'right', label: word, onclick: () => go(monthPlus(at, months ? by * 12 : by), false) })
+      const turn = (by, word) => button('', { class: 'pf-icon-btn', test: test + (by < 0 ? '-before' : '-after'), icon: by < 0 ? 'left' : 'right', label: word, onclick: () => go(monthPlus(at, by * { days: 1, months: 12, years: 12 * YEARS }[view]), false) })
       const [before, after] = [turn(-1, 'Earlier'), turn(1, 'Later')]
       const page = h('div', { class: 'pf-cal-page' }) // `data-turn`: which way it was turned, for the style sheet
-      const far = (day) => day < '1000-01-01' || day > '9999-12-31'
+      const far = (day) => day < from + '-01-01' || day > to + '-12-31'
 
       /** Show `day`; `focus`: the keyboard goes onto it. */
       function go(day, focus) {
-        if (far(day)) return
+        if (far(day)) {
+          if (view !== 'years') return
+          day = day < at ? from + '-01-01' : to + '-12-01' // the last page of years is not a whole one
+        }
         const by = Math.sign(day.slice(0, 7).localeCompare(at.slice(0, 7)))
         at = day
         paint(by, focus)
@@ -108,32 +130,62 @@ export function dayPick(ctx, { first = () => 0, quick = [] } = {}) {
         const week = h('div', { class: 'pf-cal-week', 'aria-hidden': 'true' }, monthGrid(at, first()).slice(0, 7).map((day) => h('span', null, DAYS[weekdayOf(day)].slice(0, 2))))
         return [week, grid]
       }
-      function monthsOf() {
-        const grid = h('div', { class: 'pf-cal-months', role: 'group', 'aria-label': 'Months of ' + at.slice(0, 4) }, MONTHS.map((month, n) => {
-          const day = monthPlus(at, n + 1 - Number(at.slice(5, 7)))
-          return h('button', { type: 'button', class: 'pf-cal-day', test: test + '-month', id: day.slice(0, 7), tabindex: day === at ? '0' : '-1', 'aria-label': month + ' ' + at.slice(0, 4), 'aria-current': day.slice(0, 7) === today.slice(0, 7) ? 'date' : null, 'aria-pressed': String(!!value && day.slice(0, 7) === value.slice(0, 7)), onclick: () => {
-            months = false
-            go(day, true)
-          } }, month.slice(0, 3))
-        }))
+      /** A page of months or years: `cells` are { id, day, label, words, on, now, run }. */
+      const cellsOf = (kind, label, cells) => {
+        const grid = h('div', { class: 'pf-cal-months', role: 'group', 'aria-label': label }, cells.map((one) => h('button', {
+          type: 'button', class: 'pf-cal-day', test: test + '-' + kind, id: one.id, tabindex: one.day === at ? '0' : '-1', disabled: far(one.day), 'aria-label': one.words, 'aria-current': one.now ? 'date' : null, 'aria-pressed': String(one.on), onclick: () => one.run(),
+        }, one.label)))
         walk(grid, 3)
         return [grid]
       }
+      const monthsOf = () => cellsOf('month', 'Months of ' + at.slice(0, 4), MONTHS.map((month, n) => {
+        const day = monthPlus(at, n + 1 - Number(at.slice(5, 7)))
+        const id = day.slice(0, 7)
+        return { id, day, label: month.slice(0, 3), words: month + ' ' + at.slice(0, 4), now: id === today.slice(0, 7), on: !!value && id === value.slice(0, 7), run() {
+          if (!exact) return choose(id)
+          view = 'days'
+          go(day, true)
+        } }
+      }))
+      const firstYear = () => Number(at.slice(0, 4)) - (Number(at.slice(0, 4)) % YEARS)
+      const yearsOf = () => cellsOf('year', 'Years', Array.from({ length: YEARS }, (_, n) => {
+        const day = monthPlus(at, 12 * (firstYear() + n - Number(at.slice(0, 4))))
+        const id = day.slice(0, 4)
+        return { id, day, label: id, words: id, now: id === today.slice(0, 4), on: !!value && id === value.slice(0, 4), run() {
+          view = 'months'
+          go(day, true)
+        } }
+      }))
+      const year = rough && button('', { class: 'pf-btn', test: test + '-only-year', onclick: () => choose(at.slice(0, 4)) })
+      const day = rough && button('With a day', { class: 'pf-btn', test: test + '-exact', onclick: () => {
+        exact = !exact
+        view = exact ? 'days' : 'months'
+        paint(0, false)
+      } })
       function paint(by, focus) {
-        name.textContent = months ? at.slice(0, 4) : monthOf(at) + ' ' + at.slice(0, 4)
-        title.setAttribute('aria-expanded', String(months))
-        before.setAttribute('aria-label', months ? 'Year before' : 'Month before')
-        after.setAttribute('aria-label', months ? 'Year after' : 'Month after')
+        name.textContent = { days: monthOf(at) + ' ' + at.slice(0, 4), months: at.slice(0, 4), years: firstYear() + ' \u2013 ' + (firstYear() + YEARS - 1) }[view]
+        title.setAttribute('aria-expanded', String(view !== (exact ? 'days' : 'months')))
+        const what = { days: 'Month', months: 'Year', years: YEARS + ' years' }[view]
+        before.setAttribute('aria-label', what + ' before')
+        after.setAttribute('aria-label', what + ' after')
         for (const one of [before, after]) one.title = one.getAttribute('aria-label')
         page.setAttribute('data-turn', String(by))
-        fill(page, h('div', { class: 'pf-cal-sheet' }, months ? monthsOf() : daysOf()))
+        fill(page, h('div', { class: 'pf-cal-sheet' }, { days: daysOf, months: monthsOf, years: yearsOf }[view]()))
+        if (rough) {
+          year.textContent = 'Only ' + at.slice(0, 4)
+          year.hidden = view === 'years'
+          year.setAttribute('aria-pressed', String(value === at.slice(0, 4)))
+          day.setAttribute('aria-pressed', String(exact))
+        }
+        if (rough && drawn && drawn !== view) ctx.layers.place() // the days are higher than the months
+        drawn = view
         if (focus) page.querySelector('[tabindex="0"]').focus()
       }
       const chips = quick.map((one) => button(one.label, { class: 'pf-btn', test: test + '-quick', onclick: () => choose(dayPlus(today, one.days)) }))
       box.append(h('div', { class: 'pf-cal-head' }, before, title, after), page)
-      if (chips.length || (clear && value)) box.append(h('div', { class: 'pf-cal-foot' }, chips, clear && value && button('No day', { class: 'pf-btn pf-quiet', test: test + '-clear', onclick: () => choose(null) })))
+      if (rough || chips.length || (clear && value)) box.append(h('div', { class: 'pf-cal-foot' }, year, day, chips, clear && value && button(rough ? 'No date' : 'No day', { class: 'pf-btn pf-quiet', test: test + '-clear', onclick: () => choose(null) })))
       paint(0, false)
     }, { test: test + '-calendar', role: 'dialog', align: 'end', focus: '.pf-cal-day[tabindex="0"]' })
   }
-  return { icon: 'calendar', hint: 'Choose on a calendar', open }
+  return { icon: 'calendar', hint, open }
 }
