@@ -148,15 +148,20 @@ export function connectionsPage(ctx, tools) {
     )
   }
 
-  function serviceRow({ id, name, about, says }) {
+  function serviceRow({ id, name, group, about, says }) {
     const { ready, keys } = services.info(id)
     const sure = forgetting === id
     const go = ready ? 'Change\u2026' : 'Connect\u2026'
+    const other = ready && services.of(group).id !== id && services.of(group) // of several, one is used
     return h(
       'li',
       { class: 'pf-fs-item', id },
-      h('div', { class: 'pf-fs-item-main' }, h('div', { class: 'pf-fs-item-title' }, name), h('div', { class: 'pf-fs-item-sub', test: 'set-service-state' }, ready ? (says ? says(keys) : 'Connected') : about)),
-      h('div', { class: 'pf-set-buttons' }, ready && button(sure ? 'Forget for good' : 'Forget', { class: sure ? 'pf-btn pf-fm-danger' : 'pf-btn', test: 'set-forget', label: (sure ? 'Forget for good: ' : 'Forget ') + name, onclick: () => {
+      h('div', { class: 'pf-fs-item-main' }, h('div', { class: 'pf-fs-item-title' }, name), h('div', { class: 'pf-fs-item-sub', test: 'set-service-state' }, other ? 'Connected, but ' + other.name + ' is used' : ready ? (says ? says(keys) : 'Connected') : about)),
+      h('div', { class: 'pf-set-buttons' }, other && button('Use this one', { class: 'pf-btn', test: 'set-use', label: 'Use ' + name, onclick: () => {
+        services.use(id)
+        form.say(name + ' is used from now on')
+        tools.redraw()
+      } }), ready && button(sure ? 'Forget for good' : 'Forget', { class: sure ? 'pf-btn pf-fm-danger' : 'pf-btn', test: 'set-forget', label: (sure ? 'Forget for good: ' : 'Forget ') + name, onclick: () => {
         forgetting = sure ? '' : id
         if (sure) services.forget(id)
         tools.redraw()

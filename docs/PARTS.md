@@ -147,7 +147,22 @@ export const POST = {
 }
 ```
 
-`request(path, { host, method, json, headers, limit, harmless })` → `{ status, ok, json }`. It throws when no answer came, and there is no need to catch that.
+`request(path, { host, method, json, form, parts, headers, limit, harmless })` → `{ status, ok, json }`. The body is one of `json`, `form` (names and texts) and `parts` (`[[name, text or { name, type, base64 }]]`). It throws when no answer came, and there is no need to catch that. A field can be one of a few: `options: [{ id, label }]`.
+
+**A sign-in** takes the place of `check` and of the secret field:
+
+```js
+  signIn: {
+    page: 'https://door.example/ask',                    // opened in a tab of its own; nothing is sent there
+    note: 'At the end the browser shows a page that does not open. Copy its address.',
+    start: (keys, { state, challenge }) => ({ client_id: keys.client, state, code_challenge: challenge }), // its question mark and what follows
+    finish: async (request, keys, { code, verifier }) => ({ ok: true, keep: { refresh, access } }),        // `keep`: stays with the keys
+  }
+```
+
+`check`, `finish` and the actions may ask only what is `harmless` before the one thing they do, such as renewing a token. An action gets `keep(more)` as its fourth argument and calls it with every new token at once. When the sign-in is over it returns `{ again: true, why }` before anything went out: that is `down`, with `again` for the page.
+
+Several services of one group can be connected: `ctx.services.of('Email')` is the one in use.
 
 `ctx.services.run('Email', 'send', letter, { before })` gives exactly one of `ok`, `refused` (with `why`), `down` (nothing went out), `unknown` (it went out, and no answer settles it), `stopped` (`before()` gave false) and `none` (nothing is connected). **What is `unknown` is never done again without asking somebody.** `before()` is called right before the request that does it: what has to be known if the page is closed in the next moment is kept there.
 
