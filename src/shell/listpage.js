@@ -65,7 +65,7 @@ function makeCell(column, at) {
 function makeRow(ctx, columns) {
   let now = null
   const mark = tile('small')
-  const tick = button('', { class: 'pf-tick', test: 'row-tick', icon: 'check', 'aria-pressed': 'false', onclick: () => now.tick.run() })
+  const tick = button('', { class: 'pf-rowtick', test: 'row-tick', icon: 'check', 'aria-pressed': 'false', onclick: () => now.tick.run() })
   const cells = columns.filter((column) => !OWN.includes(column.id)).map((column, i) => ({ column, made: makeCell(column, i + 1) }))
   const title = h('span', { class: 'pf-item-title', test: 'row-title' })
   const line = h('span', { class: 'pf-item-line', test: 'row-line' })
@@ -215,7 +215,7 @@ export function createList(ctx, spec) {
     next.focus()
   } }, bar, groups, none, foot)
   // a row that was ticked off goes to another group, and the keyboard with it: the same key takes it back
-  const settle = keepPlace(ctx, el, '[data-id]', (target, row) => row && target.matches('.pf-tick') && Array.from(groups.querySelectorAll('.pf-tick')).find((one) => one.closest('[data-id]').getAttribute('data-id') === row.getAttribute('data-id')))
+  const settle = keepPlace(ctx, el, '[data-id]', (target, row) => row && target.matches('.pf-rowtick') && Array.from(groups.querySelectorAll('.pf-rowtick')).find((one) => one.closest('[data-id]').getAttribute('data-id') === row.getAttribute('data-id')))
   const boxes = new Map() // group id → { el, title, sum, list, more, shown, rows: Map }
 
   function boxOf(group) {

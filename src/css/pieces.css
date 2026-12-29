@@ -75,15 +75,15 @@
 .pf-list-find > .pf-input { width: min(260px, 100%); min-width: 0; padding-left: 33px; border-radius: 12px; }
 /* ---- a table: a list whose rows share their columns. Where there is no room for them it is a list again ---- */
 .pf-item > .pf-tile { position: relative; }
-.pf-tick { position: relative; z-index: 1; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
-.pf-tick[hidden] { display: none; }
-.pf-tick::before { content: ""; grid-area: 1 / 1; width: 20px; height: 20px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--pf-muted); }
-.pf-tick:hover:not(:disabled)::before { background: var(--pf-hover); box-shadow: inset 0 0 0 1.5px var(--pf-text); }
-.pf-tick > .pf-i { grid-area: 1 / 1; z-index: 1; width: 14px; height: 14px; color: var(--pf-surface); opacity: 0; }
-.pf-tick[aria-pressed="true"]::before { background: var(--pf-text); box-shadow: none; }
-.pf-tick[aria-pressed="true"] > .pf-i { opacity: 1; }
-.pf-tick:disabled { cursor: default; }
-.pf-item[data-done="true"] > .pf-tick:not([hidden]) ~ .pf-item-main > .pf-item-title { text-decoration: line-through; text-decoration-thickness: 1px; }
+.pf-rowtick { position: relative; z-index: 1; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.pf-rowtick[hidden] { display: none; }
+.pf-rowtick::before { content: ""; grid-area: 1 / 1; width: 20px; height: 20px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--pf-muted); }
+.pf-rowtick:hover:not(:disabled)::before { background: var(--pf-hover); box-shadow: inset 0 0 0 1.5px var(--pf-text); }
+.pf-rowtick > .pf-i { grid-area: 1 / 1; z-index: 1; width: 14px; height: 14px; color: var(--pf-surface); opacity: 0; }
+.pf-rowtick[aria-pressed="true"]::before { background: var(--pf-text); box-shadow: none; }
+.pf-rowtick[aria-pressed="true"] > .pf-i { opacity: 1; }
+.pf-rowtick:disabled { cursor: default; }
+.pf-item[data-done="true"] > .pf-rowtick:not([hidden]) ~ .pf-item-main > .pf-item-title { text-decoration: line-through; text-decoration-thickness: 1px; }
 .pf-table-head { display: none; }
 .pf-tcell[data-tone="bad"] { color: var(--pf-danger); font-weight: 600; }
 .pf-tcell[data-tone="warn"] { color: var(--pf-warn); font-weight: 600; }
@@ -102,7 +102,7 @@
   .pf-tcell[data-wide] { display: none; }
   /* two lines: the name with the amount, and below them what the cells say with the state. What can be done stands below */
   .pf-list[data-cols] .pf-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: minmax(20px, auto) minmax(20px, auto); gap: 0; align-items: center; padding: 9px 8px 9px 12px; }
-  .pf-list[data-cols] .pf-item > :is(.pf-tile, .pf-tick) { grid-area: 1 / 1 / 3 / 2; margin-right: 10px; }
+  .pf-list[data-cols] .pf-item > :is(.pf-tile, .pf-rowtick) { grid-area: 1 / 1 / 3 / 2; margin-right: 10px; }
   .pf-list[data-cols] .pf-item > .pf-item-main { grid-area: 1 / 2 / 3 / 3; align-self: stretch; justify-content: flex-start; }
   .pf-list[data-cols] .pf-item-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf-list[data-cols] .pf-item-line { display: none; }
@@ -141,7 +141,7 @@
   .pf-table-name[data-end] > .pf-i { order: -1; } /* the words stand where the numbers end */
   .pf-list[data-cols] .pf-item { align-items: center; padding: 8px 12px 8px 16px; }
   .pf-list[data-cols] .pf-item > * { grid-row: 1; }
-  .pf-list[data-cols] .pf-item > :is(.pf-tile, .pf-tick) { grid-column: 1; margin-right: 12px; }
+  .pf-list[data-cols] .pf-item > :is(.pf-tile, .pf-rowtick) { grid-column: 1; margin-right: 12px; }
   .pf-list[data-cols] .pf-item > .pf-item-main, .pf-table-name[data-col="title"] { grid-column: 2; }
   .pf-table-name[data-col="title"] { justify-self: start; margin-left: -10px; }
   .pf-list[data-cols] .pf-item > .pf-item-facts { display: contents; }
@@ -322,14 +322,14 @@
   .pf-item > .pf-state { order: 6; }
   .pf-item-act { order: 7; margin-left: auto; }
   /* with a mark: mark, name, amount and menu in one line, and the rest lined up below the name */
-  .pf-list:not([data-cols]) .pf-item:has(> :is(.pf-tile, .pf-tick):not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0; align-items: center; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) { grid-area: 1 / 1; margin-right: 10px; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-item-main { grid-area: 1 / 2; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-item-amount { grid-area: 1 / 3; padding-left: 10px; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-icon-btn { grid-area: 1 / 4; margin-left: 4px; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-item-facts { grid-area: 2 / 2 / 3 / 5; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-state { grid-area: 3 / 2 / 4 / 5; justify-self: start; margin-top: 4px; }
-  .pf-list:not([data-cols]) :is(.pf-tile, .pf-tick):not([hidden]) ~ .pf-item-act { grid-area: 4 / 2 / 5 / 5; justify-self: end; margin-top: 6px; }
+  .pf-list:not([data-cols]) .pf-item:has(> :is(.pf-tile, .pf-rowtick):not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0; align-items: center; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) { grid-area: 1 / 1; margin-right: 10px; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-item-main { grid-area: 1 / 2; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-item-amount { grid-area: 1 / 3; padding-left: 10px; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-icon-btn { grid-area: 1 / 4; margin-left: 4px; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-item-facts { grid-area: 2 / 2 / 3 / 5; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-state { grid-area: 3 / 2 / 4 / 5; justify-self: start; margin-top: 4px; }
+  .pf-list:not([data-cols]) :is(.pf-tile, .pf-rowtick):not([hidden]) ~ .pf-item-act { grid-area: 4 / 2 / 5 / 5; justify-self: end; margin-top: 6px; }
 }
 /* A printed page (src/shell/sheet.js): paper is white in the dark as well */
 .pf-paper { display: block; width: 100%; height: auto; border-radius: 2px; background: var(--pf-paper); box-shadow: var(--pf-shadow-card); outline: 1px solid var(--pf-line); }
@@ -351,7 +351,7 @@
 }
 @media (pointer: coarse) {
   .pf-seg-btn, .pf-pick-row { min-height: 44px; }
-  .pf-tick { width: 40px; height: 40px; margin-left: -10px; }
+  .pf-rowtick { width: 40px; height: 40px; margin-left: -10px; }
   .pf-up { height: 40px; }
   .pf-app .pf-field-pick { top: 0; right: 0; }
   .pf-field-with > .pf-input { padding-right: 42px; }
