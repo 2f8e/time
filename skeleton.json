@@ -1,5 +1,5 @@
 {
- "version": "2026.12.34",
+ "version": "2026.12.35",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "477813c7348597ace0f5e56b870cb68993495d9c137b2fa6316887cf7224416a",
+  "src/css/pieces.css": "bbe1a96dd746130748587387ee099eef617c2022dd257e5587f93069bcd8f3d1",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
@@ -62,7 +62,7 @@
   "src/shell/accents.js": "ad2e7c83f3de847d90bf683120732daee031bb22f5fe434030a9a4cad586bee2",
   "src/shell/actions-file.js": "86debb3649f9d2d09fab6fc44cdbd704ac61cc9f8cc94552aeb45fffff00fe6c",
   "src/shell/calendar.js": "b07591be80c8575ab3ac735e97bf10ce3bb0d845c3d60350eeae6576c31f527f",
-  "src/shell/charts.js": "f256ef48fe56220b6be877157f97de7ea31a86a43b4694a0e5e860d53d256c8d",
+  "src/shell/charts.js": "a90c7213b25ebdd8356181ed896131a5f9348aed8c730ae487ef027abf263059",
   "src/shell/clockpick.js": "4102910511872ab690f1b20f037b8cb58284f1c1860a0da5d489e4614692ff79",
   "src/shell/connections.js": "41c5fc5e4c9d7caf509b4440146b1fb22e6f44a6085dc2a0fd5c2795cc841958",
   "src/shell/dates.js": "0b3054a412127d664ac9324074cbe5a77ce1153eadb8750bf45288396465cb16",
@@ -77,7 +77,7 @@
   "src/shell/forms.js": "f6ecd9d6ccf1d37b7fa10e47d3f356c8f51886085758c0abbcc56e01d54e9016",
   "src/shell/frame.js": "2c9621167a23782356ac6c84172276af2b28443bfae512acd77149a302853f0f",
   "src/shell/keys.js": "4caac6c57264ce2aa19f4ee15dd84eaa6e116bedd5bffc80e324d14c78b6ced1",
-  "src/shell/listpage.js": "8a2ef7205ab62ec52aae0279eaec75bb299beb33c14a10efc9b271184e2d6a5a",
+  "src/shell/listpage.js": "1e55e35cbff4a839493152c89ba68d608365911a4f9242a9b76bc4006672f377",
   "src/shell/looks.js": "21e79cf007666bac5c15da543b7a160fac5536e87ceb6f15296239be779a0549",
   "src/shell/markdown.js": "9ed73c98fa18970566546d740306fd41b6f286020eba7050cc2dcec226b11016",
   "src/shell/picker.js": "c07e1f1dab38faf45674f3b23a0275a03fbc733e7937d351d9bf4f04b9e33ded",

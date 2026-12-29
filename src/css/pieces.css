@@ -103,6 +103,13 @@
   .pf-list[data-cols] .pf-item > .pf-icon-btn { grid-area: 1 / 4 / 3 / 5; margin-left: 4px; }
   .pf-list[data-cols] .pf-item > .pf-item-act { grid-area: 3 / 2 / 4 / 5; justify-self: end; margin: 8px 4px 0 0; }
 }
+@container (min-width: 560px) and (max-width: 760px) { /* here there is room for what can be done before the amount: the amounts stay below each other */
+  .pf-list[data-cols] .pf-item { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  .pf-list[data-cols] .pf-item > .pf-item-act { grid-area: 1 / 3 / 3 / 4; margin: 0 4px 0 14px; }
+  .pf-list[data-cols] .pf-item > .pf-item-amount { grid-area: 1 / 4; }
+  .pf-list[data-cols] .pf-item > .pf-state { grid-area: 2 / 4; }
+  .pf-list[data-cols] .pf-item > .pf-icon-btn { grid-area: 1 / 5 / 3 / 6; }
+}
 @container (min-width: 760.1px) and (max-width: 980px) {
   .pf-list[data-cols] [data-wide] { display: none; }
 }

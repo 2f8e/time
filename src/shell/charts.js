@@ -80,8 +80,8 @@ export function figureRow(test = 'figures') {
 
 /**
  * Columns side by side for each month, or whatever the marks are. Above them stands what the one at the pointer or the
- * keyboard says, else the last. `spec`: { test, label (what it shows, read out), tick(value) → words at the side }.
- * → { el, paint({ sets: [{ name, colour }], marks: [{ id, short, name, values, words, run }] }) }: a mark has a value and its words
+ * keyboard says, else the one with the id `rest`, else the last. `spec`: { test, label (what it shows, read out), tick(value) → words at the side }.
+ * → { el, paint({ sets: [{ name, colour }], marks: [{ id, short, name, values, words, run }], rest }) }: a mark has a value and its words
  * for each set; `late` when it is what should have been before. The arrows go from one to the next.
  */
 export function columnChart(spec) {
@@ -102,7 +102,7 @@ export function columnChart(spec) {
   /** Say what a mark has, or the one with the keyboard, or the last. */
   function say(id) {
     const held = marks.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null
-    const one = now.marks.find((mark) => mark.id === (id || held)) || now.marks[now.marks.length - 1]
+    const one = now.marks.find((mark) => mark.id === (id || held)) || now.marks.find((mark) => mark.id === now.rest) || now.marks[now.marks.length - 1]
     if (!one) return
     for (const mark of marks.children) mark.setAttribute('data-said', String(mark.getAttribute('data-id') === one.id))
     const key = JSON.stringify([one.name, one.words, now.sets])

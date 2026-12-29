@@ -72,7 +72,7 @@ function makeRow(ctx, columns) {
     if (now.open) now.open()
     else ctx.go(now.path)
   } }, title, line)
-  const below = cells.length > 0 && h('span', { class: 'pf-tcell pf-tcell-line', 'data-col': 'line' }) // on a small screen the line stands among the cells
+  const below = columns.length > 0 && h('span', { class: 'pf-tcell pf-tcell-line', 'data-col': 'line' }) // on a small screen the line stands among the cells
   const facts = h('span', { class: 'pf-item-facts', test: 'row-facts' }, below, cells.map((one) => one.made.el))
   const state = stateMark('row-state')
   const amount = h('span', { class: 'pf-item-amount', test: 'row-amount' })
@@ -90,7 +90,7 @@ function makeRow(ctx, columns) {
       put(line, row.line || '')
       line.hidden = !row.line
       mark.paint(row.mark || null)
-      if (cells.length) {
+      if (columns.length) {
         put(below, row.line || '')
         below.setAttribute('data-empty', String(!row.line))
         for (const { column, made } of cells) made.paint((row.cells || {})[column.id])
@@ -130,7 +130,7 @@ function makeRow(ctx, columns) {
  *              { id, title, mark: { text, colour } (tile of pieces.js), line, facts: [words] or cells, by, words (also found), state: { word, tone }, amount, done, path or open(), act: { label, run },
  *              menu() → rows of a menu }. A group without a title has none; one without rows is left out
  *   empty(picked) → what emptyBox takes: said when there are no rows
- * → { el, paint(), rows() }. `rows()`: all it showed at the last paint, in their order
+ * → { el, paint(), rows(), look(words) }. `rows()`: all it showed at the last paint, in their order; `look`: puts words into the search
  */
 export function createList(ctx, spec) {
   const { state } = ctx
@@ -273,7 +273,7 @@ export function createList(ctx, spec) {
       put(at, number === undefined ? '' : ' ' + number)
     }
     finder.hidden = many <= FEW && !looks
-    sorter.hidden = many < 2
+    sorter.hidden = many < 2 || !columns.some((one) => one.sorts !== false)
     bar.hidden = !filters.length && finder.hidden && (!columns.length || sorter.hidden)
     const now = sortNow()
     put(sortWords, now ? now.column.label : 'Sort')
@@ -318,7 +318,15 @@ export function createList(ctx, spec) {
     put(foot, words)
     settle()
   }
-  return { el, paint, rows: () => shown }
+  /** Look for these words, as if somebody had typed them. */
+  function look(text) {
+    if (!find) return
+    find.value = text
+    if (text) memory.set(spec.test, text)
+    else memory.delete(spec.test)
+    paint()
+  }
+  return { el, paint, rows: () => shown, look }
 }
 
 /**
@@ -359,6 +367,7 @@ export function listPage(ctx, spec) {
       list.paint()
       head.paint(spec.lead ? spec.lead() : '', list.rows())
     },
+    look: list.look,
   }
 }
 
