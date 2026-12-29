@@ -6,7 +6,8 @@ import { pickButton } from '../shell/picker.js'
 import { recordPage } from '../shell/recordpage.js'
 import { customerOf, customerOptions, customerWord } from './time-common.js'
 import { newTime, newTimer } from './time-make.js'
-import { billingFields, billingWords, budgetState, mountProjectTime, mountTasks, spentWords } from './time-work.js'
+import { mountBudget } from './time-budget.js'
+import { billingFields, billingWords, budgetState, colourField, mountProjectTime, mountTasks, projectMark, spentWords } from './time-work.js'
 
 export function mountProject(ctx, at) {
   const { store } = ctx
@@ -30,24 +31,27 @@ export function mountProject(ctx, at) {
       onPick: (value) => ctx.act('Change customer', () => store.tx('Change customer', (t) => t.update(at.id, { customer: !value ? null : value.create ? t.create('customer', { name: value.create }) : value.id }))),
     })
     const billing = billingFields(ctx, at.id)
+    const colour = colourField(ctx, at.id)
     const done = button('Project is done', { class: 'pf-btn pf-quiet', test: 'project-archive', icon: 'check', onclick: () => archive(true) })
     const gone = button('Delete project', { class: 'pf-btn pf-quiet', test: 'project-delete', icon: 'trash', onclick: remove })
     const end = h('div', { class: 'tm-end' }, done, gone)
-    return { el: h('div', { class: 'pf-card pf-stack' }, customer.el, billing.el, end), paint() {
+    return { el: h('div', { class: 'pf-card pf-stack' }, customer.el, billing.el, colour.el, end), paint() {
       customer.paint()
+      colour.paint()
       billing.paint()
       end.hidden = ctx.frozen()
       done.hidden = isDone(store.get(at.id))
     } }
   }
   function mountWork() {
-    const parts = [mountTasks(ctx, at.id), mountProjectTime(ctx, at.id)]
+    const parts = [mountBudget(ctx, at.id), mountTasks(ctx, at.id), mountProjectTime(ctx, at.id)]
     return { el: h('div', { class: 'pf-stack' }, parts.map((part) => part.el)), paint: () => parts.forEach((part) => part.paint()) }
   }
 
   return recordPage(ctx, at, {
     test: 'project-page', what: 'project', name: 'name',
     up: (rec) => (isDone(rec) ? { label: 'Done', path: 'projects/done' } : { label: 'Projects', path: 'projects/open' }),
+    mark: (rec) => projectMark(ctx, rec),
     state: (rec) => (isDone(rec) ? { word: 'Done', tone: 'plain' } : budgetState(ctx, rec)),
     facts: (rec) => [{ icon: 'user', text: customerOf(store, rec) ? nameOf(customerOf(store, rec)) : '' }, { icon: 'tag', text: billingWords(ctx, rec) }, { icon: 'clock', text: spentWords(ctx, rec) }],
     next: (rec) => (isDone(rec) ? { text: 'This project is done. It is no longer offered when you add time.', actions: [{ label: 'Open again', test: 'project-again', quiet: true, run: () => archive(false) }] } : null),

@@ -17,7 +17,8 @@ const BROAD = '(min-width: 1100px)'
  *   facts(rec)         → [{ icon, text }]
  *   next(rec)          → { text, tone, actions: [{ label, test, run, quiet }] } or null: what to do now
  *   above              optional: { el, paint(rec) }, what is worth seeing whatever tab is open: figures, a drawing. On a phone it
- *                      stands on the page of the record, above the rows that open the tabs
+ *                      stands on the page of the record, above the rows that open the tabs. Without it the tabs stand in
+ *                      one panel with the name and the next step
  *   tabs               [{ id, label, state(rec), mount(ctx, id) → { el, paint() }, aside }]. `aside` stands beside the others
  *                      where there is room, and is a tab where there is not. `state` is { word, tone, done, part, colour }: `done`
  *                      ticks it off, `part` (0 to 1) is how far it is, drawn along its edge
@@ -63,7 +64,7 @@ export function recordPage(ctx, at, spec) {
   const steps = h('nav', { class: 'pf-steps-bar', test: 'record-tabs', 'aria-label': 'Parts of this ' + spec.what }, tabs.map((one) => one.el))
   const body = h('div', { class: 'pf-tab', test: 'record-tab' })
   const side = h('aside', { class: 'pf-aside', test: 'record-aside' })
-  const el = h('div', { class: 'pf-page', test: spec.test }, h('div', { class: 'pf-page-in pf-record' }, h('header', { class: 'pf-record-head', 'data-mark': mark ? 'true' : null }, up, heading, markBox, h('div', { class: 'pf-record-name' }, name.el, more), h('div', { class: 'pf-record-line' }, state.el, facts)), next.el, spec.above && spec.above.el, h('div', { class: 'pf-record-body' }, h('div', { class: 'pf-record-main' }, steps, body), side)))
+  const el = h('div', { class: 'pf-page', test: spec.test }, h('div', { class: 'pf-page-in pf-record' }, h('div', { class: 'pf-record-top' }, h('header', { class: 'pf-record-head', 'data-mark': mark ? 'true' : null }, up, heading, markBox, h('div', { class: 'pf-record-name' }, name.el, more), h('div', { class: 'pf-record-line' }, state.el, facts)), next.el, !spec.above && steps), spec.above && spec.above.el, h('div', { class: 'pf-record-body' }, h('div', { class: 'pf-record-main' }, spec.above && steps, body), side)))
 
   let shownTab = null
   let drawnFacts = ''

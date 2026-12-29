@@ -34,9 +34,10 @@ export function createRows(store) {
  * Keep the keyboard on the page `el`. What closes above it (a toast that was pressed with the pointer, a menu whose
  * button is gone) may leave the keyboard on nothing; then it goes back to where it was on the page, or, when that is
  * gone, to the row that took its place. `row` is a selector for what counts as a row. A press elsewhere ends it.
+ * `moved(target, row)`, optional: where on the page what was pressed stands now, when its row was made anew elsewhere.
  * → settle(), to be called at the end of a paint
  */
-export function keepPlace(ctx, el, row) {
+export function keepPlace(ctx, el, row, moved = () => null) {
   let last = null // { target, row, box, at }: what had the focus, its row, and the place of that row
   el.addEventListener('focusin', (event) => {
     const own = event.target.closest(row)
@@ -52,7 +53,7 @@ export function keepPlace(ctx, el, row) {
   const reachable = (one) => !!one && one.isConnected && !one.disabled && one.getClientRects().length > 0
   function settle() {
     if (!last || document.activeElement !== document.body || ctx.layers.isOpen() || ctx.layers.modalOpen() || !el.isConnected) return
-    let next = [last.target, last.row].find(reachable)
+    let next = [last.target, last.row, moved(last.target, last.row)].find(reachable)
     if (!next && last.box && last.box.isConnected) {
       const rows = Array.from(last.box.querySelectorAll(':scope > ' + row))
       next = rows[Math.min(last.at, rows.length - 1)]

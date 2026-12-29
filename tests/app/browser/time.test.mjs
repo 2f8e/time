@@ -34,6 +34,13 @@ const seed = async (page, make, arg) => {
   return got
 }
 const entries = (page) => page.evaluate(() => { const { store } = window.planfile; return store.list('time').map((rec) => Object.fromEntries(['minutes', 'start', 'end', 'day', 'project', 'projectName', 'customerName', 'taskName', 'note', 'billable', 'rate'].map((name) => [name, store.value(rec, name)]))) })
+/** A day as the budget names it: "Jan 8", with its year when that is another. */
+const shortDay = (n) => {
+  const d = new Date()
+  const year = d.getFullYear()
+  d.setDate(d.getDate() + n)
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + (d.getFullYear() === year ? '' : ', ' + d.getFullYear())
+}
 const press = async (page, ...keys) => {
   for (const key of keys) await page.keyboard.press(key)
   await settled(page)
@@ -416,7 +423,8 @@ const stories = {
     t.eq([await T('new-time-project').inputValue(), await T('new-time-task').inputValue()], ['Website', 'Writing'], 'time for a task knows what it is for')
     await T('new-time-length').fill('1:30')
     await press(page, 'Enter')
-    t.eq([await tasks.locator(q('row-amount')).first().textContent(), await tasks.locator(q('row-state')).first().textContent(), await T('project-spent').textContent()], ['1:30 h', '0:30 h over', '3:10 of 2:00 h'], 'and shows where it is more than was thought')
+    t.eq([await tasks.locator(q('row-cell') + '[data-col="used"] .pf-tcell-words').first().textContent(), await tasks.locator(q('row-state')).first().textContent(), await T('project-spent').textContent()], ['1:30 of 1:00 h', '0:30 h over', '3:10 of 2:00 h'], 'and shows where it is more than was thought')
+    t.eq([await T('budget-used').textContent(), await T('budget-says').textContent(), await T('budget-chart').locator(q('limit-mark')).evaluateAll((all) => all.map((el) => el.getAttribute('aria-label')))], ['3:10 used, 1:10 h over', 'It went over the budget today.', [shortDay(-1) + ': 1:40 of 2:00 h', 'Today: 3:10 of 2:00 h']], 'a line climbs to the budget, and says the day it went over')
     await tasks.locator(q('row-act')).first().click()
     await settled(page)
     t.eq(await T('timer-open').textContent().then((words) => words.startsWith('Website \u00b7 Writing')), true, 'the timer starts on a task')
@@ -425,6 +433,19 @@ const stories = {
     await T('task-row-done').click()
     await settled(page)
     t.eq([await tasks.locator(q('group-title') + ':visible').allTextContents(), await page.evaluate(() => window.planfile.store.list('task').filter((rec) => rec.archived).length)], [['Done'], 1], 'a task that is done stands below')
+    await tasks.locator(q('row')).filter({ hasText: 'Writing' }).locator(q('row-tick')).focus()
+    await press(page, 'Space')
+    t.eq([await T('tasks-done').textContent(), await page.evaluate(() => document.activeElement.dataset.test)], ['0 of 2 done', 'row-tick'], 'its tick opens it again')
+    await tasks.locator(q('row')).filter({ hasText: 'Pictures' }).locator(q('row-tick')).click()
+    await settled(page)
+    t.eq(await T('tasks-done').textContent(), '1 of 2 done', 'and one press on a tick is all it takes')
+    await tasks.locator(q('row')).filter({ hasText: 'Pictures' }).locator(q('row-tick')).click()
+    await settled(page)
+    // ---- its colour ----
+    await T('record-mark').click()
+    await T('project-colour-pink').click()
+    await settled(page)
+    t.eq([await page.evaluate((one) => window.planfile.store.get(one).color, id), await T('project-colour').textContent()], ['pink', 'ColourPink'], 'a project has the colour somebody chose for it')
     await T('project-rate').fill('100')
     await press(page, 'Enter')
     t.eq([(await entries(page)).every((one) => one.rate === 9000), (await T('project-old-rate').textContent()).includes('were entered at another rate than $100 an hour')], [true, true], 'a new rate leaves old time alone, and says so')
@@ -437,6 +458,30 @@ const stories = {
     await T('project-price').fill('2500')
     await press(page, 'Enter')
     t.eq(await page.evaluate((one) => { const { store } = window.planfile; return ['billing', 'price', 'rate'].map((name) => store.value(store.get(one), name)) }, id), ['fixed', 250000, null], 'and a fixed price takes the place of the rate')
+    t.eq(page.errors, [], 'no error in the console')
+  },
+
+  'a budget, by touch on a small phone': async () => {
+    const page = await open({ width: 320, height: 640, touch: true })
+    const T = on(page)
+    const id = await seed(page, (tx, day) => {
+      const project = tx.create('project', { name: 'Website', rate: 9000 })
+      for (const n of [20, 12, 6, 0]) tx.create('time', { project, projectName: 'Website', day: day(-n), minutes: 150, billable: true, rate: 9000 })
+      return project
+    })
+    await go(page, 'project/' + id + '/work')
+    t.eq([await T('project-budget-card').locator('h2').textContent(), await T('budget-chart').isVisible()], ['Hours so far', false], 'without a budget the page says what was used, and offers one')
+    await T('budget-set').tap()
+    await T('set-budget-budget').fill('20')
+    await T('set-budget-go').tap()
+    await settled(page)
+    t.eq([await page.evaluate((one) => window.planfile.store.get(one).budget, id), await T('budget-used').textContent(), await T('budget-set').isVisible()], [1200, '10:00 used, 10:00 h left', false], 'it is typed in hours')
+    t.ok((await T('budget-says').textContent()).startsWith('At this pace the budget lasts until about ' + shortDay(21)), 'and the page says how long that lasts', await T('budget-says').textContent())
+    const fits = await T('budget-chart').evaluate((el) => {
+      const names = Array.from(el.querySelectorAll('.pf-age-ticks > span'), (one) => one.getBoundingClientRect())
+      return [names.length, names.slice(1).every((one, i) => one.left - names[i].right >= 4), names.every((one) => one.right <= innerWidth), document.querySelector('.pf-page').scrollWidth <= innerWidth]
+    })
+    t.eq(fits, [3, true, true, true], 'the days below the line have room')
     t.eq(page.errors, [], 'no error in the console')
   },
 

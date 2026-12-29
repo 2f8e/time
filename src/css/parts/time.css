@@ -10,6 +10,12 @@
 .tm-again:empty { display: none; }
 .tm-new-task { display: flex; gap: 8px; margin-bottom: 12px; }
 .tm-new-task > .pf-input { flex: 1; min-width: 0; }
+/* ---- hours against the budget ---- */
+.tm-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 10px; }
+.tm-card-head > h2 { margin: 0; font: 620 16px/24px var(--pf-font); }
+.tm-card-head > .tm-dim { font-size: 13px; font-variant-numeric: tabular-nums; }
+.tm-budget > .pf-chart + .tm-dim { margin-top: 10px; }
+.tm-budget > .pf-btn { margin-top: 10px; }
 /* ---- today by the hour ---- */
 .tm-line { margin-bottom: 14px; }
 .tm-line-track { position: relative; height: 48px; border-radius: 13px; background: var(--pf-slot); overflow: hidden; }

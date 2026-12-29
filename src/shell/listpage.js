@@ -65,6 +65,7 @@ function makeCell(column, at) {
 function makeRow(ctx, columns) {
   let now = null
   const mark = tile('small')
+  const tick = button('', { class: 'pf-tick', test: 'row-tick', icon: 'check', 'aria-pressed': 'false', onclick: () => now.tick.run() })
   const cells = columns.filter((column) => !OWN.includes(column.id)).map((column, i) => ({ column, made: makeCell(column, i + 1) }))
   const title = h('span', { class: 'pf-item-title', test: 'row-title' })
   const line = h('span', { class: 'pf-item-line', test: 'row-line' })
@@ -80,7 +81,7 @@ function makeRow(ctx, columns) {
   const label = h('span')
   act.append(label)
   const more = button('', { class: 'pf-icon-btn', test: 'row-more', icon: 'more', label: 'More', 'aria-haspopup': 'menu', onclick: () => openMenu(ctx, more, now.menu()) })
-  const el = h('li', { class: 'pf-item', test: 'row' }, mark.el, main, facts, state.el, amount, act, more)
+  const el = h('li', { class: 'pf-item', test: 'row' }, mark.el, tick, main, facts, state.el, amount, act, more)
   return {
     el,
     paint(row) {
@@ -89,7 +90,13 @@ function makeRow(ctx, columns) {
       put(title, row.title || 'No name')
       put(line, row.line || '')
       line.hidden = !row.line
-      mark.paint(row.mark || null)
+      mark.paint(row.tick ? null : row.mark || null)
+      tick.hidden = !row.tick
+      tick.disabled = ctx.frozen()
+      if (row.tick) {
+        tick.setAttribute('aria-pressed', String(!!row.tick.on))
+        tick.setAttribute('aria-label', (row.tick.label || 'Done') + ': ' + (row.title || 'No name'))
+      }
       if (columns.length) {
         put(below, row.line || '')
         below.setAttribute('data-empty', String(!row.line))
@@ -128,6 +135,7 @@ function makeRow(ctx, columns) {
  *              heading to press. While the list is sorted its groups are one: what is greatest of all stands first
  *   read(picked)  → { groups: [{ id, title, sum, rows }], foot, counts: { <filter id>: { <option id>: number } } }. `picked` is { <filter id>: <option id> }. A row is
  *              { id, title, mark: { text, colour } (tile of pieces.js), line, facts: [words] or cells, by, words (also found), state: { word, tone }, amount, done, path or open(), act: { label, run },
+ *              tick: { on, label, run } (ticked off where it stands, in the place of the mark),
  *              menu() → rows of a menu }. A group without a title has none; one without rows is left out
  *   empty(picked) → what emptyBox takes: said when there are no rows
  * → { el, paint(), rows(), look(words) }. `rows()`: all it showed at the last paint, in their order; `look`: puts words into the search
@@ -206,7 +214,8 @@ export function createList(ctx, spec) {
     event.preventDefault()
     next.focus()
   } }, bar, groups, none, foot)
-  const settle = keepPlace(ctx, el, '[data-id]')
+  // a row that was ticked off goes to another group, and the keyboard with it: the same key takes it back
+  const settle = keepPlace(ctx, el, '[data-id]', (target, row) => row && target.matches('.pf-tick') && Array.from(groups.querySelectorAll('.pf-tick')).find((one) => one.closest('[data-id]').getAttribute('data-id') === row.getAttribute('data-id')))
   const boxes = new Map() // group id → { el, title, sum, list, more, shown, rows: Map }
 
   function boxOf(group) {

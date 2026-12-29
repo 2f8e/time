@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.7
+
+Not released yet.
+
+- **Hours against the budget:** the page of a project draws how its hours climb towards the budget, and says how long it will last at this pace, or the day it was passed.
+- **A colour of your own for each project.** Press its mark, or "Colour" on its page. Without a choice it keeps the one it had.
+- **Tasks are ticked off where they stand,** and a bar shows how much of the time you thought of is used.
+
 ## 2026.12.6
 
 Not released yet.
