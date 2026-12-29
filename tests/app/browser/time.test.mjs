@@ -424,8 +424,11 @@ const stories = {
     t.eq(await where(page), 'time/week/' + today, 'a day leads to its week')
     await go(page, 'time/entries')
     const whats = () => page.locator('[data-test="row-cell"][data-col="what"] .pf-tcell-words').allTextContents()
-    t.eq([await whats(), await texts(page, 'row-line'), await T('group-title').count()], [['Start page', 'Fixes', 'Call', 'Photos'], Array(4).fill('Smith'), 3], 'the entries stand below their days, with what was done')
-    t.eq(await T('row').nth(2).locator('[data-col="worth"] .pf-tcell-words').textContent(), 'not billable', 'and what each is worth')
+    const stood = await whats()
+    // The last two are of one day and neither has a time of day: which of them comes first is not laid down.
+    t.eq([stood.slice(0, 2), stood.slice(2).sort(), await texts(page, 'row-line'), await T('group-title').count()], [['Start page', 'Fixes'], ['Call', 'Photos'], Array(4).fill('Smith'), 3], 'the entries stand below their days, with what was done')
+    const worth = (note) => page.locator(q('row'), { hasText: note }).locator('[data-col="worth"] .pf-tcell-words').textContent()
+    t.eq([await worth('Call'), await worth('Photos')], ['not billable', '$180'], 'and what each is worth')
     await T('entries-by-amount').click()
     await settled(page)
     const when = await page.locator('[data-test="row-cell"][data-col="when"] .pf-tcell-words').allTextContents()
