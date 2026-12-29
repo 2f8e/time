@@ -1,5 +1,5 @@
 {
- "version": "2026.12.28",
+ "version": "2026.12.29",
  "files": {
   "docs/API.md": "aa10afd576afde0539bdc32e367a018bf2f78d868d4eb1d1af7178bffc89a4f0",
   "docs/DECISIONS.md": "7cc47cca93c02d284954df75d96077de4b7b53f4e5f4a9c45a1a84287387cf22",
@@ -7,7 +7,7 @@
   "docs/Geist-OFL.txt": "6a873c900f584109b13ae0aaf81d6e3cf0a68751a216b03f7b6c68d547057bb4",
   "docs/INTERNALS.md": "a5bd53c24576acf8f2c6b9a7d81dafc898b2182c9c2b55f39d53fe44bab42ef1",
   "docs/MANUAL-TEST.md": "fb77fb86ccdca53dce12291af3ac0b6b7f068ab577bdd87909a7b4b6ebea436a",
-  "docs/PARTS.md": "3636df7a67023dcc671e5b13a68e9137ee322a87768bbb15b88dfaee9f12fed8",
+  "docs/PARTS.md": "84440a474528457ffe0e88f9b090c319e16cdfd9001a1882e1a83192bf9aacaa",
   "docs/SPEC.md": "74fe9ebbc96acdd7a8e9ea3eaaa74356cd622f1fac12d4ce4ecc068d509f8be3",
   "src/app/main.js": "276284898b81cb4550ed3cbd423073013330252f86eaaadd7fea9a1b733c0047",
   "src/cli/files.js": "4a562bd6df0c49e66ce269197268aa3a313dda831452e6b01151da835d1cd354",
@@ -38,7 +38,7 @@
   "src/css/keys.css": "48df5044933dcb1aa6ee9270cac9766f8612dc7390a8a9c149efc0429abd465d",
   "src/css/markdown.css": "adadd572a24353e13737b9dd17e7850e1da7597a636426d3b9053a8b3ac0b6c8",
   "src/css/order.txt": "89277b67a866d35396cbf7cef4b4481fb3ef71cf18f272c65e1124400d5651a8",
-  "src/css/pieces.css": "3886bfc4900e7eaf63034524301ad13d293045f9174de27f15a62365e6772ca9",
+  "src/css/pieces.css": "f47a9ff9c5d2fcf556f93d2df4646cad31210bd40197a4e176957019898b2fc8",
   "src/css/places.css": "ee6facb4906c4e909ba2f51e51afbf53ab672ffdf6238678e8d742db42b3afbb",
   "src/css/print.css": "90a4138b88a8c3693a2dd9f088e87b78e1f85e86b68958f013873ee132212034",
   "src/css/settings.css": "77f0cba2c7f4c8b2d28e35d85432d1cbfa57950d71a8209ed6274c8a5381505a",
@@ -77,7 +77,7 @@
   "src/shell/forms.js": "f6ecd9d6ccf1d37b7fa10e47d3f356c8f51886085758c0abbcc56e01d54e9016",
   "src/shell/frame.js": "2c9621167a23782356ac6c84172276af2b28443bfae512acd77149a302853f0f",
   "src/shell/keys.js": "4caac6c57264ce2aa19f4ee15dd84eaa6e116bedd5bffc80e324d14c78b6ced1",
-  "src/shell/listpage.js": "fc29cd58aedc03c7207e3c11548f6ea716e4b779f61aea2daa5da2fa21fb18f7",
+  "src/shell/listpage.js": "93b938f207f962af95f485ea5bf9822cdbe021888cc71f750cccfab12d6fe5d4",
   "src/shell/looks.js": "21e79cf007666bac5c15da543b7a160fac5536e87ceb6f15296239be779a0549",
   "src/shell/markdown.js": "9ed73c98fa18970566546d740306fd41b6f286020eba7050cc2dcec226b11016",
   "src/shell/picker.js": "c07e1f1dab38faf45674f3b23a0275a03fbc733e7937d351d9bf4f04b9e33ded",

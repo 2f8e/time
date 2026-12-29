@@ -66,6 +66,72 @@
 .pf-item-amount { flex: none; min-width: 72px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .pf-item-act, .pf-item > .pf-icon-btn { position: relative; z-index: 1; flex: none; }
 .pf-item[data-done="true"] .pf-item-title { color: var(--pf-muted); font-weight: 500; }
+.pf-seg-count { margin-left: 5px; color: var(--pf-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pf-filters { align-items: center; }
+.pf-list-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+.pf-list-tools:not(:has(> :not([hidden]))) { display: none; }
+.pf-list-find { position: relative; flex: 1 1 220px; min-width: 0; }
+.pf-list-find > .pf-i { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--pf-muted); pointer-events: none; }
+.pf-list-find > .pf-input { width: min(260px, 100%); min-width: 0; padding-left: 33px; border-radius: 12px; }
+/* ---- a table: a list whose rows share their columns. Where there is no room for them it is a list again ---- */
+.pf-item > .pf-tile { position: relative; }
+.pf-table-head { display: none; }
+.pf-cell[data-tone="bad"] { color: var(--pf-danger); font-weight: 600; }
+.pf-cell[data-tone="warn"] { color: var(--pf-warn); font-weight: 600; }
+.pf-cell[data-tone="good"] { color: var(--pf-ok); }
+.pf-cell[data-empty="true"] { display: none; }
+.pf-cell-name:not([data-kept]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pf-cell > .pf-bar { display: none; }
+.pf-list[data-cols="0"], .pf-list[data-cols="1"] { --pf-cols: 1; }
+.pf-list[data-cols="2"] { --pf-cols: 2; }
+.pf-list[data-cols="3"] { --pf-cols: 3; }
+.pf-list[data-cols="4"] { --pf-cols: 4; }
+.pf-list[data-cols="5"] { --pf-cols: 5; }
+.pf-list[data-cols="6"] { --pf-cols: 6; }
+@container (max-width: 760px) {
+  .pf-cell:not([data-empty="true"]) ~ .pf-cell:not([data-empty="true"])::before { content: '\00b7'; margin: 0 5px; color: var(--pf-muted); font-weight: 400; }
+}
+@container (min-width: 760.1px) {
+  .pf-list[data-cols] > .pf-groups { display: grid; grid-template-columns: auto minmax(180px, 1fr) repeat(var(--pf-cols), auto) repeat(4, auto); row-gap: 18px; }
+  .pf-list[data-cols] > .pf-filters .pf-list-sort { display: none; }
+  .pf-list[data-cols] :is(.pf-table-head, .pf-list-group, .pf-items, .pf-item) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0; }
+  .pf-list[data-cols] .pf-group-head, .pf-list[data-cols] .pf-list-group > .pf-btn { grid-column: 1 / -1; justify-self: stretch; }
+  .pf-list[data-cols] .pf-list-group > .pf-btn { justify-self: start; }
+  .pf-table-head { align-items: center; padding: 0 12px 0 16px; margin-bottom: -10px; }
+  .pf-table-name { display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: 28px; margin: 0 0 0 10px; padding: 0 0 0 10px; border: 0; border-radius: 8px; background: none; color: var(--pf-muted); font: 600 12px/16px var(--pf-font); white-space: nowrap; }
+  .pf-table-name:not([data-still]) { cursor: pointer; }
+  .pf-table-name:not([data-still]):hover, .pf-table-name:not([data-sorted="no"]) { color: var(--pf-text); }
+  .pf-table-name > .pf-i { width: 14px; height: 14px; opacity: 0; transition: transform 0.16s ease; }
+  .pf-table-name:not([data-still]):hover > .pf-i { opacity: 0.5; }
+  .pf-table-name:not([data-sorted="no"]) > .pf-i { opacity: 1; }
+  .pf-table-name[data-sorted="up"] > .pf-i { transform: rotate(180deg); }
+  .pf-table-name[data-end] { justify-content: flex-end; }
+  .pf-list[data-cols] .pf-item { align-items: center; padding: 8px 12px 8px 16px; }
+  .pf-list[data-cols] .pf-item > * { grid-row: 1; }
+  .pf-list[data-cols] .pf-item > .pf-tile { grid-column: 1; margin-right: 12px; }
+  .pf-list[data-cols] .pf-item > .pf-item-main, .pf-table-name[data-col="title"] { grid-column: 2; }
+  .pf-table-name[data-col="title"] { justify-self: start; margin-left: -10px; }
+  .pf-list[data-cols] .pf-item > .pf-item-facts { display: contents; }
+  .pf-list[data-cols] .pf-cell { position: relative; display: block; min-width: 0; max-width: 220px; padding-left: 20px; overflow: hidden; color: var(--pf-muted); font-size: 13px; line-height: 20px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-list[data-cols] .pf-cell-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pf-list[data-cols] .pf-cell[data-end] { text-align: right; font-variant-numeric: tabular-nums; }
+  .pf-list[data-cols] .pf-cell[data-tone="bad"] { color: var(--pf-danger); }
+  .pf-list[data-cols] .pf-cell[data-tone="warn"] { color: var(--pf-warn); }
+  .pf-list[data-cols] .pf-cell[data-tone="good"] { color: var(--pf-ok); }
+  .pf-list[data-cols] .pf-cell > .pf-bar:not([hidden]) { display: block; width: 120px; height: 5px; margin-top: 3px; }
+  .pf-cell:nth-child(1), .pf-table-name[data-at="1"] { grid-column: 3; }
+  .pf-cell:nth-child(2), .pf-table-name[data-at="2"] { grid-column: 4; }
+  .pf-cell:nth-child(3), .pf-table-name[data-at="3"] { grid-column: 5; }
+  .pf-cell:nth-child(4), .pf-table-name[data-at="4"] { grid-column: 6; }
+  .pf-cell:nth-child(5), .pf-table-name[data-at="5"] { grid-column: 7; }
+  .pf-cell:nth-child(6), .pf-table-name[data-at="6"] { grid-column: 8; }
+  .pf-list[data-cols] .pf-item > .pf-state, .pf-table-name[data-col="state"] { grid-column: -5 / -4; }
+  .pf-list[data-cols] .pf-item > .pf-state { justify-self: start; margin-left: 20px; }
+  .pf-list[data-cols] .pf-item > .pf-item-amount, .pf-table-name[data-col="amount"] { grid-column: -4 / -3; }
+  .pf-list[data-cols] .pf-item > .pf-item-amount { padding-left: 20px; }
+  .pf-list[data-cols] .pf-item > .pf-item-act { grid-column: -3 / -2; margin-left: 16px; }
+  .pf-list[data-cols] .pf-item > .pf-icon-btn { grid-column: -2 / -1; margin-left: 6px; }
+}
 .pf-list-foot { padding: 0 16px; color: var(--pf-muted); text-align: right; font-variant-numeric: tabular-nums; }
 .pf-menu-item.pf-menu-danger, .pf-menu-item.pf-menu-danger > .pf-i { color: var(--pf-danger); }
 /* ---- a record ---- */
@@ -184,6 +250,8 @@
   .pf-item:has(> .pf-item-act:not([hidden])) > .pf-item-facts { order: 5; flex: 1 1 100%; max-width: none; padding-bottom: 4px; text-align: left; }
 }
 @container (max-width: 616px) {
+  .pf-list-tools { flex: 1 1 100%; margin-left: 0; }
+  .pf-list-find > .pf-input { width: 100%; }
   .pf-item { flex-wrap: wrap; gap: 4px 8px; padding: 10px 8px 10px 12px; }
   .pf-item-main { flex-basis: calc(100% - 128px); }
   .pf-item:has(> .pf-item-amount:not([hidden])):has(> .pf-icon-btn:not([hidden])) > .pf-item-main { flex-basis: 40%; } /* the menu stays beside the amount */
