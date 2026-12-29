@@ -1,8 +1,8 @@
 // The page of one record (docs/PARTS.md, "Pieces"): where it belongs, its name, what is most worth knowing, what to do
 // next, and its tabs. On a phone the tabs are rows, and each opens as a page of its own with the way back at the top.
-import { button, fill, h, icon } from './dom.js'
+import { button, fill, h, icon, tint } from './dom.js'
 import { factLine, openMenu } from './listpage.js'
-import { notice, recordField, stateMark } from './pieces.js'
+import { notice, recordField, stateMark, tile } from './pieces.js'
 
 const NARROW = '(max-width: 760px)' // as in the style sheet
 const BROAD = '(min-width: 1100px)'
@@ -13,10 +13,14 @@ const BROAD = '(min-width: 1100px)'
  *   name               the field with its name
  *   up(rec)            → { label, path }: what it belongs to
  *   state(rec)         → { word, tone } or null
+ *   mark(rec)          optional → { text, colour } (tile of pieces.js), beside the name; with { label, run } it is a button
  *   facts(rec)         → [{ icon, text }]
  *   next(rec)          → { text, tone, actions: [{ label, test, run, quiet }] } or null: what to do now
+ *   above              optional: { el, paint(rec) }, what is worth seeing whatever tab is open: figures, a drawing. On a phone it
+ *                      stands on the page of the record, above the rows that open the tabs
  *   tabs               [{ id, label, state(rec), mount(ctx, id) → { el, paint() }, aside }]. `aside` stands beside the others
- *                      where there is room, and is a tab where there is not
+ *                      where there is room, and is a tab where there is not. `state` is { word, tone, done, part, colour }: `done`
+ *                      ticks it off, `part` (0 to 1) is how far it is, drawn along its edge
  *   first(rec)         the tab that is open when none was asked for, where they stand side by side
  *   menu(rec)          → rows of the "⋯" menu
  */
@@ -36,18 +40,30 @@ export function recordPage(ctx, at, spec) {
   const name = recordField(ctx, { id: () => id, field: spec.name, label: 'Name', what: 'name', quiet: true, long: true, oneLine: true, keep: true, test: 'record-name', placeholder: 'Name' })
   name.el.classList.add('pf-name')
   const state = stateMark('record-state')
+  const mark = spec.mark ? tile('large') : null
+  const markBox = mark && h('button', { type: 'button', class: 'pf-record-mark', test: 'record-mark', onclick: () => spec.mark(rec()).run(markBox) }, mark.el)
   const facts = h('div', { class: 'pf-facts', test: 'record-facts' })
   const more = button('', { class: 'pf-icon-btn', test: 'record-more', icon: 'more', label: 'More', 'aria-haspopup': 'menu', onclick: () => openMenu(ctx, more, spec.menu(rec())) })
   const next = notice('record-next')
   const tabs = spec.tabs.map((tab) => {
     const mark = stateMark('tab-state-' + tab.id)
-    const el = h('button', { type: 'button', class: 'pf-step', test: 'tab-' + tab.id, onclick: () => ctx.go(base + '/' + tab.id) }, h('span', { class: 'pf-step-name' }, tab.label), mark.el, icon('right'))
-    return { tab, el, mark }
+    const part = h('i')
+    const track = h('span', { class: 'pf-step-part', 'aria-hidden': 'true', hidden: true }, part)
+    const el = h('button', { type: 'button', class: 'pf-step', test: 'tab-' + tab.id, onclick: () => ctx.go(base + '/' + tab.id) }, h('span', { class: 'pf-step-name' }, icon('check'), tab.label), mark.el, track, icon('right'))
+    return { tab, el, mark, paint(now) {
+      mark.paint(now)
+      el.setAttribute('data-done', now && now.done ? 'true' : 'false')
+      track.hidden = !now || !Number.isFinite(now.part)
+      if (track.hidden) return
+      part.style.width = Math.max(0, Math.min(100, now.part * 100)) + '%'
+      part.setAttribute('data-late', now.part > 1 ? 'true' : 'false')
+      tint(part, 'ink', now.colour)
+    } }
   })
   const steps = h('nav', { class: 'pf-steps-bar', test: 'record-tabs', 'aria-label': 'Parts of this ' + spec.what }, tabs.map((one) => one.el))
   const body = h('div', { class: 'pf-tab', test: 'record-tab' })
   const side = h('aside', { class: 'pf-aside', test: 'record-aside' })
-  const el = h('div', { class: 'pf-page', test: spec.test }, h('div', { class: 'pf-page-in pf-record' }, h('header', { class: 'pf-record-head' }, up, heading, h('div', { class: 'pf-record-name' }, name.el, more), h('div', { class: 'pf-record-line' }, state.el, facts)), next.el, h('div', { class: 'pf-record-body' }, h('div', { class: 'pf-record-main' }, steps, body), side)))
+  const el = h('div', { class: 'pf-page', test: spec.test }, h('div', { class: 'pf-page-in pf-record' }, h('header', { class: 'pf-record-head', 'data-mark': mark ? 'true' : null }, up, heading, markBox, h('div', { class: 'pf-record-name' }, name.el, more), h('div', { class: 'pf-record-line' }, state.el, facts)), next.el, spec.above && spec.above.el, h('div', { class: 'pf-record-body' }, h('div', { class: 'pf-record-main' }, steps, body), side)))
 
   let shownTab = null
   let drawnFacts = ''
@@ -72,6 +88,15 @@ export function recordPage(ctx, at, spec) {
     heading.classList.toggle('pf-quiet-title', !inside)
     name.el.parentNode.hidden = inside
     name.paint()
+    if (mark) {
+      const now = spec.mark(one)
+      mark.paint(now)
+      markBox.hidden = inside
+      markBox.disabled = !now.run || ctx.frozen()
+      markBox.title = markBox.disabled ? '' : now.label || ''
+      if (now.label) markBox.setAttribute('aria-label', now.label)
+      else markBox.setAttribute('aria-hidden', 'true')
+    }
     state.paint(inside ? (tab.state ? tab.state(one) : null) : spec.state(one))
     const known = inside ? [] : spec.facts(one)
     const key = JSON.stringify(known)
@@ -81,11 +106,15 @@ export function recordPage(ctx, at, spec) {
     }
     more.hidden = ctx.frozen()
     next.paint(inside || ctx.frozen() ? null : spec.next(one))
+    if (spec.above) {
+      spec.above.el.hidden = inside
+      if (!inside) spec.above.paint(one)
+    }
 
     steps.hidden = inside || tabs.filter((entry) => entry.tab !== aside).length < 2 // one tab is nothing to choose from
     for (const entry of tabs) {
       entry.el.hidden = entry.tab === aside
-      entry.mark.paint(entry.tab.state ? entry.tab.state(one) : null)
+      entry.paint(entry.tab.state ? entry.tab.state(one) : null)
       if (entry.tab === tab) entry.el.setAttribute('aria-current', 'true')
       else entry.el.removeAttribute('aria-current')
     }

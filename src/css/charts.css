@@ -7,6 +7,11 @@
 /* ---- figures ---- */
 .pf-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
 .pf-figure { display: flex; align-items: flex-end; gap: 10px; min-width: 0; padding: 16px 18px; border: 0; border-radius: var(--pf-r-panel); background: var(--pf-panel); box-shadow: var(--pf-shadow-panel); color: inherit; font: 14px/20px var(--pf-font); text-align: left; }
+/* four of them: one row or two, never three and one below */
+.pf-figures:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (max-width: 960px) {
+  .pf-figures:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 button.pf-figure { cursor: pointer; transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
 button.pf-figure:hover { background: linear-gradient(var(--pf-hover), var(--pf-hover)), var(--pf-panel); transform: translateY(-2px); }
 .pf-figure-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -56,6 +61,19 @@ button.pf-figure:hover { background: linear-gradient(var(--pf-hover), var(--pf-h
 .pf-app .pf-age-dot:focus-visible { z-index: 1; outline: 2.5px solid var(--pf-focus); outline-offset: 2.5px; }
 .pf-age-ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; color: var(--pf-muted); font-size: 12px; line-height: 18px; }
 .pf-age-ticks > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+/* ---- a line towards a limit ---- */
+.pf-limit-box { position: relative; flex: 1; overflow: clip; overflow-clip-margin: 9px; min-width: 0; background: linear-gradient(var(--pf-line), var(--pf-line)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--pf-line), var(--pf-line)) 0 calc((100% - 24px) / 2) / 100% 1px no-repeat, linear-gradient(var(--pf-line-strong), var(--pf-line-strong)) 0 calc(100% - 24px) / 100% 1px no-repeat; }
+.pf-limit .pf-draw-area { fill: var(--pf-ink, var(--pf-accent)); opacity: 0.13; }
+.pf-limit :is(.pf-draw-line, .pf-draw-ahead) { fill: none; stroke: var(--pf-ink, var(--pf-accent)); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pf-limit .pf-draw-ahead { stroke-width: 2; stroke-dasharray: 1 7; }
+.pf-limit .pf-draw-limit { fill: none; stroke: var(--pf-text); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.pf-limit-words { position: absolute; right: 0; padding: 0 6px; border-radius: 6px; background: var(--pf-surface); color: var(--pf-text); font: 600 12px/18px var(--pf-font); pointer-events: none; }
+.pf-limit-dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--pf-ink, var(--pf-accent)); box-shadow: 0 0 0 3px var(--pf-surface); pointer-events: none; transition: left 0.12s, top 0.12s; }
+.pf-limit-dot[data-late="true"] { background: var(--pf-late); }
+.pf-limit-marks { position: absolute; inset: 0 0 24px; }
+.pf-limit-mark { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; border-radius: 9px; background: none; cursor: default; }
+.pf-limit .pf-age-ticks > [data-end="left"] { transform: none; }
+.pf-limit .pf-age-ticks > [data-end="right"] { transform: translateX(-100%); }
 @media (pointer: coarse) {
   .pf-age-more { min-height: 40px; min-width: 40px; }
 }
@@ -106,5 +124,5 @@ button.pf-bar-row:hover { background: var(--pf-hover); }
 }
 @media (forced-colors: active) {
   .pf-app :is(.pf-figure, .pf-queue-card, .pf-tile, .pf-bar) { border: 1px solid CanvasText; }
-  .pf-app :is(.pf-chart-cols > i, .pf-bar > i, .pf-spark > i, .pf-dot) { background: CanvasText; forced-color-adjust: none; }
+  .pf-app :is(.pf-chart-cols > i, .pf-bar > i, .pf-spark > i, .pf-dot, .pf-limit-dot, .pf-step-part > i) { background: CanvasText; forced-color-adjust: none; }
 }

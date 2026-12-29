@@ -114,11 +114,11 @@ What pages are put together from, so that a list is a list in every app. Each fi
 | File | What it has |
 |---|---|
 | `src/shell/listpage.js` | `listPage`, `createList`: groups, rows, filters in sight, "Show more", an empty list that says what to do. With `columns` it is a table whose headings sort, and a list again where there is no room for one; `search` gives it a field that finds rows, `counts` a number on each filter. `openMenu` for a "⋯" menu, `pageHead` |
-| `src/shell/recordpage.js` | `recordPage`: what it belongs to, name, state, facts, the next step as a button, and tabs. On a phone the tabs are rows that open as pages |
+| `src/shell/recordpage.js` | `recordPage`: what it belongs to, name, state, facts, the next step as a button, and tabs. `mark` puts its letters beside the name, `above` what stays in sight whatever tab is open; a tab can be ticked off and say how far it is. On a phone the tabs are rows that open as pages |
 | `src/shell/forms.js` | `openForm`: a window for something new, with what is needed in sight and the rest under "More". `openFields`: one for a record that has no page of its own. `openMessage`: one that says something at length. The top of the file says what a field can be |
 | `src/shell/pieces.js` | `recordField`, `recordCheck`: change a record where it stands, without "Save". `stateMark`, `notice`, `emptyBox`. `tile`: the letters of something on its colour |
 | `src/shell/queue.js` | `createQueue`: what waits for somebody, one thing at a time, with the button that does it, and the others below |
-| `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole. `ageChart`: how long each of several things has waited |
+| `src/shell/charts.js` | `figureRow`: a few numbers, each with its last months and the way to its list. `columnChart`: months side by side, read by pointing, by touch and with the arrow keys. `barList`: how much of a whole. `ageChart`: how long each of several things has waited. `limitChart`: what adds up, against what it should not pass |
 | `src/shell/dom.js` | `drawing`: lines and shapes behind or between other things, given as numbers. What they mean stands in words beside them |
 | `src/shell/picker.js` | `createPicker`, `pickButton`: choose one of many by typing, or make it on the spot |
 | `src/shell/calendar.js` | `dayPick`: the calendar behind the button in a field for a day, given to the field as `pick`. No field for a day or a time is without one |

@@ -1,6 +1,6 @@
 // Numbers that are drawn (docs/PARTS.md, "Pieces"): figures, columns by month, and bars. Whatever is drawn says its value in
 // words too, by mouse, by touch and by keyboard. The app says the words: nothing here knows a currency or a unit.
-import { fill, h, tint } from './dom.js'
+import { drawing, fill, h, tint } from './dom.js'
 
 const put = (el, text) => {
   if (el.textContent !== text) el.textContent = text
@@ -241,6 +241,104 @@ export function ageChart(spec) {
     say(null)
   }
   new ResizeObserver(draw).observe(plot)
+  return { el, paint(next) {
+    now = next
+    draw()
+  } }
+}
+
+/**
+ * What has added up, as a line that climbs towards a limit: hours against a budget, money against a price. Above it stands what
+ * the point at the pointer or the keyboard says, else the last one. `spec`: { test, label (what it shows, read out), tick(value) }.
+ * → { el, paint({ points: [{ id, at, name, words, value }], limit: { value, words }, ahead: { at, value } or null, colour, ticks }) }.
+ * `at`: 0 to 1, how far along the line; `value`: the sum until then, in the order of time; `ahead`: where it leads if it goes on
+ * like this, drawn in dots; `ticks`: [{ at, label }]. What is beyond the limit is drawn as late.
+ */
+export function limitChart(spec) {
+  const said = h('div', { class: 'pf-chart-said', test: spec.test + '-said', 'aria-hidden': 'true' })
+  const side = h('div', { class: 'pf-chart-ticks', 'aria-hidden': 'true' })
+  const lines = drawing()
+  const words = h('span', { class: 'pf-limit-words', test: spec.test + '-limit' })
+  const dot = h('i', { class: 'pf-limit-dot', 'aria-hidden': 'true' })
+  const marks = h('div', { class: 'pf-limit-marks', role: 'group', 'aria-label': spec.label, onpointerleave: () => say(null), onfocusout: () => say(null), onkeydown: (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+    const all = Array.from(marks.children)
+    const next = step && all[all.indexOf(document.activeElement) + step]
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  } })
+  const names = h('div', { class: 'pf-age-ticks', 'aria-hidden': 'true' })
+  const box = h('div', { class: 'pf-limit-box' }, lines.el, words, dot, marks, names)
+  const el = h('div', { class: 'pf-chart pf-limit', test: spec.test }, said, h('div', { class: 'pf-chart-plot' }, side, box))
+  let now = { points: [], limit: { value: 1, words: '' }, ahead: null, ticks: [] }
+  let place = () => [0, 0]
+  let drawn = ''
+
+  /** Say what a point has, or the one with the keyboard, or the last. */
+  function say(id) {
+    const held = marks.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null
+    const one = now.points.find((point) => point.id === (id || held)) || now.points[now.points.length - 1]
+    dot.hidden = !one
+    if (one) {
+      const [x, y] = place(one.at, one.value)
+      dot.style.left = x + 'px'
+      dot.style.top = y + 'px'
+      dot.setAttribute('data-late', String(one.value > now.limit.value))
+    }
+    const key = one ? JSON.stringify([one.name, one.words]) : ''
+    if (key === drawn) return
+    drawn = key
+    fill(said, one && [h('b', null, one.name), h('span', null, one.words)])
+  }
+  const arrange = keyed(() => {
+    let one = null
+    const mark = h('button', { type: 'button', class: 'pf-limit-mark', test: 'limit-mark', onpointerenter: () => say(one.id), onfocus: () => say(one.id), onclick: () => say(one.id) })
+    return { el: mark, paint(next) {
+      one = next
+      mark.setAttribute('data-id', one.id)
+      mark.setAttribute('aria-label', one.name + ': ' + one.words)
+    } }
+  })
+  function draw() {
+    const width = box.clientWidth
+    const height = box.clientHeight - 24
+    if (width <= 0 || height <= 0) return
+    const { points, limit, ahead } = now
+    const most = roundUp(Math.max(limit.value * 1.05, ...points.map((one) => one.value)))
+    const tenth = (n) => Math.round(n * 10) / 10
+    place = (at, value) => [tenth(Math.max(0, Math.min(1, at)) * width), tenth(height - Math.max(0, Math.min(1, value / most)) * height)]
+    const at = (point) => place(point.at, point.value).join(' ')
+    const [last] = points.slice(-1)
+    const line = points.map((one, i) => (i ? 'L' : 'M') + at(one)).join('')
+    const top = place(0, limit.value)[1]
+    lines.paint(width, height + 24, [
+      ...(points.length > 1 ? [{ d: line + 'L' + place(last.at, 0).join(' ') + 'L' + place(points[0].at, 0).join(' ') + 'Z', kind: 'area', colour: now.colour }] : []),
+      { d: 'M0 ' + top + 'L' + width + ' ' + top, kind: 'limit' },
+      ...(last && ahead ? [{ d: 'M' + at(last) + 'L' + at(ahead), kind: 'ahead', colour: now.colour }] : []),
+      ...(points.length > 1 ? [{ d: line, kind: 'line', colour: now.colour }] : []),
+    ])
+    tint(dot, 'ink', now.colour)
+    put(words, limit.words)
+    words.style.top = Math.max(0, top - 20) + 'px'
+    fill(side, [most, most / 2, 0].map((value) => h('span', null, spec.tick(value))))
+    arrange(marks, points)
+    points.forEach((one, i) => {
+      const from = i ? (points[i - 1].at + one.at) / 2 : 0
+      const to = i < points.length - 1 ? (one.at + points[i + 1].at) / 2 : 1
+      marks.children[i].style.left = tenth(from * width) + 'px'
+      marks.children[i].style.width = tenth((to - from) * width) + 'px'
+    })
+    while (names.children.length > now.ticks.length) names.lastChild.remove()
+    while (names.children.length < now.ticks.length) names.append(h('span'))
+    now.ticks.forEach((tick, i) => {
+      put(names.children[i], tick.label)
+      names.children[i].style.left = tenth(tick.at * width) + 'px'
+      names.children[i].setAttribute('data-end', tick.at < 0.05 ? 'left' : tick.at > 0.95 ? 'right' : 'no')
+    })
+    say(null)
+  }
+  new ResizeObserver(draw).observe(box)
   return { el, paint(next) {
     now = next
     draw()
